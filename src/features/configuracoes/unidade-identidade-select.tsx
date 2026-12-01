@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useAuth } from '@/hooks/use-auth'
 import { useUnidades } from '@/hooks/use-unidades'
 
 interface Props {
@@ -18,11 +19,14 @@ interface Props {
 /** Admin/master com mais de uma unidade: escolhe de qual unidade é a identidade que vai nos documentos. */
 export function UnidadeIdentidadeSelect({ value, onChange }: Props) {
   const { data: unidades, isLoading } = useUnidades()
-  // Abre já com a primeira unidade, para a tela não vir com os campos vazios (a pessoa troca se quiser).
-  const primeira = unidades[0]?.id
+  // Abre na unidade de quem está logado (a mesma da recepção e dos pacientes dela); sem unidade própria, na
+  // primeira da lista. Abrir sempre na primeira levava o admin a salvar o manual em outra unidade (#2128).
+  const unidadeDoUsuario = useAuth((s) => s.user?.unidadeId ?? null)
+  const inicial =
+    (unidadeDoUsuario && unidades.find((u) => u.id === unidadeDoUsuario)?.id) || unidades[0]?.id
   useEffect(() => {
-    if (!value && primeira) onChange(primeira)
-  }, [value, primeira, onChange])
+    if (!value && inicial) onChange(inicial)
+  }, [value, inicial, onChange])
   return (
     <div className="space-y-2 max-w-md">
       <label
@@ -47,7 +51,8 @@ export function UnidadeIdentidadeSelect({ value, onChange }: Props) {
         </SelectContent>
       </Select>
       <p className="text-xs text-app-text-muted">
-        Há mais de uma unidade: escolha qual nome, cidade e logotipo você quer ver e alterar.
+        Há mais de uma unidade: nome, cidade, logotipo e o manual de serviços valem só para a
+        unidade escolhida aqui (os pacientes de cada unidade veem o dela).
       </p>
     </div>
   )
