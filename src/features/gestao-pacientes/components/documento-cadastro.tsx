@@ -3,6 +3,7 @@ import type { Patient } from '@/types/patient'
 import { descreverOrigem } from '../utils/origem'
 import { formatarCPF } from '@/lib/validacao-br'
 import { hojeIsoClinica } from '@/lib/fuso-clinica'
+import { tituloManual } from '@/features/configuracoes/manual-titulo'
 
 /** YYYY-MM-DD -> DD/MM/AAAA (sem passar por Date, para não deslocar o dia). */
 function dataBr(iso?: string): string {
@@ -13,6 +14,8 @@ function dataBr(iso?: string): string {
 interface DocumentoCadastroProps {
     data: Partial<Patient>;
     manualText?: string;
+    /** Título do bloco do manual (Config. da Clínica > Identidade); vazio = padrão. */
+    manualTitulo?: string | null;
     clinicaNome?: string;
     clinicaSubtitulo?: string;
     clinicaLogoUrl?: string | null;
@@ -34,8 +37,9 @@ function ManualTexto({ texto }: { texto: string }) {
     )
 }
 
-export const DocumentoCadastro = React.forwardRef<HTMLDivElement, DocumentoCadastroProps>(({ data, manualText, clinicaNome, clinicaSubtitulo, clinicaLogoUrl }, ref) => {
+export const DocumentoCadastro = React.forwardRef<HTMLDivElement, DocumentoCadastroProps>(({ data, manualText, manualTitulo, clinicaNome, clinicaSubtitulo, clinicaLogoUrl }, ref) => {
     const nomeClinica = clinicaNome ?? 'Clínica';
+    const titulo = tituloManual(manualTitulo);
     return (
         <div ref={ref} className="p-8 bg-white text-black max-w-[210mm] mx-auto text-sm font-sans">
             {/* Cabeçalho */}
@@ -57,7 +61,7 @@ export const DocumentoCadastro = React.forwardRef<HTMLDivElement, DocumentoCadas
                     </div>
                 </div>
                 <div className="text-right text-xs text-app-text-muted">
-                    <p>Ficha Cadastral & Manual de Serviços</p>
+                    <p>Ficha Cadastral & {titulo}</p>
                     <p>{dataBr(hojeIsoClinica())}</p>
                 </div>
             </div>
@@ -109,7 +113,7 @@ export const DocumentoCadastro = React.forwardRef<HTMLDivElement, DocumentoCadas
 
             {/* Manual de Serviços (Texto Legal/Contratual) */}
             <section className="mb-8 text-justify leading-relaxed text-xs">
-                <h2 className="text-lg font-bold mb-3 uppercase border-b border-app-border pb-1">{data.responsible ? 3 : 2}. Manual de Serviços e Termos</h2>
+                <h2 className="text-lg font-bold mb-3 uppercase border-b border-app-border pb-1">{data.responsible ? 3 : 2}. {titulo}</h2>
                 {manualText ? (
                     <ManualTexto texto={manualText} />
                 ) : (

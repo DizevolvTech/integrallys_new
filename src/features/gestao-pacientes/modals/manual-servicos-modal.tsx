@@ -40,7 +40,11 @@ export function ManualServicosModal({ isOpen, onClose, paciente }: ManualServico
   const { data: clinicaConfig, isLoading: carregandoManual } = useClinicaConfig(paciente?.unidadeId)
   const nomeClinica = clinicaConfig?.nome ?? 'Clínica'
   const manual = clinicaConfig?.manual_servicos?.trim() ?? ''
-  const clinica = { nome: nomeClinica, cidadeUf: clinicaConfig?.cidade_uf }
+  const clinica = {
+    nome: nomeClinica,
+    cidadeUf: clinicaConfig?.cidade_uf,
+    manualTitulo: clinicaConfig?.manual_servicos_titulo,
+  }
 
   const fechar = () => {
     setMostrarNumero(false)
@@ -58,7 +62,9 @@ export function ManualServicosModal({ isOpen, onClose, paciente }: ManualServico
     }
     if (numero.replace(/\D/g, '').length < 10) return
     baixarManualPdf(paciente, clinica, manual)
-    const texto = encodeURIComponent(mensagemWhatsAppManual(paciente.name ?? '', nomeClinica))
+    const texto = encodeURIComponent(
+      mensagemWhatsAppManual(paciente.name ?? '', nomeClinica, clinica.manualTitulo),
+    )
     window.open(
       `https://wa.me/${numeroWhatsApp(numero)}?text=${texto}`,
       '_blank',
@@ -95,6 +101,7 @@ export function ManualServicosModal({ isOpen, onClose, paciente }: ManualServico
               <DocumentoCadastro
                 data={paciente}
                 manualText={manual}
+                manualTitulo={clinicaConfig?.manual_servicos_titulo}
                 clinicaNome={clinicaConfig?.nome}
                 clinicaSubtitulo={clinicaConfig?.cidade_uf ?? undefined}
                 clinicaLogoUrl={clinicaConfig?.logo_url}

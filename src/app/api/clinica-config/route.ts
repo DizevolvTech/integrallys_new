@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
+import { normalizarTituloManual } from '@/features/configuracoes/manual-titulo'
 import { getAppSupabase, serverErrorResponse, supabaseErrorResponse } from '@/lib/app-api'
 import { requirePermission } from '@/lib/authz'
 import { authErrorResponse, forbidPatientRole, getRequestAuth } from '@/lib/request-auth'
@@ -32,7 +33,7 @@ export async function GET(request: NextRequest) {
   const { data, error } = await supabase
     .from('clinica_config')
     .select(
-      'id,unidade_id,nome,cidade_uf,endereco,cep,telefone,logo_url,cor_primaria,cor_secundaria,manual_servicos,updated_at',
+      'id,unidade_id,nome,cidade_uf,endereco,cep,telefone,logo_url,cor_primaria,cor_secundaria,manual_servicos,manual_servicos_titulo,updated_at',
     )
     .eq('unidade_id', unidadeId)
     .maybeSingle()
@@ -82,6 +83,9 @@ export async function PUT(request: NextRequest) {
     ...(typeof body.manual_servicos === 'string' || body.manual_servicos === null
       ? { manual_servicos: normalizarManual(body.manual_servicos) }
       : {}),
+    ...(typeof body.manual_servicos_titulo === 'string' || body.manual_servicos_titulo === null
+      ? { manual_servicos_titulo: normalizarTituloManual(body.manual_servicos_titulo) }
+      : {}),
   }
 
   const supabase = getAppSupabase()
@@ -89,7 +93,7 @@ export async function PUT(request: NextRequest) {
     .from('clinica_config')
     .upsert(record, { onConflict: 'unidade_id' })
     .select(
-      'id,unidade_id,nome,cidade_uf,endereco,cep,telefone,logo_url,cor_primaria,cor_secundaria,manual_servicos,updated_at',
+      'id,unidade_id,nome,cidade_uf,endereco,cep,telefone,logo_url,cor_primaria,cor_secundaria,manual_servicos,manual_servicos_titulo,updated_at',
     )
     .maybeSingle()
 

@@ -16,6 +16,7 @@ export interface ClinicaConfig {
   cor_primaria: string
   cor_secundaria: string
   manual_servicos: string | null
+  manual_servicos_titulo: string | null
   updated_at: string
 }
 

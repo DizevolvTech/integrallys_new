@@ -1,4 +1,5 @@
 import jsPDF from 'jspdf'
+import { MANUAL_TITULO_PADRAO, tituloManual } from '@/features/configuracoes/manual-titulo'
 import { formatarDataHoraClinica, hojeIsoClinica } from '@/lib/fuso-clinica'
 import { formatarCPF } from '@/lib/validacao-br'
 import type { Patient } from '@/types/patient'
@@ -7,6 +8,8 @@ import { descreverOrigem } from './origem'
 export interface ClinicaManual {
   nome: string
   cidadeUf?: string | null
+  /** Título do bloco do manual salvo na Identidade; vazio = padrão. */
+  manualTitulo?: string | null
 }
 
 const MARGEM = 20
@@ -28,14 +31,22 @@ function nomeArquivo(nome: string): string {
 }
 
 /** Mensagem do WhatsApp do Manual de Serviços: o PDF baixa antes e segue em anexo na conversa. */
-export function mensagemWhatsAppManual(nomePaciente: string, nomeClinica: string): string {
-  return `Olá ${nomePaciente}! Segue o Manual de Serviços da ${nomeClinica}. O documento vai em anexo nesta conversa.`
+export function mensagemWhatsAppManual(
+  nomePaciente: string,
+  nomeClinica: string,
+  manualTitulo?: string | null,
+): string {
+  const titulo = tituloManual(manualTitulo)
+  const documento =
+    titulo === MANUAL_TITULO_PADRAO ? 'o Manual de Serviços' : `o documento "${titulo}"`
+  return `Olá ${nomePaciente}! Segue ${documento} da ${nomeClinica}. O documento vai em anexo nesta conversa.`
 }
 
 /** Monta o PDF (texto selecionável): cadastro + manual + assinaturas. Quebra de página automática. */
 export function montarManualPdf(paciente: Patient, clinica: ClinicaManual, manual: string): jsPDF {
   const pdf = new jsPDF('p', 'mm', 'a4')
   let y = MARGEM
+  const tituloDoManual = tituloManual(clinica.manualTitulo)
 
   const garantir = (altura: number) => {
     if (y + altura > ALTURA_MAX) {
@@ -79,7 +90,7 @@ export function montarManualPdf(paciente: Patient, clinica: ClinicaManual, manua
 
   linhas(clinica.nome, 18, 'bold')
   if (clinica.cidadeUf) linhas(clinica.cidadeUf, 10)
-  linhas(`Ficha Cadastral e Manual de Serviços - ${dataBr(hojeIsoClinica())}`, 10)
+  linhas(`Ficha Cadastral e ${tituloDoManual} - ${dataBr(hojeIsoClinica())}`, 10)
   y += 2
 
   titulo('1. Dados do paciente')
@@ -113,7 +124,7 @@ export function montarManualPdf(paciente: Patient, clinica: ClinicaManual, manua
     campo('Vínculo', paciente.responsible.relationship)
   }
 
-  titulo(`${paciente.responsible ? '3' : '2'}. Manual de serviços e termos`)
+  titulo(`${paciente.responsible ? '3' : '2'}. ${tituloDoManual}`)
   linhas(manual, 10, 'normal', true)
 
   garantir(40)

@@ -53,6 +53,11 @@ import { Textarea } from '@/components/ui/textarea'
 import { useClinicaConfig } from '@/features/configuracoes/hooks/use-clinica-config'
 import { useConfiguracoes } from '@/features/configuracoes/hooks/use-configuracoes'
 import {
+  MANUAL_TITULO_MAX,
+  normalizarTituloManual,
+  tituloManual,
+} from '@/features/configuracoes/manual-titulo'
+import {
   ALL_BANDEIRAS,
   type Bandeira,
   DEFAULT_MAQUININHA,
@@ -248,6 +253,7 @@ export function ConfiguracoesClinicaView() {
     cor_primaria: '#000000',
     cor_secundaria: '#ffffff',
     manual_servicos: '',
+    manual_servicos_titulo: tituloManual(null),
   })
   const [isSavingIdentidade, setIsSavingIdentidade] = useState(false)
   const [isUploadingLogo, setIsUploadingLogo] = useState(false)
@@ -264,6 +270,7 @@ export function ConfiguracoesClinicaView() {
       cor_primaria: identidadeData?.cor_primaria ?? '#000000',
       cor_secundaria: identidadeData?.cor_secundaria ?? '#ffffff',
       manual_servicos: identidadeData?.manual_servicos ?? '',
+      manual_servicos_titulo: tituloManual(identidadeData?.manual_servicos_titulo),
     })
   }, [identidadeData, isIdentidadeLoading])
 
@@ -446,6 +453,7 @@ export function ConfiguracoesClinicaView() {
         cor_primaria: identidadeForm.cor_primaria,
         cor_secundaria: identidadeForm.cor_secundaria,
         manual_servicos: identidadeForm.manual_servicos.trim() || null,
+        manual_servicos_titulo: normalizarTituloManual(identidadeForm.manual_servicos_titulo),
       })
       toast.success('Identidade da clínica salva.')
     } catch (err) {
@@ -1115,18 +1123,42 @@ export function ConfiguracoesClinicaView() {
             </div>
 
             <div className="space-y-3 rounded-2xl border border-app-border p-5 dark:border-app-border-dark">
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <label
-                  htmlFor="identidade-manual-servicos"
-                  className="text-lg font-normal text-app-text-primary dark:text-white"
+                  htmlFor="identidade-manual-titulo"
+                  className="text-sm font-normal text-[var(--app-text-primary)] dark:text-white/70 ml-1"
                 >
-                  Manual de serviços e termos
+                  Título do manual
                 </label>
+                <Input
+                  id="identidade-manual-titulo"
+                  value={identidadeForm.manual_servicos_titulo}
+                  onChange={(event) =>
+                    setIdentidadeForm((current) => ({
+                      ...current,
+                      manual_servicos_titulo: event.target.value,
+                    }))
+                  }
+                  onBlur={() =>
+                    setIdentidadeForm((current) => ({
+                      ...current,
+                      manual_servicos_titulo: tituloManual(current.manual_servicos_titulo),
+                    }))
+                  }
+                  maxLength={MANUAL_TITULO_MAX}
+                  className="h-12 bg-app-bg-secondary border-app-border dark:bg-app-hover dark:border-app-border-dark rounded-2xl text-lg font-normal"
+                />
                 <p className="text-sm text-app-text-secondary dark:text-white/60">
-                  Texto cadastrado uma vez por unidade. Aparece, só para leitura, em Pacientes &gt;
+                  Título e texto cadastrados uma vez por unidade. Aparecem, só para leitura, em Pacientes &gt;
                   Manual de Serviços, no PDF e na impressão. Separe os itens com uma linha em branco.
                 </p>
               </div>
+              <label
+                htmlFor="identidade-manual-servicos"
+                className="block text-sm font-normal text-[var(--app-text-primary)] dark:text-white/70 ml-1"
+              >
+                Texto do manual
+              </label>
               <Textarea
                 id="identidade-manual-servicos"
                 value={identidadeForm.manual_servicos}
