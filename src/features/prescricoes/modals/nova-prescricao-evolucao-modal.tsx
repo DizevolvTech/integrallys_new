@@ -64,7 +64,7 @@ export function NovaPrescricaoEvolucaoModal({
   onSave,
 }: NovaPrescricaoEvolucaoModalProps) {
   const [pacienteId, setPacienteId] = useState('')
-  const [validade, setValidade] = useState('30')
+  const [validade, setValidade] = useState('7')
   const [medicamentos, setMedicamentos] = useState<EvolucaoMedicamentoItem[]>([createItem()])
   const [observacoes, setObservacoes] = useState('')
   const [isSaving, setIsSaving] = useState(false)
@@ -76,12 +76,12 @@ export function NovaPrescricaoEvolucaoModal({
 
   useEffect(() => {
     setPacienteId(initialPacienteId ?? '')
-    setValidade('30')
+    setValidade('7')
   }, [initialPacienteId, isOpen])
 
   const resetForm = () => {
     setPacienteId('')
-    setValidade('30')
+    setValidade('7')
     setMedicamentos([createItem()])
     setObservacoes('')
     setIsSaving(false)

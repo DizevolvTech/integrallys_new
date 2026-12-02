@@ -2,8 +2,10 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getAppSupabase, getEntityNameMap, supabaseErrorResponse } from '@/lib/app-api'
 import { requirePermission } from '@/lib/authz'
 import { isFinanciallyRestrictedRole, stripRelatorioPrescricaoValor } from '@/lib/financial-sanitize'
+import { hojeIsoClinica } from '@/lib/fuso-clinica'
+import { addDaysIso } from '@/lib/procedimento-retorno'
 import { resumirValidade, type ResumoValidadeItem } from '@/lib/relatorios/prescricoes-validade'
-import { classificarPrescricao, type ClassePrescricao } from '@/lib/prescricao-status'
+import { classificarPrescricao, type ClassePrescricao, statusExibicaoPrescricao } from '@/lib/prescricao-status'
 import { authErrorResponse, getRequestAuth, getScopedUnitId } from '@/lib/request-auth'
 
 export type PrescricaoSituacao = 'no_prazo' | 'limite_prazo' | 'vencido' | 'sem_validade'
@@ -55,15 +57,9 @@ interface PrescricaoRow {
   valor_total: number | string | null
   data_prescricao: string | null
   validade: string | null
+  reativada_em?: string | null
   paciente_id: string | null
   profissional_id: string | null
-}
-
-function isoDay(date: Date) {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
 }
 
 function calcularSituacao(
@@ -137,7 +133,7 @@ export async function GET(request: NextRequest) {
   let query = supabase
     .from('prescricoes')
     .select(
-      'id,numero,status,tipo,valor_total,data_prescricao,validade,paciente_id,profissional_id',
+      'id,numero,status,tipo,valor_total,data_prescricao,validade,reativada_em,paciente_id,profissional_id',
     )
     .order('data_prescricao', { ascending: false })
     .limit(500)
@@ -198,19 +194,17 @@ export async function GET(request: NextRequest) {
     return supabaseErrorResponse(profissionaisResult.error, 'Falha ao carregar prescrições')
   }
 
-  const hoje = new Date()
-  hoje.setHours(0, 0, 0, 0)
-  const limite = new Date(hoje.getTime())
-  limite.setDate(limite.getDate() + 10)
-  const hojeIso = isoDay(hoje)
-  const limiteIso = isoDay(limite)
+  // Hoje no fuso da clínica (o servidor roda em UTC: depois das 21h já seria o dia seguinte).
+  const hojeIso = hojeIsoClinica()
+  const limiteIso = addDaysIso(hojeIso, 10) ?? hojeIso
 
   const itens: PrescricaoRelatorioItem[] = rows.map((row) => {
     const validade = row.validade ?? null
     return {
       id: String(row.id),
       numero: String(row.numero ?? ''),
-      status: String(row.status ?? ''),
+      // #2239/#2241: o status mostrado segue a validade (Ativa, Vencida, Reativada), como em Prescrição/Vendas.
+      status: statusExibicaoPrescricao(row.status, validade, hojeIso, row.reativada_em ?? null).rotulo,
       tipo: String(row.tipo ?? ''),
       valorTotal: stripRelatorioPrescricaoValor(Number(row.valor_total ?? 0), session.role),
       dataPrescricao: row.data_prescricao ?? null,

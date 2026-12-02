@@ -73,4 +73,19 @@ describe('/api/prescricoes — venda concluída exige forma de pagamento', () =>
     expect(res.status).toBe(400)
     expect((await res.json()).code).toBe('VALIDADE_INVALIDA')
   })
+
+  it('#2239: PUT para Convertida de prescrição vencida → 409 e nada é gravado (também com forma de pagamento)', async () => {
+    estado.prescricao = { status: 'Pendente', numero: 'EN-5006', valor_total: 100, validade: '2026-11-13', forma_pagamento: 'dinheiro' }
+    const res = await PUT(requisicao('PUT', { id: 'x1', pacienteId: 'p1', valorTotal: 100, status: 'Convertida', formaPagamento: 'dinheiro' }))
+    expect(res.status).toBe(409)
+    expect((await res.json()).code).toBe('PRESCRICAO_VENCIDA')
+    expect(estado.escritas).toEqual([])
+  })
+
+  it('#2239: editar a validade de prescrição vencida → 409 (só Reativar libera)', async () => {
+    estado.prescricao = { status: 'Pendente', numero: 'EN-5006', valor_total: 100, validade: '2026-11-13' }
+    const res = await PUT(requisicao('PUT', { id: 'x1', pacienteId: 'p1', valorTotal: 100, status: 'Pendente', validade: '2099-01-01' }))
+    expect(res.status).toBe(409)
+    expect(estado.escritas).toEqual([])
+  })
 })

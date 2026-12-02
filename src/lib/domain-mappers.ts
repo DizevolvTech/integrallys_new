@@ -103,6 +103,7 @@ export function mapPrescricaoItem(row: Record<string, unknown>) {
     data: formatDate(String(row.data_prescricao ?? '')),
     tipo: row.tipo ? String(row.tipo) : undefined,
     validade: formatDate(String(row.validade ?? '')),
+    reativadaEm: row.reativada_em ? String(row.reativada_em) : undefined,
     observacoes: row.observacoes ? String(row.observacoes) : undefined,
     items: Array.isArray(row.items) ? row.items : [],
   }

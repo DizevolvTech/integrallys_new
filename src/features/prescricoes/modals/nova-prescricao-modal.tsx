@@ -63,7 +63,7 @@ export function NovaPrescricaoModal({ isOpen, onClose, onSave }: NovaPrescricaoM
   const { data: pacientes } = usePacientes()
   const [pacienteId, setPacienteId] = useState('')
   const [tipo, setTipo] = useState<'normal' | 'manipulada'>('normal')
-  const [validade, setValidade] = useState('30')
+  const [validade, setValidade] = useState('7')
   const [observacoes, setObservacoes] = useState('')
   const [medicamentos, setMedicamentos] = useState<MedicamentoFormItem[]>([createMedicamentoItem()])
   const [isSaving, setIsSaving] = useState(false)
@@ -78,7 +78,7 @@ export function NovaPrescricaoModal({ isOpen, onClose, onSave }: NovaPrescricaoM
   const resetForm = () => {
     setPacienteId('')
     setTipo('normal')
-    setValidade('30')
+    setValidade('7')
     setObservacoes('')
     setMedicamentos([createMedicamentoItem()])
     setIsSaving(false)

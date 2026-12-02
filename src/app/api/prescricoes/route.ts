@@ -9,6 +9,7 @@ import { lerDescontosPorForma } from '@/lib/desconto-forma-server'
 import { rotuloFormaPagamento } from '@/lib/recibo'
 import { detalhesPagamentoCaixa, ehFormaVenda, formaCaixaDaVenda, validarPagamentoVenda } from '@/lib/venda-pagamento'
 import { validadeOrcamentoValida } from '@/lib/prescricao-validade'
+import { vendaBloqueadaPorValidade } from '@/lib/prescricao-status'
 import { emLotes } from '@/lib/em-lotes'
 import { margemDaPrescricao, margemDoItem, podeVerCustoMargem } from '@/lib/prescricao-margem'
 import { isPrescriptionImmutable } from '@/lib/prescricao-immutability'
@@ -173,7 +174,7 @@ async function listPrescricoes(session: Awaited<ReturnType<typeof getRequestAuth
   const { data, error } = await supabase
     .from('prescricoes')
     .select(
-      'id,paciente_id,numero,valor_total,valor_bruto,numero_parcelas,valor_parcela,desconto_tipo,desconto_percentual,desconto_valor,justificativa_desconto,vendedor_id,status,data_prescricao,tipo,validade,observacoes,forma_pagamento,bandeira,conta_bancaria_id',
+      'id,paciente_id,numero,valor_total,valor_bruto,numero_parcelas,valor_parcela,desconto_tipo,desconto_percentual,desconto_valor,justificativa_desconto,vendedor_id,status,data_prescricao,tipo,validade,reativada_em,observacoes,forma_pagamento,bandeira,conta_bancaria_id',
     )
     // CR-M05-D · ordenação padrão por data da prescrição (mais recente primeiro);
     // created_at como tiebreaker para casos onde data_prescricao é null/igual.
@@ -745,6 +746,23 @@ export async function PUT(request: NextRequest) {
   // Validade nova (diferente da gravada) não pode ficar no passado.
   const validadeNova = body.validade ? String(body.validade) : null
   const validadeAtual = currentQuery.data?.validade ? String(currentQuery.data.validade).slice(0, 10) : null
+  // #2239: prescrição vencida não vira venda nem ganha validade nova pela edição: só o especialista reativa (+7 dias).
+  if (vendaBloqueadaPorValidade(previousStatus, validadeAtual, getTodayKey())) {
+    if (transitionToConvertida) {
+      return serverErrorResponse(
+        'Prescrição vencida: a venda fica bloqueada até o especialista reativar a prescrição.',
+        'PRESCRICAO_VENCIDA',
+        409,
+      )
+    }
+    if (validadeNova && validadeNova !== validadeAtual) {
+      return serverErrorResponse(
+        'Prescrição vencida: para liberar de novo, o especialista usa "Reativar prescrição".',
+        'PRESCRICAO_VENCIDA',
+        409,
+      )
+    }
+  }
   if (!transitionToConvertida && validadeNova && validadeNova !== validadeAtual && !validadeOrcamentoValida(validadeNova, getTodayKey())) {
     return serverErrorResponse('A validade não pode ser anterior a hoje', 'VALIDADE_INVALIDA', 400)
   }

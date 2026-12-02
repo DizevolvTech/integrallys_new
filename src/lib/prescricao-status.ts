@@ -54,11 +54,14 @@ export function statusExibicaoPrescricao(
   status: string | null | undefined,
   validade: string | null | undefined,
   hojeIso: string,
+  reativadaEm?: string | null,
 ): { rotulo: string; tom: TomStatusPrescricao } {
   const normalizado = normalizarStatusPrescricao(status)
   const classe = classificarPrescricao(status, validade, hojeIso)
   if (classe === 'vencida') return { rotulo: 'Vencida', tom: 'vencida' }
   if (classe === 'concluida') return { rotulo: 'Convertida', tom: 'concluida' }
+  // #2239: reativada pelo especialista e ainda nos 7 dias novos; vencendo de novo, volta a Vencida.
+  if (classe === 'ativa' && reativadaEm) return { rotulo: 'Reativada', tom: 'ativa' }
   // Pendente vigente conta e aparece como Ativa (pedido da cliente).
   if (classe === 'ativa') return { rotulo: 'Ativa', tom: 'ativa' }
   if (normalizado === 'Cancelada') return { rotulo: 'Cancelada', tom: 'cancelada' }
@@ -72,4 +75,9 @@ export const CLASSE_TOM_STATUS: Record<TomStatusPrescricao, string> = {
   concluida: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900/40 dark:bg-sky-900/20 dark:text-sky-300',
   cancelada: 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/40 dark:bg-red-900/20 dark:text-red-300',
   neutro: 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800/40 dark:text-slate-300',
+}
+
+/** #2239: prescrição vencida não pode virar venda (carrinho bloqueado) até o especialista reativar. */
+export function vendaBloqueadaPorValidade(status: string | null | undefined, validade: string | null | undefined, hojeIso: string): boolean {
+  return classificarPrescricao(status, validade, hojeIso) === 'vencida'
 }

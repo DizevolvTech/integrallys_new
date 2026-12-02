@@ -3,7 +3,9 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Clock, Edit, Eye, FileText, MoreVertical, Plus, Printer, Receipt, Search, ShoppingCart, Trash2 } from 'lucide-react'
+import { Clock, Edit, Eye, FileText, MoreVertical, Plus, Printer, Receipt, RotateCcw, Search, ShoppingCart, Trash2 } from 'lucide-react'
+import { useAuth } from '@/hooks/use-auth'
+import { formatarDataHoraClinica } from '@/lib/fuso-clinica'
 import { usePrescricoes, type PrescricaoInput, type PrescricaoItem } from '@/hooks/use-prescricoes'
 import { useApi } from '@/hooks/use-api'
 import { registrarRetornoMaisTarde, useRetornosPendentesDetalhe } from '@/features/retornos/hooks/use-retornos'
@@ -87,8 +89,18 @@ const PONTO_TOM: Record<TomStatusPrescricao, string> = {
 }
 
 function SeloStatus({ item, className }: { item: PrescriptionRow; className: string }) {
-  const { rotulo, tom } = statusExibicaoPrescricao(item.status, item.validity, hojeIso())
-  return <span className={`inline-flex items-center rounded-full border font-medium ${CLASSE_TOM_STATUS[tom]} ${className}`}>{rotulo}</span>
+  const { rotulo, tom } = statusExibicaoPrescricao(item.status, item.validity, hojeIso(), item.reativadaEm)
+  const selo = <span className={`inline-flex items-center rounded-full border font-medium ${CLASSE_TOM_STATUS[tom]} ${className}`}>{rotulo}</span>
+  if (!item.reativadaEm) return selo
+  // #2239: registro da reativação (quando e até quando vale).
+  return (
+    <span className="inline-flex flex-col items-start gap-1">
+      {selo}
+      <span className="text-xs text-app-text-secondary dark:text-white/60">
+        Reativado em {formatarDataHoraClinica(item.reativadaEm).slice(0, 10)} · até {item.validity}
+      </span>
+    </span>
+  )
 }
 
 function OpcaoStatus({ valor, rotulo, tom }: { valor: string; rotulo: string; tom: TomStatusPrescricao }) {
@@ -132,7 +144,8 @@ const CABECALHO = 'font-normal text-app-text-secondary dark:text-white/80'
 
 export function PrescricoesView() {
   const router = useRouter()
-  const { data, error, isLoading, createPrescricao, updatePrescricao, deletePrescricao } = usePrescricoes()
+  const { data, error, isLoading, load: recarregar, createPrescricao, updatePrescricao, deletePrescricao } = usePrescricoes()
+  const ehEspecialista = useAuth((state) => state.user?.role === 'especialista')
   const { data: pacientes } = usePacientes()
   const { data: usuarios } = useUsuarios()
   const { data: estoque } = useEstoque()
@@ -247,6 +260,10 @@ export function PrescricoesView() {
   }
 
   const handleOpenVenda = (item: PrescriptionRow) => {
+    if (classeDe(item) === 'vencida') {
+      toast.error('Prescrição vencida: a venda fica bloqueada até o especialista reativar a prescrição.')
+      return
+    }
     setSelectedPrescription(item)
     setIsVendaModalOpen(true)
   }
@@ -315,6 +332,18 @@ export function PrescricoesView() {
     setTimeout(() => setIsAgendarRetornoModalOpen(true), 200)
   }
 
+  /** #2239: só o especialista reativa a prescrição vencida, por mais 7 dias. */
+  const handleReativar = async (item: PrescriptionRow) => {
+    try {
+      const res = await api.post<{ data?: { validade?: string } }>('/api/prescricoes/reativar', { id: item.id })
+      const ate = res?.data?.validade ? res.data.validade.split('-').reverse().join('/') : ''
+      toast.success(`Prescrição reativada${ate ? ` até ${ate}` : ''}. A venda pelo carrinho está liberada.`)
+      await recarregar()
+    } catch (err) {
+      toast.error(mensagemDeErro(err, 'Não foi possível reativar a prescrição.'))
+    }
+  }
+
   const handleImprimirRotulos = (item: PrescriptionRow) => {
     setRotulosParaImprimir(
       item.items.map((line) => ({
@@ -335,14 +364,28 @@ export function PrescricoesView() {
   const renderAcoes = (item: PrescriptionRow) => {
     const status = statusDe(item)
     const aberta = status !== 'Convertida' && status !== 'Cancelada'
+    const vencida = classeDe(item) === 'vencida'
     const botao = 'h-9 w-9 text-app-text-muted hover:bg-app-bg-secondary dark:hover:bg-app-hover transition-colors'
     return (
       <div className="flex items-center justify-center gap-1">
         <Button variant="ghost" size="icon" onClick={() => handleOpenDetalhes(item)} className={botao} aria-label="Ver detalhes">
           <Eye size={18} />
         </Button>
-        {aberta && (
+        {aberta && !vencida && (
           <Button onClick={() => handleOpenVenda(item)} variant="ghost" size="icon" className={botao} title="Converter em venda" aria-label="Converter em venda">
+            <ShoppingCart size={18} />
+          </Button>
+        )}
+        {aberta && vencida && (
+          <Button
+            onClick={() => handleOpenVenda(item)}
+            variant="ghost"
+            size="icon"
+            aria-disabled="true"
+            className={`${botao} cursor-not-allowed opacity-40`}
+            title="Venda bloqueada: prescrição vencida. Só o especialista pode reativar."
+            aria-label="Venda bloqueada: prescrição vencida"
+          >
             <ShoppingCart size={18} />
           </Button>
         )}
@@ -362,6 +405,12 @@ export function PrescricoesView() {
               <Printer size={16} />
               Imprimir rótulos
             </DropdownMenuItem>
+            {aberta && vencida && ehEspecialista && (
+              <DropdownMenuItem onClick={() => void handleReativar(item)} className="flex items-center gap-2 cursor-pointer">
+                <RotateCcw size={16} />
+                Reativar prescrição
+              </DropdownMenuItem>
+            )}
             {aberta && (
               <DropdownMenuItem onClick={() => handleOpenEdit(item)} className="flex items-center gap-2 cursor-pointer">
                 <Edit size={16} />

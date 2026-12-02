@@ -46,6 +46,8 @@ export interface PrescricaoItem {
   data?: string
   tipo?: string
   validade?: string
+  /** #2239: quando o especialista reativou a prescrição vencida (ISO). */
+  reativadaEm?: string
   observacoes?: string
   items?: PrescricaoItemLine[]
   /**
