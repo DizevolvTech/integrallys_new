@@ -70,3 +70,12 @@ describe('#1645 Consultas e Meus repasses', () => {
     expect(cols.find((c) => c.key === 'percentual')).toMatchObject({ vazio: 'Percentual não cadastrado', vazioSe: 'semRegra' })
   })
 })
+
+describe('Meus repasses > Cancelados (#2240)', () => {
+  it('a lista de Cancelados traz o motivo do cancelamento; as outras não', () => {
+    const d = DETALHES_POR_TIPO.repasse
+    const config = CONFIG_RELATORIOS.repasse
+    expect(d.colunas(config, 'cancelados').map((c) => c.label)).toContain('Motivo do cancelamento')
+    expect(d.colunas(config, 'atendidos').map((c) => c.key)).not.toContain('motivoCancelamento')
+  })
+})

@@ -30,6 +30,7 @@ export function RepasseLinhaDialog({ linha, onClose }: { linha: LinhaRelatorio |
     ['Percentual de repasse', semPercentual ? 'Percentual não cadastrado' : linha.percentual == null ? '—' : formatPct(linha.percentual)],
     ['Valor do repasse', !atendido ? '—' : semPercentual ? 'Percentual não cadastrado' : formatMoeda(linha.repasse)],
     ['Situação do repasse', situacao || '—'],
+    ...(atendido ? [] : ([['Motivo do cancelamento', texto(linha.motivoCancelamento)]] as Array<[string, string]>)),
   ]
   return (
     <Dialog open onOpenChange={(aberto) => !aberto && onClose()}>

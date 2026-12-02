@@ -107,7 +107,11 @@ export const DETALHES_POR_TIPO: Record<string, DetalheCartao> = {
       if (atual && atual !== 'todos' && atual !== situacao) return null
       return { ...valores, situacao, ...(ind === 'recebido' || ind === 'falta' || ind === 'sem_percentual' ? { repasse: ind } : {}) }
     },
-    colunas: (config) => config.colunas.filter((c) => !['profissional', 'unidade', 'situacao'].includes(c.key)),
+    colunas: (config, ind) => {
+      const base = config.colunas.filter((c) => !['profissional', 'unidade', 'situacao'].includes(c.key))
+      // #2240: em Cancelados, o motivo digitado ao cancelar.
+      return ind === 'cancelados' ? [...base, { key: 'motivoCancelamento', label: 'Motivo do cancelamento' }] : base
+    },
     mobile: { titulo: 'paciente', valor: 'repasse', selo: 'situacaoRepasse' },
   },
   recebimentos: {

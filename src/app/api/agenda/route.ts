@@ -1330,6 +1330,7 @@ export async function DELETE(request: NextRequest) {
       .update({
         status: 'Cancelado',
         observacoes: reasonText ? `Cancelado: ${reasonText}` : 'Cancelado',
+        motivo_cancelamento: reasonText.trim() || null,
         updated_at: new Date().toISOString(),
       })
       .eq('id', row.id)
