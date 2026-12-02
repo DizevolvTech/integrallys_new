@@ -71,22 +71,37 @@ async function syncNotifications(userId: string, drafts: NotificationDraft[]) {
   return error
 }
 
+const NOTIFICACAO_SELECT = 'id,titulo,descricao,href,kind,lida,ocorrido_em,dados'
+
 async function loadPersistedNotifications(userId: string, kindsOcultos: NotificationKind[] = []) {
   const supabase = getAppSupabase()
-  let query = supabase
-    .from('notificacoes')
-    .select('id,titulo,descricao,href,kind,lida,ocorrido_em,dados')
-    .eq('usuario_id', userId)
+  let query = supabase.from('notificacoes').select(NOTIFICACAO_SELECT).eq('usuario_id', userId)
   // Aviso de área que o perfil não abre (ex.: Financeiro para o especialista) não aparece.
   if (kindsOcultos.length > 0) query = query.not('kind', 'in', `(${kindsOcultos.join(',')})`)
-  const { data, error } = await query.order('ocorrido_em', { ascending: false }).limit(20)
+  // Chamado da recepção ainda não lido fica no topo, mesmo com consultas futuras na lista.
+  const [geral, chamados] = await Promise.all([
+    query.order('ocorrido_em', { ascending: false }).limit(20),
+    supabase
+      .from('notificacoes')
+      .select(NOTIFICACAO_SELECT)
+      .eq('usuario_id', userId)
+      .eq('kind', 'chamado')
+      .eq('lida', false)
+      .order('ocorrido_em', { ascending: false })
+      .limit(10),
+  ])
 
+  const error = geral.error ?? chamados.error
   if (error) {
     return { data: null, error }
   }
 
+  const topo = chamados.data ?? []
+  const idsTopo = new Set(topo.map((item) => String(item.id)))
+  const linhas = [...topo, ...(geral.data ?? []).filter((item) => !idsTopo.has(String(item.id)))]
+
   return {
-    data: (data ?? []).map<NotificationItem>((item) => ({
+    data: linhas.map<NotificationItem>((item) => ({
       id: String(item.id),
       title: String(item.titulo ?? ''),
       description: String(item.descricao ?? ''),
