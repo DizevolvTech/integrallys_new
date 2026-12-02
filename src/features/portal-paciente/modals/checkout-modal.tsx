@@ -36,7 +36,7 @@ export function CheckoutModal({ isOpen, onClose, paymentData }: CheckoutModalPro
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent size="sm" className="w-[95vw] p-0 rounded-[24px] bg-app-card dark:bg-app-card-dark border-none shadow-2xl outline-none gap-0 overflow-hidden">
+      <DialogContent size="sm" className="w-[95vw] p-0 rounded-[24px] bg-app-card dark:bg-app-card-dark border-none shadow-2xl outline-none gap-0 overflow-y-auto overflow-x-hidden">
         <div className="w-full p-4 sm:p-6 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-200 [&::-webkit-scrollbar-thumb]:rounded-full dark:[&::-webkit-scrollbar-thumb]:bg-slate-700">
           <ModalHeader
             className="mb-4"

@@ -28,7 +28,7 @@ interface AdicionarUsuarioModalProps {
 export const AdicionarUsuarioModal = ({ isOpen, onClose }: AdicionarUsuarioModalProps) => {
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent size="lg" className="w-[92%] bg-app-card dark:bg-app-card-dark p-0 overflow-hidden rounded-[24px] border-none shadow-2xl">
+            <DialogContent size="lg" className="w-[92%] bg-app-card dark:bg-app-card-dark p-0 overflow-y-auto overflow-x-hidden rounded-[24px] border-none shadow-2xl">
                 <DialogHeader className="p-6 sm:p-8 pb-0">
                     <DialogTitle className="text-xl sm:text-2xl font-black text-[var(--app-primary)] dark:text-white flex items-center gap-2">
                         <UserPlus size={24} className="text-[var(--app-primary)] dark:text-white" />

@@ -800,7 +800,7 @@ export function EvolucoesView() {
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
         <DialogContent
           hideCloseButton={true}
-          className="sm:max-w-[550px] p-0 rounded-[24px] overflow-hidden border-none shadow-2xl"
+          className="sm:max-w-[550px] p-0 rounded-[24px] overflow-y-auto overflow-x-hidden border-none shadow-2xl"
         >
           <div className="bg-app-card p-8 dark:bg-app-card-dark">
             <DialogHeader className="space-y-4">

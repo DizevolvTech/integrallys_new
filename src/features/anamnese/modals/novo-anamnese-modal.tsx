@@ -139,7 +139,7 @@ export function NovoAnamneseModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
         hideCloseButton={true}
-        className="sm:max-w-[700px] p-0 rounded-[24px] overflow-hidden border border-app-border dark:border-app-border-dark shadow-lg"
+        className="sm:max-w-[700px] p-0 rounded-[24px] overflow-y-auto overflow-x-hidden border border-app-border dark:border-app-border-dark shadow-lg"
       >
         <div className="bg-app-card dark:bg-app-card-dark p-10 custom-scrollbar">
           <div className="flex justify-between items-start mb-10">

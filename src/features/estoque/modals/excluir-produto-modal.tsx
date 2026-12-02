@@ -36,7 +36,7 @@ export function ExcluirProdutoModal({ isOpen, onClose, produto, onConfirm }: Exc
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="fixed inset-0 bg-app-bg-dark/50 backdrop-blur-sm" onClick={() => onClose(false)} />
 
-      <div className="relative bg-app-card dark:bg-app-card-dark rounded-2xl shadow-xl w-full max-w-md mx-4 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative bg-app-card dark:bg-app-card-dark rounded-2xl shadow-xl w-full max-w-md mx-4 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between p-6 border-b border-app-border dark:border-app-border-dark">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl app-status-danger dark:bg-transparent flex items-center justify-center">

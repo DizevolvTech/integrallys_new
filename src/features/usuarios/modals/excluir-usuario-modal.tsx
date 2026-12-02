@@ -43,7 +43,7 @@ export function ExcluirUsuarioModal({ isOpen, onClose, user, onConfirm }: Exclui
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent size="sm" className="w-full gap-0 overflow-hidden rounded-[24px]">
+            <DialogContent size="sm" className="w-full gap-0 overflow-y-auto overflow-x-hidden rounded-[24px]">
                 <div className="px-6 pt-8 pb-4 flex flex-col items-center text-center">
                     <div className="h-14 w-14 rounded-full app-status-danger dark:app-status-danger0/10 flex items-center justify-center mb-4">
                         <AlertTriangle className="h-7 w-7 text-[var(--app-danger-text)] dark:text-[var(--app-danger-text)]" />

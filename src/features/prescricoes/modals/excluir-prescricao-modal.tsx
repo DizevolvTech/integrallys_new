@@ -36,7 +36,7 @@ export function ExcluirPrescricaoModal({ isOpen, onClose, prescricao, onConfirm 
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
         hideCloseButton={true}
-        className="sm:max-w-[480px] p-0 rounded-[20px] overflow-hidden border-none shadow-2xl"
+        className="sm:max-w-[480px] p-0 rounded-[20px] overflow-y-auto overflow-x-hidden border-none shadow-2xl"
       >
         <DialogTitle className="sr-only">Excluir prescrição</DialogTitle>
         <div className="bg-app-card dark:bg-app-card-dark p-8">

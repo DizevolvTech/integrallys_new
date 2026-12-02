@@ -101,7 +101,7 @@ export function DetalheFormaModal({ open, onClose, forma, items }: DetalheFormaM
 
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent size="xl" className="gap-0 overflow-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
+      <DialogContent size="xl" className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
         <div className="relative bg-app-card p-8 dark:bg-app-card-dark">
           <Button
             variant="ghost"

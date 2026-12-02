@@ -41,7 +41,7 @@ export function ExcluirModeloModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full p-0 overflow-hidden rounded-[32px] border-none bg-app-card dark:bg-app-card-dark shadow-2xl">
+      <DialogContent className="w-full p-0 overflow-y-auto overflow-x-hidden rounded-[32px] border-none bg-app-card dark:bg-app-card-dark shadow-2xl">
         <div className="p-10 text-center space-y-6">
           <div className="h-20 w-20 rounded-full app-status-danger flex items-center justify-center mx-auto">
             <AlertTriangle size={40} />

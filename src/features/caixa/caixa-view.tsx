@@ -727,7 +727,7 @@ export function CaixaView() {
 
       {/* Operation Modals */}
       <Dialog open={activeModal !== null} onOpenChange={(open) => !open && handleModalClose()}>
-        <DialogContent size="sm" className="gap-0 overflow-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
+        <DialogContent size="sm" className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
           <div className="bg-app-card p-8 dark:bg-app-card-dark">
             <DialogHeader className="space-y-2">
               <DialogTitle className="flex items-center gap-2 text-xl font-normal text-app-text-primary dark:text-white">
@@ -845,7 +845,7 @@ export function CaixaView() {
       />
 
       <Dialog open={resumoFechamento !== null} onOpenChange={(open) => !open && setResumoFechamento(null)}>
-        <DialogContent className="gap-0 overflow-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
+        <DialogContent className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
           <div id="resumo-fechamento-print" className="bg-app-card p-8 dark:bg-app-card-dark">
             <DialogHeader className="space-y-2">
               <DialogTitle className="flex items-center gap-2 text-xl font-normal text-app-text-primary dark:text-white">

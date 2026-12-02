@@ -17,7 +17,7 @@ export function BoletoModal({ isOpen, onClose, paymentData }: BoletoModalProps) 
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent size="sm" className="w-[90vw] p-4 sm:p-4 rounded-[20px] sm:rounded-[24px] bg-app-card dark:bg-app-card-dark gap-0 border-none shadow-xl outline-none overflow-hidden">
+      <DialogContent size="sm" className="w-[90vw] p-4 sm:p-4 rounded-[20px] sm:rounded-[24px] bg-app-card dark:bg-app-card-dark gap-0 border-none shadow-xl outline-none overflow-y-auto overflow-x-hidden">
         <ModalHeader
           className="mb-1"
           title="Gerar Boleto"

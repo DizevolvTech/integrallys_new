@@ -26,7 +26,7 @@ const getProfileScope = (profile: PerfilPermissaoModal | null) => {
 export function VisualizarPerfilModal({ isOpen, onClose, profile }: VisualizarPerfilModalProps) {
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent size="lg" className="w-[95%] sm:w-full gap-0 overflow-hidden rounded-[24px] dark:bg-app-bg-dark dark:border-app-border-dark">
+            <DialogContent size="lg" className="w-[95%] sm:w-full gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] dark:bg-app-bg-dark dark:border-app-border-dark">
                 <ModalHeader
                     className="px-6 pt-6 pb-4 shrink-0"
                     title="Visualizar perfil de acesso"

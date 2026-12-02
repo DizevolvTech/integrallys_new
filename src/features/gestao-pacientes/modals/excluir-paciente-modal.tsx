@@ -33,7 +33,7 @@ export function ExcluirPacienteModal({ isOpen, onClose, onConfirm, paciente, imp
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="w-[95%] bg-app-card dark:bg-app-card-dark p-0 overflow-hidden border-none rounded-[24px]">
+            <DialogContent className="w-[95%] bg-app-card dark:bg-app-card-dark p-0 overflow-y-auto overflow-x-hidden border-none rounded-[24px]">
                 <div className="p-5 md:p-8 space-y-6">
                     {/* Header */}
                     <div className="space-y-1 pr-8">

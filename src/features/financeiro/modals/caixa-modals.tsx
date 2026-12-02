@@ -56,7 +56,7 @@ interface CaixaActionModalProps {
 export function CaixaActionModal({ open, mode, onClose, form, onChange, onSubmit, caixaStatus }: CaixaActionModalProps) {
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-hidden dark:border-app-border-dark">
+      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-y-auto overflow-x-hidden dark:border-app-border-dark">
         <div className="relative bg-app-card dark:bg-app-card-dark">
           <Button variant="ghost" size="icon" onClick={onClose} className="absolute right-4 top-4 z-10 text-app-text-muted hover:text-app-text-primary dark:hover:text-white">
             <X size={20} />
@@ -188,7 +188,7 @@ interface CaixaViewModalProps {
 export function CaixaViewModal({ open, onClose, item }: CaixaViewModalProps) {
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-hidden dark:border-app-border-dark">
+      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-y-auto overflow-x-hidden dark:border-app-border-dark">
         <div className="relative bg-app-card dark:bg-app-card-dark">
           <Button variant="ghost" size="icon" onClick={onClose} className="absolute right-4 top-4 z-10 text-app-text-muted hover:text-app-text-primary dark:hover:text-white">
             <X size={20} />
@@ -246,7 +246,7 @@ interface CaixaEditModalProps {
 export function CaixaEditModal({ open, onClose, item, form, onChange, onSave }: CaixaEditModalProps) {
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-hidden dark:border-app-border-dark">
+      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-y-auto overflow-x-hidden dark:border-app-border-dark">
         <div className="relative bg-app-card dark:bg-app-card-dark">
           <Button variant="ghost" size="icon" onClick={onClose} className="absolute right-4 top-4 z-10 text-app-text-muted hover:text-app-text-primary dark:hover:text-white">
             <X size={20} />
@@ -302,7 +302,7 @@ interface CaixaDeleteModalProps {
 export function CaixaDeleteModal({ open, onClose, item, onConfirm }: CaixaDeleteModalProps) {
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-hidden dark:border-app-border-dark">
+      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-y-auto overflow-x-hidden dark:border-app-border-dark">
         <div className="relative bg-app-card dark:bg-app-bg-dark">
           <Button variant="ghost" size="icon" onClick={onClose} className="absolute right-4 top-4 z-10 text-app-text-muted hover:text-app-text-primary dark:hover:text-white">
             <X size={20} />

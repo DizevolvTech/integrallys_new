@@ -34,7 +34,7 @@ export function ComprovanteLancamentoModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         hideCloseButton={true}
-        className="max-w-[500px] w-[95%] bg-app-card dark:bg-app-card-dark p-0 overflow-hidden border-none rounded-[24px]"
+        className="max-w-[500px] w-[95%] bg-app-card dark:bg-app-card-dark p-0 overflow-y-auto overflow-x-hidden border-none rounded-[24px]"
       >
         <DialogTitle className="sr-only">Comprovante</DialogTitle>
 

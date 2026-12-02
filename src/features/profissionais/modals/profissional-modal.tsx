@@ -369,7 +369,7 @@ export function ProfissionalModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent size="2xl" className="gap-0 overflow-hidden rounded-[24px] p-0">
+      <DialogContent size="2xl" className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] p-0">
         <ModalHeader
           className="px-6 pt-6 pb-4 shrink-0"
           icon={Stethoscope}

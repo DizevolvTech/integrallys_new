@@ -517,7 +517,7 @@ export function UsuariosView() {
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
         <DialogContent
           size="lg"
-          className="gap-0 overflow-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark"
+          className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark"
         >
           <div className="bg-app-card dark:bg-app-card-dark">
             <DialogHeader className="space-y-2 px-6 pb-4 pt-6">
@@ -683,7 +683,7 @@ export function UsuariosView() {
       <Dialog open={isViewOpen} onOpenChange={setIsViewOpen}>
         <DialogContent
           size="lg"
-          className="gap-0 overflow-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark"
+          className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark"
         >
           <div className="bg-app-card dark:bg-app-card-dark">
             <DialogHeader className="space-y-2 px-6 pb-4 pt-6">
@@ -767,7 +767,7 @@ export function UsuariosView() {
       <Dialog open={isPermissionsOpen} onOpenChange={setIsPermissionsOpen}>
         <DialogContent
           size="lg"
-          className="gap-0 overflow-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark"
+          className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark"
         >
           <div className="bg-app-card dark:bg-app-card-dark">
             <DialogHeader className="space-y-2 px-6 pb-4 pt-6">
@@ -896,7 +896,7 @@ export function UsuariosView() {
       <Dialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
         <DialogContent
           size="sm"
-          className="gap-0 overflow-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark"
+          className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark"
         >
           <div className="bg-app-card dark:bg-app-card-dark">
             <DialogHeader className="items-center space-y-2 px-6 pb-4 pt-8 text-center">

@@ -75,7 +75,7 @@ export function RegistrarRecebimentoModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="gap-0 overflow-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
+      <DialogContent className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
         <div className="bg-app-card p-8 dark:bg-app-card-dark">
           <DialogHeader className="space-y-2">
             <DialogTitle className="flex items-center gap-2 text-xl font-normal text-app-text-primary dark:text-white">

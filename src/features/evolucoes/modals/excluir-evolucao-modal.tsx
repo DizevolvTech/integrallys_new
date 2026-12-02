@@ -19,7 +19,7 @@ export function ExcluirEvolucaoModal({ isOpen, onClose, pacienteNome = 'Maria Si
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent
                 hideCloseButton={true}
-                className="sm:max-w-[550px] p-0 rounded-[24px] overflow-hidden border-none shadow-2xl"
+                className="sm:max-w-[550px] p-0 rounded-[24px] overflow-y-auto overflow-x-hidden border-none shadow-2xl"
             >
                 <div className="bg-app-card dark:bg-app-card-dark p-10">
                     {/* Header with Icon and Title */}

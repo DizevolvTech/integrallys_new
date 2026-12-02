@@ -89,7 +89,7 @@ export function CameraCaptureModal({ open, onOpenChange, onCapture }: CameraCapt
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="lg" className="p-0 overflow-hidden bg-app-card dark:bg-app-card-dark border-app-border dark:border-app-border-dark rounded-[24px]">
+      <DialogContent size="lg" className="p-0 overflow-y-auto overflow-x-hidden bg-app-card dark:bg-app-card-dark border-app-border dark:border-app-border-dark rounded-[24px]">
         <div className="p-6 relative space-y-5">
           <button
             type="button"

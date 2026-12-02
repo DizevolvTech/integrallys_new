@@ -297,7 +297,7 @@ export function VisualizarPacienteModal({
     </Dialog>
     {paciente?.photoUrl && (
       <Dialog open={isOpen && fotoAmpliada} onOpenChange={setFotoAmpliada}>
-        <DialogContent className="max-w-[min(92vw,34rem)] overflow-hidden rounded-[24px] p-0">
+        <DialogContent className="max-w-[min(92vw,34rem)] overflow-y-auto overflow-x-hidden rounded-[24px] p-0">
           <DialogTitle className="sr-only">Foto de {paciente.name || 'paciente'}</DialogTitle>
           <DialogDescription className="sr-only">Foto ampliada do paciente</DialogDescription>
           <div className="relative aspect-square w-full">

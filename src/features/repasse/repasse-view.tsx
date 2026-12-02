@@ -497,7 +497,7 @@ export function RepasseView() {
       )}
 
       <Dialog open={generationModalOpen} onOpenChange={setGenerationModalOpen}>
-        <DialogContent className="gap-0 overflow-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
+        <DialogContent className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
           <div className="bg-app-card p-8 dark:bg-app-card-dark">
             <DialogHeader className="space-y-2">
               <DialogTitle className="text-xl font-normal text-app-text-primary dark:text-white">Gerar repasse</DialogTitle>
@@ -595,7 +595,7 @@ export function RepasseView() {
           if (!open) resetRuleForm(null)
         }}
       >
-        <DialogContent size="lg" className="gap-0 overflow-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
+        <DialogContent size="lg" className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
           <div className="bg-app-card p-8 dark:bg-app-card-dark">
             <DialogHeader className="space-y-2">
               <DialogTitle className="text-xl font-normal text-app-text-primary dark:text-white">
@@ -719,7 +719,7 @@ export function RepasseView() {
         open={deleteModal.open}
         onOpenChange={(open) => setDeleteModal((current) => ({ ...current, open }))}
       >
-        <DialogContent size="sm" className="gap-0 overflow-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
+        <DialogContent size="sm" className="gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] border border-app-border p-0 dark:border-app-border-dark">
           <div className="bg-app-card p-8 dark:bg-app-card-dark">
             <DialogHeader className="items-center space-y-2 text-center">
               <div className="mb-2 flex h-14 w-14 items-center justify-center rounded-full app-status-danger">

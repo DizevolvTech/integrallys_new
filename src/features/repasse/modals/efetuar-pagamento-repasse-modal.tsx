@@ -74,7 +74,7 @@ export function EfetuarPagamentoRepasseModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-app-card dark:bg-app-card-dark p-0 rounded-[24px] overflow-hidden border-none shadow-2xl">
+      <DialogContent className="bg-app-card dark:bg-app-card-dark p-0 rounded-[24px] overflow-y-auto overflow-x-hidden border-none shadow-2xl">
         {step === 'form' ? (
           <div className="p-8">
             <DialogHeader className="space-y-2">

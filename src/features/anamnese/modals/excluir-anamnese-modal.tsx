@@ -43,7 +43,7 @@ export function ExcluirAnamneseModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
         hideCloseButton={true}
-        className="sm:max-w-[500px] p-0 rounded-[24px] overflow-hidden border-none shadow-2xl"
+        className="sm:max-w-[500px] p-0 rounded-[24px] overflow-y-auto overflow-x-hidden border-none shadow-2xl"
       >
         <div className="bg-app-card dark:bg-app-card-dark p-8">
           <div className="flex items-center gap-4 mb-6">

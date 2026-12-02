@@ -40,7 +40,7 @@ export function FichaPacienteModal({ isOpen, onClose, paciente }: FichaPacienteM
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent
                 hideCloseButton={true}
-                className="sm:max-w-[600px] p-0 rounded-integrallys-lg overflow-hidden border-none shadow-2xl"
+                className="sm:max-w-[600px] p-0 rounded-integrallys-lg overflow-y-auto overflow-x-hidden border-none shadow-2xl"
             >
                 <div className="bg-app-card dark:bg-app-card-dark p-8 custom-scrollbar">
                     <div className="flex justify-between items-start mb-10">

@@ -72,7 +72,7 @@ export function NovoProntuarioModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         hideCloseButton={true}
-        className="sm:max-w-[650px] p-0 rounded-[20px] overflow-hidden border border-app-border dark:border-app-border-dark shadow-lg bg-app-card dark:bg-app-card-dark"
+        className="sm:max-w-[650px] p-0 rounded-[20px] overflow-y-auto overflow-x-hidden border border-app-border dark:border-app-border-dark shadow-lg bg-app-card dark:bg-app-card-dark"
       >
         <DialogTitle className="sr-only">Novo prontuário</DialogTitle>
         <div className="bg-app-card dark:bg-app-card-dark p-10 custom-scrollbar">

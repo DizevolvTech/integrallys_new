@@ -14,7 +14,7 @@ interface PhotoSourceModalProps {
 export function PhotoSourceModal({ open, onOpenChange, onSelectCamera, onSelectUpload }: PhotoSourceModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="sm" className="p-0 overflow-hidden bg-app-card dark:bg-app-card-dark border-app-border dark:border-app-border-dark rounded-[24px]">
+      <DialogContent size="sm" className="p-0 overflow-y-auto overflow-x-hidden bg-app-card dark:bg-app-card-dark border-app-border dark:border-app-border-dark rounded-[24px]">
         <div className="p-6 relative">
           <button
             type="button"

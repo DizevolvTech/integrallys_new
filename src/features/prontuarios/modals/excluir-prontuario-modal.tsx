@@ -39,7 +39,7 @@ export function ExcluirProntuarioModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         hideCloseButton={true}
-        className="sm:max-w-[550px] p-0 rounded-[20px] overflow-hidden border-none shadow-2xl"
+        className="sm:max-w-[550px] p-0 rounded-[20px] overflow-y-auto overflow-x-hidden border-none shadow-2xl"
       >
         <DialogTitle className="sr-only">Excluir prontuário</DialogTitle>
         <div className="bg-app-card dark:bg-app-card-dark p-10">

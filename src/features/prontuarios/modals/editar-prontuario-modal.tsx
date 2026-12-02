@@ -76,7 +76,7 @@ export function EditarProntuarioModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         hideCloseButton={true}
-        className="sm:max-w-[650px] p-0 rounded-[20px] overflow-hidden border border-app-border dark:border-app-border-dark shadow-lg"
+        className="sm:max-w-[650px] p-0 rounded-[20px] overflow-y-auto overflow-x-hidden border border-app-border dark:border-app-border-dark shadow-lg"
       >
         <DialogTitle className="sr-only">Editar prontuário</DialogTitle>
         <div className="bg-app-card dark:bg-app-card-dark p-10 custom-scrollbar">

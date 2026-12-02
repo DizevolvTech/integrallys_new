@@ -24,7 +24,7 @@ interface ExcluirPerfilModalProps {
 export function ExcluirPerfilModal({ isOpen, onClose, profile, onConfirm }: ExcluirPerfilModalProps) {
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent size="sm" className="w-[95%] sm:w-full gap-0 overflow-hidden rounded-[24px] dark:bg-app-bg-dark dark:border-app-border-dark">
+            <DialogContent size="sm" className="w-[95%] sm:w-full gap-0 overflow-y-auto overflow-x-hidden rounded-[24px] dark:bg-app-bg-dark dark:border-app-border-dark">
                 <DialogHeader className="px-6 pt-8 pb-4 flex flex-col items-center text-center">
                     <div className="w-14 h-14 rounded-full app-status-danger dark:bg-transparent flex items-center justify-center mb-4">
                         <AlertTriangle className="h-7 w-7 text-[var(--app-danger-text)] dark:text-[var(--app-danger-text)]" />

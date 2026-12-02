@@ -43,7 +43,7 @@ export function LancamentoViewModal({ open, onClose, item }: LancamentoViewModal
   return (
     <>
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-hidden dark:border-app-border-dark">
+      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-y-auto overflow-x-hidden dark:border-app-border-dark">
         <div className="relative bg-app-card dark:bg-app-card-dark">
           <Button variant="ghost" size="icon" onClick={onClose} className="absolute right-4 top-4 z-10 text-app-text-muted hover:text-app-text-primary dark:hover:text-white">
             <X size={20} />
@@ -130,7 +130,7 @@ interface LancamentoEditModalProps {
 export function LancamentoEditModal({ open, onClose, form, onChange, onSave }: LancamentoEditModalProps) {
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-hidden dark:border-app-border-dark">
+      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-y-auto overflow-x-hidden dark:border-app-border-dark">
         <div className="relative bg-app-card dark:bg-app-card-dark">
           <Button variant="ghost" size="icon" onClick={onClose} className="absolute right-4 top-4 z-10 text-app-text-muted hover:text-app-text-primary dark:hover:text-white">
             <X size={20} />
@@ -212,7 +212,7 @@ interface LancamentoDeleteModalProps {
 export function LancamentoDeleteModal({ open, onClose, item, onConfirm }: LancamentoDeleteModalProps) {
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && onClose()}>
-      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-hidden dark:border-app-border-dark">
+      <DialogContent className="w-[95%] rounded-[24px] border border-app-border p-0 overflow-y-auto overflow-x-hidden dark:border-app-border-dark">
         <div className="relative bg-app-card dark:bg-app-bg-dark">
           <Button variant="ghost" size="icon" onClick={onClose} className="absolute right-4 top-4 z-10 text-app-text-muted hover:text-app-text-primary dark:hover:text-white">
             <X size={20} />

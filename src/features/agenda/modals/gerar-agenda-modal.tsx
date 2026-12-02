@@ -141,7 +141,7 @@ export function GerarAgendaModal({ isOpen, onClose, onSave }: GerarAgendaModalPr
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent
         hideCloseButton={true}
-        className="w-[95vw] sm:max-w-[620px] p-0 rounded-[24px] overflow-hidden border border-app-border dark:border-app-border-dark shadow-lg"
+        className="w-[95vw] sm:max-w-[620px] p-0 rounded-[24px] overflow-y-auto overflow-x-hidden border border-app-border dark:border-app-border-dark shadow-lg"
       >
         <DialogTitle className="sr-only">Gerar agenda</DialogTitle>
         <div className="bg-app-card dark:bg-app-card-dark p-8 custom-scrollbar">
