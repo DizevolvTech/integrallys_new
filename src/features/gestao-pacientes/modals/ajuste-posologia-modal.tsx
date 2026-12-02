@@ -49,7 +49,7 @@ interface Inclusao extends Troca {
   id: number
 }
 
-const PLACEHOLDER_FORMA = 'Ex.: 1 cápsula após o café e 1 ao dormir'
+const PLACEHOLDER_FORMA = 'Ex.: 1 cápsula 2x ao dia'
 
 function dataBr(iso: string): string {
   const [ano, mes, dia] = iso.split('-')
@@ -112,10 +112,15 @@ export function AjustePosologiaModal({ isOpen, onClose, paciente }: AjustePosolo
     }
   }, [api, isOpen, pacienteId])
 
-  const opcoesProduto = useMemo(
-    () => produtos.map((p) => ({ value: p.id, label: p.nome, hint: p.categoria })),
-    [produtos],
-  )
+  const opcoesProduto = useMemo(() => produtos.map((p) => ({ value: p.id, label: p.nome })), [produtos])
+  // Produtos que já estão (ou vão ficar) na lista não aparecem para incluir ou trocar.
+  const ocupados = useMemo(() => {
+    const ids = new Set(itens.filter((i) => !trocas[i.chave]).map((i) => i.produtoId ?? i.chave))
+    for (const t of Object.values(trocas)) if (t.produtoId) ids.add(t.produtoId)
+    for (const i of inclusoes) if (i.produtoId) ids.add(i.produtoId)
+    return ids
+  }, [itens, trocas, inclusoes])
+  const opcoesLivres = (atual: string) => opcoesProduto.filter((o) => o.value === atual || !ocupados.has(o.value))
 
   const alterados = itens.filter((item) => {
     if (trocas[item.chave]) return false
@@ -127,8 +132,10 @@ export function AjustePosologiaModal({ isOpen, onClose, paciente }: AjustePosolo
   const incompletas =
     Object.values(trocas).some((t) => !t.produtoId || !t.posologia.trim()) ||
     inclusoes.some((i) => !i.produtoId || !i.posologia.trim())
+  // Troca ou inclusão começada conta como alteração: o Salvar fica ativo e explica o que falta.
+  const comecadas = Object.values(trocas).some((t) => t.produtoId || t.posologia.trim()) || inclusoes.some((i) => i.produtoId || i.posologia.trim())
   const temAlteracao =
-    alterados.length + trocasPreenchidas.length + inclusoesPreenchidas.length > 0 || observacoes.trim() !== ''
+    alterados.length + trocasPreenchidas.length + inclusoesPreenchidas.length > 0 || observacoes.trim() !== '' || comecadas
 
   const iniciarTroca = (chave: string) => setTrocas((atual) => ({ ...atual, [chave]: { produtoId: '', posologia: '' } }))
   const cancelarTroca = (chave: string) =>
@@ -146,7 +153,7 @@ export function AjustePosologiaModal({ isOpen, onClose, paciente }: AjustePosolo
   const salvar = async () => {
     if (!pacienteId || !temAlteracao || isSaving) return
     if (incompletas) {
-      toast.error('Escolha o produto e informe a forma de uso em cada troca ou inclusão.')
+      toast.error('Falta a forma de uso: escolha o produto e informe a forma de uso em cada troca ou inclusão.')
       return
     }
     setIsSaving(true)
@@ -260,7 +267,7 @@ export function AjustePosologiaModal({ isOpen, onClose, paciente }: AjustePosolo
                         id={`troca-produto-${item.chave}`}
                         value={troca.produtoId}
                         onChange={(v) => mudarTroca(item.chave, 'produtoId', v)}
-                        options={opcoesProduto.filter((o) => o.value !== item.produtoId)}
+                        options={opcoesLivres(troca.produtoId).filter((o) => o.value !== item.produtoId)}
                         placeholder="Escolha o novo produto"
                         searchPlaceholder="Buscar produto…"
                         emptyText="Nenhum produto encontrado"
@@ -278,6 +285,9 @@ export function AjustePosologiaModal({ isOpen, onClose, paciente }: AjustePosolo
                         onChange={(e) => mudarTroca(item.chave, 'posologia', e.target.value)}
                         className="h-11 rounded-integrallys font-normal"
                       />
+                      {troca.produtoId && !troca.posologia.trim() && (
+                        <p className="text-xs text-[var(--app-danger-text)]">Informe a forma de uso do novo produto.</p>
+                      )}
                     </div>
                   </div>
                 ) : (
@@ -326,7 +336,7 @@ export function AjustePosologiaModal({ isOpen, onClose, paciente }: AjustePosolo
                       id={`inc-produto-${inc.id}`}
                       value={inc.produtoId}
                       onChange={(v) => mudarInclusao(inc.id, 'produtoId', v)}
-                      options={opcoesProduto}
+                      options={opcoesLivres(inc.produtoId)}
                       placeholder="Escolha o produto"
                       searchPlaceholder="Buscar produto…"
                       emptyText="Nenhum produto encontrado"
@@ -344,6 +354,9 @@ export function AjustePosologiaModal({ isOpen, onClose, paciente }: AjustePosolo
                       onChange={(e) => mudarInclusao(inc.id, 'posologia', e.target.value)}
                       className="h-11 rounded-integrallys font-normal"
                     />
+                    {inc.produtoId && !inc.posologia.trim() && (
+                      <p className="text-xs text-[var(--app-danger-text)]">Informe a forma de uso deste produto.</p>
+                    )}
                   </div>
                 </div>
               ))}
