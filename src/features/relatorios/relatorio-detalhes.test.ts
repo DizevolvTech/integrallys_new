@@ -75,7 +75,9 @@ describe('Meus repasses > Cancelados (#2240)', () => {
   it('a lista de Cancelados traz o motivo do cancelamento; as outras não', () => {
     const d = DETALHES_POR_TIPO.repasse
     const config = CONFIG_RELATORIOS.repasse
-    expect(d.colunas(config, 'cancelados').map((c) => c.label)).toContain('Motivo do cancelamento')
+    const cancelados = d.colunas(config, 'cancelados').map((c) => c.key)
+    expect(cancelados).toContain('motivoCancelamento')
+    expect(cancelados).not.toContain('situacaoRepasse')
     expect(d.colunas(config, 'atendidos').map((c) => c.key)).not.toContain('motivoCancelamento')
   })
 })

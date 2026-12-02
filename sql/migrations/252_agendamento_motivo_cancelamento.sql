@@ -9,6 +9,14 @@ update public.agendamentos
    and motivo_cancelamento is null
    and observacoes ~* '^\s*Cancelado\s*:';
 
+-- Cancelados antigos cujo texto de observações não tem o prefixo (ex.: "Paciente cancelou") usam o texto como motivo.
+update public.agendamentos
+   set motivo_cancelamento = nullif(btrim(observacoes), '')
+ where status::text = 'Cancelado'
+   and motivo_cancelamento is null
+   and observacoes is not null
+   and observacoes !~* '^\s*Cancelado\s*(:|$|—|-)';
+
 -- rel_repasse_atendimentos: mesma conta da 246, linha ganha motivoCancelamento (só cancelados; vazio = "Não informado").
 create or replace function public.rel_repasse_atendimentos(p jsonb)
 returns jsonb

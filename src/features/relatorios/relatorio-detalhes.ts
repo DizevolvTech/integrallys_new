@@ -110,7 +110,10 @@ export const DETALHES_POR_TIPO: Record<string, DetalheCartao> = {
     colunas: (config, ind) => {
       const base = config.colunas.filter((c) => !['profissional', 'unidade', 'situacao'].includes(c.key))
       // #2240: em Cancelados, o motivo digitado ao cancelar.
-      return ind === 'cancelados' ? [...base, { key: 'motivoCancelamento', label: 'Motivo do cancelamento' }] : base
+      // Cancelado não gera repasse: as colunas de repasse saem e o motivo cabe na janela.
+      if (ind !== 'cancelados') return base
+      const semRepasse = base.filter((c) => !['percentual', 'repasse', 'situacaoRepasse'].includes(c.key))
+      return [...semRepasse, { key: 'motivoCancelamento', label: 'Motivo do cancelamento' }]
     },
     mobile: { titulo: 'paciente', valor: 'repasse', selo: 'situacaoRepasse' },
   },
