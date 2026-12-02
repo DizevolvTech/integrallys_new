@@ -57,7 +57,9 @@ export function NovoProntuarioModal({
         pacienteId,
         data: data.trim(),
         tipo,
-        status: 'Em Andamento',
+        status: 'Aberto',
+        queixa: queixaPrincipal,
+        diagnostico,
       })
       toast.success('Prontuário criado.')
       onClose()

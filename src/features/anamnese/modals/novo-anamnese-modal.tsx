@@ -299,12 +299,12 @@ export function NovoAnamneseModal({
               <Button
                 variant="outline"
                 onClick={onClose}
-                className="h-12 px-8 rounded-[12px] border-app-border dark:border-app-border-dark text-app-text-primary dark:text-white font-normal text-base hover:bg-app-bg-secondary dark:hover:bg-app-hover transition-all bg-app-card dark:bg-app-card-dark"
+                className="h-12 px-5 sm:px-8 whitespace-nowrap rounded-[12px] border-app-border dark:border-app-border-dark text-app-text-primary dark:text-white font-normal text-base hover:bg-app-bg-secondary dark:hover:bg-app-hover transition-all bg-app-card dark:bg-app-card-dark"
               >
                 Cancelar
               </Button>
               <Button
-                className="h-12 px-10 rounded-[12px] bg-app-primary hover:bg-app-primary-hover text-white font-normal text-base shadow-sm transition-all hover:shadow-xl"
+                className="h-12 px-5 sm:px-10 whitespace-nowrap rounded-[12px] bg-app-primary hover:bg-app-primary-hover text-white font-normal text-base shadow-sm transition-all hover:shadow-xl"
                 onClick={() => void handleSave()}
                 disabled={isSaving}
               >

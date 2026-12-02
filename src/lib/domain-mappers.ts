@@ -547,7 +547,7 @@ const texto = (valor: unknown) => (typeof valor === 'string' ? valor.trim() : ''
 function mapProntuarioDetalhe(row: Record<string, unknown>): ProntuarioDetalhe {
   const conteudo = (row.conteudo && typeof row.conteudo === 'object' ? row.conteudo : {}) as Record<string, unknown>
   const extras = (row.anamnese_extras && typeof row.anamnese_extras === 'object' ? row.anamnese_extras : {}) as Record<string, unknown>
-  const queixa = texto(row.anamnese_queixa)
+  const queixa = texto(conteudo.queixaPrincipal) || texto(row.anamnese_queixa)
   const observacoes = [texto(conteudo.anotacoes), texto(conteudo.observacoesFinais)]
     .filter((parte, i, todas) => parte && todas.indexOf(parte) === i)
     .join('\n\n')

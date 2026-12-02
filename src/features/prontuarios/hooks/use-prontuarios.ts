@@ -21,6 +21,9 @@ export interface NovoProntuarioInput {
   data: string
   tipo: string
   status: string
+  /** Queixa principal e diagnóstico digitados nos pop-ups (gravados no conteúdo do prontuário). */
+  queixa?: string
+  diagnostico?: string
 }
 
 export function useProntuarios() {

@@ -31,7 +31,7 @@ export function EditarProntuarioModal({
   const [pacienteId, setPacienteId] = useState('')
   const [data, setData] = useState('')
   const [tipo, setTipo] = useState('Consulta')
-  const [status, setStatus] = useState('Em Andamento')
+  const [status, setStatus] = useState('Aberto')
   const [queixaPrincipal, setQueixaPrincipal] = useState('')
   const [diagnostico, setDiagnostico] = useState('')
   const [isSaving, setIsSaving] = useState(false)
@@ -40,9 +40,9 @@ export function EditarProntuarioModal({
     setPacienteId(prontuario?.pacienteId ?? '')
     setData(prontuario?.data ?? '')
     setTipo(prontuario?.tipo ?? 'Consulta')
-    setStatus(prontuario?.status ?? 'Em Andamento')
-    setQueixaPrincipal('')
-    setDiagnostico('')
+    setStatus(prontuario?.status || 'Aberto')
+    setQueixaPrincipal(prontuario?.detalhe?.queixa ?? '')
+    setDiagnostico(prontuario?.detalhe?.diagnostico ?? '')
     setIsSaving(false)
   }, [prontuario, isOpen])
 
@@ -62,6 +62,8 @@ export function EditarProntuarioModal({
         data: data.trim(),
         tipo,
         status,
+        queixa: queixaPrincipal,
+        diagnostico,
       })
       toast.success('Prontuário atualizado.')
       onClose()
@@ -155,8 +157,9 @@ export function EditarProntuarioModal({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-integrallys-lg border-app-border dark:border-app-border-dark shadow-xl">
-                  <SelectItem value="Em Andamento">Em andamento</SelectItem>
-                  <SelectItem value="Finalizado">Finalizado</SelectItem>
+                  <SelectItem value="Aberto">Em andamento</SelectItem>
+                  <SelectItem value="Em revisão">Em revisão</SelectItem>
+                  <SelectItem value="Fechado">Finalizado</SelectItem>
                 </SelectContent>
               </Select>
             </div>
