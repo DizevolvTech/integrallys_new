@@ -25,7 +25,6 @@ import { useAuth } from '@/hooks/use-auth'
 import { useListaEspera } from '@/hooks/use-lista-espera'
 import { buildAgendarUrl } from '@/features/lista-espera/lista-espera.utils'
 import { usePacientes } from '@/hooks/use-pacientes'
-import { useTarefas } from '@/hooks/use-tarefas'
 import { useUsuarios } from '@/hooks/use-usuarios'
 import { useProfissionais } from '@/features/profissionais/hooks/use-profissionais'
 import { Button } from '@/components/ui/button'
@@ -128,7 +127,6 @@ export function AgendaView() {
   const agoraMs = useRelogioEspera(haPacienteEmCheckin, relogioOffsetMs)
   const { data: pacientes, createPaciente, updatePaciente, units: pacienteUnits } = usePacientes()
   const { data: waitlistItems, createItem: createWaitlistItem, marcarAgendado: marcarListaEsperaAgendado } = useListaEspera()
-  const { createTarefa } = useTarefas()
   const { data: usuarios } = useUsuarios()
   const { data: profissionaisCatalogo } = useProfissionais()
   const isEspecialista = agendaClinica
@@ -322,8 +320,9 @@ export function AgendaView() {
     createWaitlistItem: async (payload) => {
       await createWaitlistItem(payload)
     },
-    createTarefa: async (payload) => {
-      await createTarefa(payload)
+    chamarEspecialista: async (payload) => {
+      const res = await api.post<{ data?: { especialista?: string } }>('/api/agenda/chamar-especialista', payload)
+      return { especialista: res?.data?.especialista ?? '' }
     },
     registerAgendamentoPagamento: async (payload) => {
       const res = await api.post<{ data?: { caixaRegistrado?: boolean } }>('/api/agenda/pagamentos', payload)

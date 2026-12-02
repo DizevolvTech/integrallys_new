@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Bell, CalendarClock, CheckCheck, Clock3, CreditCard, ListOrdered, ReceiptText, RefreshCw } from 'lucide-react'
+import { Bell, BellRing, CalendarClock, CheckCheck, Clock3, CreditCard, ListOrdered, ReceiptText, RefreshCw } from 'lucide-react'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import type { NotificationItem } from './hooks/use-notificacoes'
+import { ChamadoDialog } from './chamado-dialog'
 
 interface NotificationsSheetProps {
   open: boolean
@@ -55,6 +56,13 @@ const KIND_STYLES: Record<
     chip: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-200',
     iconWrap: 'bg-violet-600 text-white shadow-violet-600/20',
   },
+  chamado: {
+    icon: BellRing,
+    label: 'Chamado',
+    accent: 'from-rose-500/20 to-orange-500/10',
+    chip: 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200',
+    iconWrap: 'bg-rose-600 text-white shadow-rose-600/20',
+  },
   prescricao: {
     icon: Clock3,
     label: 'Prescrição',
@@ -75,12 +83,14 @@ export function NotificationsSheet({
 }: NotificationsSheetProps) {
   const router = useRouter()
   const [items, setItems] = useState(notifications)
+  const [chamadoAberto, setChamadoAberto] = useState<NotificationItem | null>(null)
 
   useEffect(() => {
     setItems(notifications)
   }, [notifications])
 
   return (
+    <>
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full flex flex-col">
         <SheetHeader className="shrink-0">
@@ -136,7 +146,7 @@ export function NotificationsSheet({
                             {!notif.read && <span className="h-2.5 w-2.5 rounded-full bg-app-primary" />}
                           </div>
                           <p className="mt-3 text-base font-semibold text-[var(--app-text-primary)] dark:text-white">{notif.title}</p>
-                          <p className="mt-1 text-sm leading-6 text-[#6a7282] dark:text-app-text-muted">{notif.description}</p>
+                          <p className="mt-1 whitespace-pre-line text-sm leading-6 text-[#6a7282] dark:text-app-text-muted">{notif.description}</p>
                           <p className="mt-3 text-xs font-medium text-app-text-secondary dark:text-app-text-muted">{notif.date}</p>
                         </div>
                       </div>
@@ -171,6 +181,10 @@ export function NotificationsSheet({
                             setItems((current) =>
                               current.map((item) => (item.id === notif.id ? { ...item, read: true } : item)),
                             )
+                          }
+                          if (notif.kind === 'chamado') {
+                            setChamadoAberto({ ...notif, read: true })
+                            return
                           }
                           onOpenChange(false)
                           router.push(notif.href)
@@ -216,5 +230,17 @@ export function NotificationsSheet({
         </div>
       </SheetContent>
     </Sheet>
+    <ChamadoDialog
+      notificacao={chamadoAberto}
+      onOpenChange={(aberto) => {
+        if (!aberto) setChamadoAberto(null)
+      }}
+      onVerAgenda={(href) => {
+        setChamadoAberto(null)
+        onOpenChange(false)
+        router.push(href)
+      }}
+    />
+    </>
   )
 }

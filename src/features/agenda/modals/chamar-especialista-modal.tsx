@@ -34,6 +34,8 @@ export function ChamarEspecialistaModal({ open, onOpenChange, item, professional
     try {
       await onSubmit(profissionalId, mensagem.trim())
       handleClose()
+    } catch {
+      // O aviso de erro já apareceu; o modal fica aberto para tentar de novo.
     } finally {
       setIsSubmitting(false)
     }
@@ -84,6 +86,7 @@ export function ChamarEspecialistaModal({ open, onOpenChange, item, professional
               placeholder="Ex: Paciente aguardando na recepção."
               value={mensagem}
               onChange={(e) => setMensagem(e.target.value)}
+              maxLength={500}
               className="min-h-[100px] resize-none border-app-border dark:border-app-border-dark"
             />
           </div>

@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { useApi } from '@/hooks/use-api'
 import type { ApiListResponse } from '@/types/api'
 
@@ -11,9 +12,13 @@ export interface NotificationItem {
   date: string
   timestamp: string
   href: string
-  kind: 'agenda' | 'financeiro' | 'lista_espera' | 'pagamento' | 'prescricao'
+  kind: 'agenda' | 'financeiro' | 'lista_espera' | 'pagamento' | 'prescricao' | 'chamado'
   read: boolean
+  /** Detalhes do chamado da recepção (kind 'chamado'). */
+  dados?: Record<string, unknown> | null
 }
+
+const ATUALIZAR_A_CADA_MS = 20_000
 
 export function useNotificacoes() {
   const api = useApi()
@@ -21,16 +26,28 @@ export function useNotificacoes() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    setIsLoading(true)
+  // Ids já vistos: chamado novo da recepção que chega com a tela aberta também aparece como aviso na tela.
+  const vistos = useRef<Set<string> | null>(null)
+
+  const load = useCallback(async (silencioso = false) => {
+    if (!silencioso) setIsLoading(true)
     setError(null)
     try {
       const response = await api.get<ApiListResponse<NotificationItem>>('/api/notificacoes')
+      const anteriores = vistos.current
+      if (anteriores) {
+        for (const item of response.data) {
+          if (item.kind === 'chamado' && !item.read && !anteriores.has(item.id)) {
+            toast.info(item.title, { description: item.description.split('\n')[0], duration: 10_000 })
+          }
+        }
+      }
+      vistos.current = new Set(response.data.map((item) => item.id))
       setData(response.data)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao carregar notificações')
+      if (!silencioso) setError(err instanceof Error ? err.message : 'Erro ao carregar notificações')
     } finally {
-      setIsLoading(false)
+      if (!silencioso) setIsLoading(false)
     }
   }, [api])
 
@@ -38,12 +55,22 @@ export function useNotificacoes() {
     void load()
   }, [load])
 
+  // Chamado da recepção precisa chegar logo: confere a cada 20 s com a aba visível e ao voltar para a aba.
   useEffect(() => {
     const interval = window.setInterval(() => {
-      void load()
-    }, 60_000)
+      if (document.visibilityState === 'visible') void load(true)
+    }, ATUALIZAR_A_CADA_MS)
+    const aoVoltar = () => {
+      if (document.visibilityState === 'visible') void load(true)
+    }
+    document.addEventListener('visibilitychange', aoVoltar)
+    window.addEventListener('focus', aoVoltar)
 
-    return () => window.clearInterval(interval)
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', aoVoltar)
+      window.removeEventListener('focus', aoVoltar)
+    }
   }, [load])
 
   const markAsRead = async (id: string) => {

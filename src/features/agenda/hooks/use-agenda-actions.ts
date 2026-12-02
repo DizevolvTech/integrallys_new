@@ -30,12 +30,11 @@ interface UseAgendaActionsProps {
     especialistaId?: string
     preferenciaHorario?: string
   }) => Promise<void>
-  createTarefa: (payload: {
-    titulo: string
-    descricao: string
-    responsavelNome: string
-    status: string
-  }) => Promise<void>
+  chamarEspecialista: (payload: {
+    agendamentoId: string
+    profissionalId: string
+    mensagem: string
+  }) => Promise<{ especialista: string }>
   registerAgendamentoPagamento: (payload: {
     agendamentoId: string
     valor: number
@@ -55,7 +54,7 @@ export function useAgendaActions({
   updateAgendamento,
   deleteAgendamento,
   createWaitlistItem,
-  createTarefa,
+  chamarEspecialista,
   registerAgendamentoPagamento,
   reloadAgenda,
   findPacienteId,
@@ -265,22 +264,15 @@ export function useAgendaActions({
     }
   }
 
-  const handleCallSpecialist = async (profissionalId?: string, mensagem?: string) => {
+  const handleCallSpecialist = async (profissionalId: string, mensagem: string) => {
     const slot = selectedSlot
     if (!slot) return
-    const profNome = profissionalId ? undefined : slot.profissional
     try {
-      await createTarefa({
-        titulo: `Contato com especialista - ${slot.paciente}`,
-        descricao: mensagem
-          ? `${mensagem}\n\nReferente: ${slot.profissional} • ${slot.hora}${slot.data ? ` • ${slot.data}` : ''}`
-          : `Solicitação gerada pela agenda para ${slot.profissional} referente ao horário ${slot.hora}${slot.data ? ` em ${slot.data}` : ''}.`,
-        responsavelNome: profNome ?? slot.profissional,
-        status: 'Pendente',
-      })
-      toast.success('Solicitação enviada para o especialista nas tarefas.')
+      const { especialista } = await chamarEspecialista({ agendamentoId: slot.id, profissionalId, mensagem })
+      toast.success(`Chamado enviado. ${especialista || 'O especialista'} recebe o aviso no sininho de notificações.`)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Não foi possível chamar o especialista.')
+      throw err
     }
   }
 

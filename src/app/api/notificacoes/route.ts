@@ -1,7 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getAppSupabase, getPacienteIdByUserId, serverErrorResponse, supabaseErrorResponse } from '@/lib/app-api'
-import { authErrorResponse, getRequestAuth, type RequestAuth } from '@/lib/request-auth'
-import { formatarDataHoraClinica } from '@/lib/fuso-clinica'
+import { authErrorResponse, getRequestAuth, getScopedUnitId, type RequestAuth } from '@/lib/request-auth'
+import { formatarDataHoraClinica, hojeIsoClinica } from '@/lib/fuso-clinica'
+import { can } from '@/lib/authz'
+import { formatarDataBr } from '@/lib/chamado-especialista'
+
+type NotificationKind = 'agenda' | 'financeiro' | 'lista_espera' | 'pagamento' | 'prescricao' | 'chamado'
+
+/** Agenda que não é consulta de paciente (horário livre, bloqueio, cancelada) não vira aviso. */
+const STATUS_SEM_AVISO = '("Disponível","Bloqueado","Cancelado")'
 
 interface NotificationItem {
   id: string
@@ -10,8 +17,9 @@ interface NotificationItem {
   date: string
   timestamp: string
   href: string
-  kind: 'agenda' | 'financeiro' | 'lista_espera' | 'pagamento' | 'prescricao'
+  kind: NotificationKind
   read: boolean
+  dados: Record<string, unknown> | null
 }
 
 interface NotificationDraft {
@@ -21,7 +29,7 @@ interface NotificationDraft {
   date: string
   timestamp: string
   href: string
-  kind: 'agenda' | 'financeiro' | 'lista_espera' | 'pagamento' | 'prescricao'
+  kind: NotificationKind
   sourceTable: string
   sourceId: string | null
 }
@@ -63,14 +71,15 @@ async function syncNotifications(userId: string, drafts: NotificationDraft[]) {
   return error
 }
 
-async function loadPersistedNotifications(userId: string) {
+async function loadPersistedNotifications(userId: string, kindsOcultos: NotificationKind[] = []) {
   const supabase = getAppSupabase()
-  const { data, error } = await supabase
+  let query = supabase
     .from('notificacoes')
-    .select('id,titulo,descricao,href,kind,lida,ocorrido_em')
+    .select('id,titulo,descricao,href,kind,lida,ocorrido_em,dados')
     .eq('usuario_id', userId)
-    .order('ocorrido_em', { ascending: false })
-    .limit(20)
+  // Aviso de área que o perfil não abre (ex.: Financeiro para o especialista) não aparece.
+  if (kindsOcultos.length > 0) query = query.not('kind', 'in', `(${kindsOcultos.join(',')})`)
+  const { data, error } = await query.order('ocorrido_em', { ascending: false }).limit(20)
 
   if (error) {
     return { data: null, error }
@@ -86,6 +95,7 @@ async function loadPersistedNotifications(userId: string) {
       href: String(item.href ?? '/'),
       kind: item.kind as NotificationItem['kind'],
       read: Boolean(item.lida),
+      dados: item.dados && typeof item.dados === 'object' ? (item.dados as Record<string, unknown>) : null,
     })),
     error: null,
   }
@@ -93,29 +103,46 @@ async function loadPersistedNotifications(userId: string) {
 
 async function buildInternalNotifications(session: RequestAuth) {
   const supabase = getAppSupabase()
-  const today = new Date()
-  const todayIso = today.toISOString().slice(0, 10)
+  const todayIso = hojeIsoClinica()
+
+  const [podeFinanceiro, podeListaEspera, scoped] = await Promise.all([
+    can(session.userId, 'financeiro', 'read'),
+    can(session.userId, 'lista-espera', 'read'),
+    getScopedUnitId(session),
+  ])
+  if (scoped.error) return supabaseErrorResponse(scoped.error, 'Falha ao carregar notificações')
+
+  // Consultas com paciente; o especialista vê só as dele, perfis de unidade só as da unidade.
+  let agendaQuery = supabase
+    .from('agendamentos')
+    .select('id,data_agendamento,horario_inicio,status')
+    .gte('data_agendamento', todayIso)
+    .not('paciente_id', 'is', null)
+    .not('status', 'in', STATUS_SEM_AVISO)
+  if (session.role === 'especialista') agendaQuery = agendaQuery.eq('profissional_id', session.userId)
+  else if (scoped.unidadeId) agendaQuery = agendaQuery.eq('unidade_id', scoped.unidadeId)
 
   const [agendaResult, waitlistResult, financeiroResult] = await Promise.all([
-    supabase
-      .from('agendamentos')
-      .select('id,data_agendamento,horario_inicio,status')
-      .gte('data_agendamento', todayIso)
+    agendaQuery
       .order('data_agendamento', { ascending: true })
       .order('horario_inicio', { ascending: true })
       .limit(3),
-    supabase
-      .from('lista_espera')
-      .select('id,created_at')
-      .eq('status', 'aguardando')
-      .order('created_at', { ascending: false })
-      .limit(5),
-    supabase
-      .from('financeiro_lancamentos')
-      .select('id,descricao,status,data_lancamento')
-      .eq('status', 'Pendente')
-      .order('data_lancamento', { ascending: false })
-      .limit(3),
+    podeListaEspera
+      ? supabase
+          .from('lista_espera')
+          .select('id,created_at')
+          .eq('status', 'aguardando')
+          .order('created_at', { ascending: false })
+          .limit(5)
+      : Promise.resolve({ data: [] as Array<Record<string, unknown>>, error: null }),
+    podeFinanceiro
+      ? supabase
+          .from('financeiro_lancamentos')
+          .select('id,descricao,status,data_lancamento')
+          .eq('status', 'Pendente')
+          .order('data_lancamento', { ascending: false })
+          .limit(3)
+      : Promise.resolve({ data: [] as Array<Record<string, unknown>>, error: null }),
   ])
 
   if (agendaResult.error) return supabaseErrorResponse(agendaResult.error, 'Falha ao carregar notificações')
@@ -129,7 +156,7 @@ async function buildInternalNotifications(session: RequestAuth) {
       notifications.push({
         sourceKey: `agenda-${item.id}`,
         title: 'Consulta agendada',
-        description: `${item.status} para ${String(item.data_agendamento ?? '')} às ${String(item.horario_inicio ?? '').slice(0, 5)}`,
+        description: `${item.status} para ${formatarDataBr(String(item.data_agendamento ?? ''))} às ${String(item.horario_inicio ?? '').slice(0, 5)}`,
         date: formatDateTime(`${item.data_agendamento}T${String(item.horario_inicio ?? '00:00:00')}`),
         timestamp: `${item.data_agendamento}T${String(item.horario_inicio ?? '00:00:00')}`,
         href: '/agenda',
@@ -171,7 +198,10 @@ async function buildInternalNotifications(session: RequestAuth) {
   const syncError = await syncNotifications(session.userId, notifications)
   if (syncError) return supabaseErrorResponse(syncError, 'Falha ao sincronizar notificações')
 
-  const persisted = await loadPersistedNotifications(session.userId)
+  const kindsOcultos: NotificationKind[] = []
+  if (!podeFinanceiro) kindsOcultos.push('financeiro')
+  if (!podeListaEspera) kindsOcultos.push('lista_espera')
+  const persisted = await loadPersistedNotifications(session.userId, kindsOcultos)
   if (persisted.error) return supabaseErrorResponse(persisted.error, 'Falha ao carregar notificações')
 
   return NextResponse.json({ data: persisted.data ?? [], meta: session })
@@ -183,7 +213,7 @@ async function buildPatientNotifications(session: RequestAuth) {
   if (pacienteError) return supabaseErrorResponse(pacienteError, 'Falha ao carregar notificações')
   if (!pacienteId) return NextResponse.json({ data: [], meta: session })
 
-  const todayIso = new Date().toISOString().slice(0, 10)
+  const todayIso = hojeIsoClinica()
   const [agendaResult, pagamentosResult, prescricoesResult] = await Promise.all([
     supabase
       .from('agendamentos')
