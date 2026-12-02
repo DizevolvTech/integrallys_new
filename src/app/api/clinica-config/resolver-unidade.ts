@@ -32,12 +32,17 @@ export async function resolverUnidade(
   // Só quem não tem escopo precisa da lista — evita uma ida ao banco por
   // requisição para gestor/recepção/especialista.
   let unidadesDisponiveis: string[] = []
+  let unidadePropria: string | null = null
   if (!scopedUnit.unidadeId) {
-    const { data, error } = await getAppSupabase().from('unidades').select('id')
-    if (error) {
-      return { ok: false, resposta: supabaseErrorResponse(error, 'Falha ao listar unidades') }
+    const [unidades, proprio] = await Promise.all([
+      getAppSupabase().from('unidades').select('id'),
+      getAppSupabase().from('usuarios').select('unidade_id').eq('id', session.userId).maybeSingle(),
+    ])
+    if (unidades.error) {
+      return { ok: false, resposta: supabaseErrorResponse(unidades.error, 'Falha ao listar unidades') }
     }
-    unidadesDisponiveis = (data ?? []).map((row) => String(row.id))
+    unidadesDisponiveis = (unidades.data ?? []).map((row) => String(row.id))
+    unidadePropria = proprio.data?.unidade_id ? String(proprio.data.unidade_id) : null
   }
 
   return resolverUnidadeConfig({
@@ -45,6 +50,7 @@ export async function resolverUnidade(
     scopedUnidadeId: scopedUnit.unidadeId,
     unidadeIdInformada,
     unidadesDisponiveis,
+    unidadePropria,
   })
 }
 

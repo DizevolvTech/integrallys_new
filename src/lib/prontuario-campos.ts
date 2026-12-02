@@ -22,3 +22,10 @@ export function conteudoComTextos(atual: unknown, body: Record<string, unknown>)
   if (temDiagnostico) base.diagnose = String(body.diagnostico).trim()
   return base
 }
+
+/** Nome do status na tela (o banco guarda Aberto/Fechado). */
+export function rotuloStatusProntuario(status: string): string {
+  if (status === 'Aberto') return 'Em andamento'
+  if (status === 'Fechado') return 'Finalizado'
+  return status
+}

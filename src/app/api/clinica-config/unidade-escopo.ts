@@ -38,8 +38,10 @@ export function resolverUnidadeConfig(params: {
   scopedUnidadeId: string | null
   unidadeIdInformada: unknown
   unidadesDisponiveis: string[]
+  /** Unidade do cadastro de master/admin: usada quando há várias unidades e nenhuma foi informada. */
+  unidadePropria?: string | null
 }): ResolucaoUnidade {
-  const { chamadorEscopado, scopedUnidadeId, unidadeIdInformada, unidadesDisponiveis } = params
+  const { chamadorEscopado, scopedUnidadeId, unidadeIdInformada, unidadesDisponiveis, unidadePropria } = params
 
   // Chamador escopado manda no próprio escopo: o que vier do cliente é
   // ignorado, senão um gestor sairia da própria unidade (anti-IDOR).
@@ -57,5 +59,9 @@ export function resolverUnidadeConfig(params: {
   // precisa dizer qual. Os dois casos são erro nomeado e recuperável — a UI de
   // seleção ainda não existe porque hoje só há uma unidade cadastrada.
   if (unidadesDisponiveis.length === 0) return { ok: false, codigo: 'SEM_UNIDADES' }
+  // Documento, contrato e modelo pedidos por master/admin sem unidade: usa a unidade do próprio cadastro.
+  if (!chamadorEscopado && unidadePropria && unidadesDisponiveis.includes(unidadePropria)) {
+    return { ok: true, unidadeId: unidadePropria }
+  }
   return { ok: false, codigo: 'UNIDADE_NAO_INFORMADA' }
 }

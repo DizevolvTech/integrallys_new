@@ -103,11 +103,14 @@ export async function POST(request: NextRequest) {
   const supabase = getAppSupabase()
   const status = statusProntuario(body.status)
   if (!status) return serverErrorResponse('Status do prontuário inválido', 'INVALID_MEDICAL_RECORD_STATUS', 400)
+  // A tela manda dd/mm/aaaa: sem converter, o banco lia 02/12 como 12 de fevereiro.
+  const dataRegistro = dataBrParaIso(body.data)
+  if (!dataRegistro) return serverErrorResponse('Data do prontuário inválida', 'INVALID_MEDICAL_RECORD_DATE', 400)
   const conteudoNovo = conteudoComTextos({}, body)
   const { error } = await supabase.from('prontuarios').insert({
     paciente_id: pacienteId,
     profissional_id: session.userId,
-    data_registro: body.data,
+    data_registro: dataRegistro,
     tipo: body.tipo,
     status,
     ...(conteudoNovo ? { conteudo: conteudoNovo } : {}),

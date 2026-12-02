@@ -149,3 +149,16 @@ describe('resolverUnidadeConfig', () => {
     }
   })
 })
+
+describe('resolverUnidadeConfig: admin com várias unidades usa a do próprio cadastro', () => {
+  it('cai na unidade do cadastro quando nenhuma foi informada', () => {
+    expect(
+      resolverUnidadeConfig({ chamadorEscopado: false, scopedUnidadeId: null, unidadeIdInformada: undefined, unidadesDisponiveis: ['a', 'b'], unidadePropria: 'b' }),
+    ).toEqual({ ok: true, unidadeId: 'b' })
+  })
+  it('sem unidade no cadastro continua pedindo a unidade', () => {
+    expect(
+      resolverUnidadeConfig({ chamadorEscopado: false, scopedUnidadeId: null, unidadeIdInformada: undefined, unidadesDisponiveis: ['a', 'b'], unidadePropria: null }),
+    ).toEqual({ ok: false, codigo: 'UNIDADE_NAO_INFORMADA' })
+  })
+})

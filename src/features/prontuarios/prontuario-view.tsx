@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { rotuloStatusProntuario } from '@/lib/prontuario-campos'
 import { toast } from 'sonner'
 import { useApi } from '@/hooks/use-api'
 import { PrazoRetornoModal, type PrazoRetornoEscolhido } from '@/features/retornos/prazo-retorno-modal'
@@ -233,7 +234,7 @@ function ProntuarioViewList() {
                     <div className="flex items-center gap-3">
                       <Filter className="h-4 w-4 text-app-text-muted" />
                       <span className="whitespace-nowrap">
-                        {statusFilter === 'Todos os Status' ? 'Todos os status' : statusFilter}
+                        {statusFilter === 'Todos os Status' ? 'Todos os status' : rotuloStatusProntuario(statusFilter)}
                       </span>
                     </div>
                     <ChevronDown className="h-4 w-4 text-app-text-muted" />
@@ -242,6 +243,7 @@ function ProntuarioViewList() {
                 <DropdownMenuContent className="w-[200px] rounded-integrallys-lg border-app-border bg-app-card p-2 dark:border-app-border-dark dark:bg-app-card-dark">
                   <DropdownMenuItem onClick={() => setStatusFilter('Todos os Status')}>Todos os status</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setStatusFilter('Aberto')}>Em andamento</DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setStatusFilter('Em revisão')}>Em revisão</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setStatusFilter('Fechado')}>Finalizado</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -297,7 +299,7 @@ function ProntuarioViewList() {
                         : 'bg-app-primary text-white dark:bg-blue-900/40 dark:text-[var(--app-info-text)]'
                     }`}
                   >
-                    {item.status}
+                    {rotuloStatusProntuario(item.status)}
                   </Badge>
                 }
                 acoes={renderAcoes(item)}
@@ -332,7 +334,7 @@ function ProntuarioViewList() {
                             : 'bg-app-primary text-white dark:bg-blue-900/40 dark:text-[var(--app-info-text)]'
                         }`}
                       >
-                        {item.status}
+                        {rotuloStatusProntuario(item.status)}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-center">
@@ -384,7 +386,7 @@ function ProntuarioViewList() {
                         : 'app-status-info text-white'
                     }`}
                   >
-                    {selectedItem.status}
+                    {rotuloStatusProntuario(selectedItem.status)}
                   </Badge>
                 </div>
 
