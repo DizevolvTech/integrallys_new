@@ -65,6 +65,8 @@ export function mapAgendaItem(row: Record<string, unknown>) {
     motivoEncaixe: row.motivo_encaixe ? String(row.motivo_encaixe) : undefined,
     checkinEm: row.checkin_em ? String(row.checkin_em) : undefined,
     atendimentoInicioEm: row.atendimento_inicio_em ? String(row.atendimento_inicio_em) : undefined,
+    prescricaoVendaId: row.prescricao_venda_id ? String(row.prescricao_venda_id) : undefined,
+    prescricaoVendaNumero: row.prescricao_venda_numero ? String(row.prescricao_venda_numero) : undefined,
   }
 }
 

@@ -29,6 +29,8 @@ export function mapAgendaItemToSlot(item: AgendaItem): AgendaSlot {
     observacoes: item.observacoes,
     pagamento: item.pagamento,
     totalPago: item.totalPago,
+    prescricaoVendaId: item.prescricaoVendaId,
+    prescricaoVendaNumero: item.prescricaoVendaNumero,
     dataPagamentoAnterior: item.dataPagamentoAnterior,
     foraJanela: item.foraJanela,
     motivoEncaixe: item.motivoEncaixe,

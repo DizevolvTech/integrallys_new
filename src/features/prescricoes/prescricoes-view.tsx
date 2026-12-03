@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Clock, Edit, Eye, FileText, MoreVertical, Plus, Printer, Receipt, RotateCcw, Search, ShoppingCart, Trash2 } from 'lucide-react'
@@ -56,6 +56,7 @@ import {
 } from './modals'
 import type { ConverterVendaDados } from './modals/converter-venda-modal'
 import type { LabelData } from './modals/label-editor-modal'
+import { prescricaoDaRota } from './venda-pela-agenda'
 import { FiltroDataSetas } from './components/filtro-data-setas'
 import { dataBrParaIso } from './components/filtro-data-setas.utils'
 import { escolherRetornoPendente, RetornoPendenteLink, rotaDoRetorno } from './components/retorno-pendente-link'
@@ -267,6 +268,30 @@ export function PrescricoesView() {
     setSelectedPrescription(item)
     setIsVendaModalOpen(true)
   }
+
+  // #2325: o carrinho da Agenda chega com ?vender=<id>: mostra a prescrição (todas as datas) e abre a venda dela.
+  const [vendaDaAgenda, setVendaDaAgenda] = useState<string | null>(() =>
+    typeof window === 'undefined' ? null : prescricaoDaRota(window.location.search),
+  )
+  useEffect(() => {
+    if (!vendaDaAgenda || isLoading) return
+    setVendaDaAgenda(null)
+    router.replace('/prescricoes')
+    const item = prescriptions.find((p) => p.id === vendaDaAgenda)
+    if (!item) {
+      toast.error('Não encontramos a prescrição deste atendimento.')
+      return
+    }
+    setDataFiltro(null)
+    setSearchTerm(item.numero)
+    const status = statusDe(item)
+    if (status === 'Convertida' || status === 'Cancelada') {
+      toast.info(status === 'Convertida' ? 'Esta prescrição já foi convertida em venda.' : 'Esta prescrição foi cancelada.')
+      return
+    }
+    handleOpenVenda(item)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vendaDaAgenda, isLoading, prescriptions])
 
   const handleOpenEdit = (item: PrescriptionRow) => {
     setSelectedPrescription(item)

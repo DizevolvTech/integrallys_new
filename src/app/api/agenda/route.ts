@@ -7,7 +7,8 @@ import {
   serverErrorResponse,
   supabaseErrorResponse,
 } from '@/lib/app-api'
-import { requirePermission } from '@/lib/authz'
+import { can, requirePermission } from '@/lib/authz'
+import { prescricoesParaVenda } from './prescricao-venda'
 import { registrarRecebimentoAgendamento } from '@/lib/recebimento-agendamento'
 import { mapAgendaItem } from '@/lib/domain-mappers'
 import { resolveAgendamentoProcedimento } from '@/lib/agendamento-procedimento'
@@ -289,7 +290,11 @@ async function listAgenda(session: Awaited<ReturnType<typeof getRequestAuth>>) {
     .filter((row) => ehCompromisso(row) && row.compromisso_grupo_id)
     .map((row) => String(row.compromisso_grupo_id))
 
-  const [pacientesResult, profissionaisResult, procedimentosResult, pagamentosResult, participantesGrupo] =
+  // #2325: carrinho na Agenda só para quem converte prescrição em venda (recepção, gestão).
+  const vendasPromise = (session?.userId ? can(session.userId, 'prescricoes', 'update') : Promise.resolve(false)).then(
+    (podeVender) => (podeVender ? prescricoesParaVenda(supabase, agendaIds) : new Map()),
+  )
+  const [pacientesResult, profissionaisResult, procedimentosResult, pagamentosResult, participantesGrupo, vendasPorAgendamento] =
     await Promise.all([
       getEntityNameMap(
         supabase,
@@ -308,6 +313,7 @@ async function listAgenda(session: Awaited<ReturnType<typeof getRequestAuth>>) {
       ),
       buscarResumoPagamentos(supabase, agendaIds),
       participantesPorGrupo(supabase, gruposDeCompromisso),
+      vendasPromise,
     ])
 
   if (pacientesResult.error)
@@ -359,6 +365,8 @@ async function listAgenda(session: Awaited<ReturnType<typeof getRequestAuth>>) {
         pagamento_situacao: pag?.situacao,
         total_pago: pag?.total_pago,
         data_ultimo_pagamento: pag?.data_ultimo_pagamento,
+        prescricao_venda_id: vendasPorAgendamento.get(String(row.id ?? ''))?.id,
+        prescricao_venda_numero: vendasPorAgendamento.get(String(row.id ?? ''))?.numero,
       })
     }),
     meta: {

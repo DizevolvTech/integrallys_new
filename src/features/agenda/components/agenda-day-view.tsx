@@ -1,6 +1,7 @@
 'use client'
 
-import { Bell, Calendar, ChevronDown, Clock, DollarSign, ExternalLink, Lock, MoreVertical, Play, Plus, Undo2 } from 'lucide-react'
+import { Bell, Calendar, ChevronDown, Clock, DollarSign, ExternalLink, Lock, MoreVertical, Play, Plus, ShoppingCart, Undo2 } from 'lucide-react'
+import { rotaVendaPrescricao } from '@/features/prescricoes/venda-pela-agenda'
 import { useRouter } from 'next/navigation'
 import { EmptyState } from '@/components/shared/empty-state'
 import { Button } from '@/components/ui/button'
@@ -289,6 +290,17 @@ export function AgendaDayView({
                         >
                           <DollarSign className={`h-4 w-4 ${getPagamentoIconTone(pagamentoSituacao)}`} />
                         </button>
+                        {item.prescricaoVendaId && (
+                          <button
+                            type="button"
+                            onClick={() => router.push(rotaVendaPrescricao(item.prescricaoVendaId!))}
+                            aria-label={`Converter em venda a prescrição ${item.prescricaoVendaNumero ?? ''}`.trim()}
+                            title="Prescrição do atendimento: converter em venda"
+                            className="h-8 w-8 flex items-center justify-center hover:bg-app-card/50 dark:hover:bg-app-hover rounded-lg transition-colors"
+                          >
+                            <ShoppingCart className="h-4 w-4 text-app-primary dark:text-white" />
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => onCallSpecialist(item)}

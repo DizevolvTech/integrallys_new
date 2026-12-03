@@ -44,6 +44,9 @@ export interface AgendaSlot {
   observacoes?: string
   pagamento?: string
   totalPago?: number
+  /** #2325: prescrição do atendimento esperando a venda (carrinho na Agenda). */
+  prescricaoVendaId?: string
+  prescricaoVendaNumero?: string
   dataPagamentoAnterior?: string
   foraJanela?: boolean
   motivoEncaixe?: string
