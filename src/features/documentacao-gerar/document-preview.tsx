@@ -66,7 +66,10 @@ export const DocumentPreview = forwardRef<HTMLDivElement, Props>(function Docume
         fontSize: '11pt',
         lineHeight: 1.5,
         color: '#1f2937',
-        ...(pagina ? { height: '297mm', display: 'flex', flexDirection: 'column', overflow: 'hidden', fontSize: pagina.fonte, lineHeight: pagina.altura } : {}),
+        // #2326: sem layout próprio, a assinatura vai para o pé da folha (o documento não fica todo no terço de cima).
+        display: 'flex',
+        flexDirection: 'column',
+        ...(pagina ? { height: '297mm', overflow: 'hidden', fontSize: pagina.fonte, lineHeight: pagina.altura } : {}),
       }}
     >
       <header
@@ -97,13 +100,13 @@ export const DocumentPreview = forwardRef<HTMLDivElement, Props>(function Docume
         </div>
       </header>
 
-      <main style={pagina?.corpo}>
+      <main style={pagina?.corpo ?? { marginBottom: '28px' }}>
         {template.conteudo.secoes.map((secao, index) => (
           <SecaoRenderer key={index} secao={secao} valor={valores[index]} resolve={resolve} pagina={pagina} ultimo={index === template.conteudo.secoes.length - 1} />
         ))}
       </main>
 
-      <footer style={{ marginTop: pagina ? 0 : '28px', paddingTop: '16px', borderTop: '1px solid #e5e7eb' }}>
+      <footer style={{ marginTop: pagina ? 0 : 'auto', paddingTop: '16px', borderTop: '1px solid #e5e7eb' }}>
         {template.conteudo.rodape.assinatura && (
           <div style={{ margin: '32px 0', textAlign: 'center' }}>
             {assinaturaUrl && (
