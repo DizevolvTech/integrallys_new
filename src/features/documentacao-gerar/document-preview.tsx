@@ -186,8 +186,9 @@ function SecaoRenderer({
   switch (secao.tipo) {
     case 'paragrafo': {
       const s = secao as SecaoParagrafo
-      // Com layout de página, as quebras de linha em branco que a cliente digitava no fim do texto não contam.
-      const texto = compacto ? resolve(s.conteudo).trimEnd() : resolve(s.conteudo)
+      // Com layout de página, as linhas em branco que a cliente digitava antes ou depois do texto não contam (#2326:
+      // as 14 do começo da declaração empurravam o texto para baixo e cortavam o endereço no pé da folha).
+      const texto = compacto ? resolve(s.conteudo).replace(/^\s*\n/, '').trimEnd() : resolve(s.conteudo)
       return <p style={{ ...(compacto ? { margin: 0 } : {}), ...blockStyle, textAlign: 'justify', whiteSpace: 'pre-wrap' }}>{texto}</p>
     }
 
