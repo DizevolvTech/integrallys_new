@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   ClipboardList,
   Eye,
   FileText,
@@ -24,7 +23,7 @@ import { toast } from 'sonner'
 import { CamposPersonalizadosAtendimento, PerguntaFixaSimNao } from './atendimento-anamnese-extras'
 import { montarPayloadFinalizar } from './atendimento-finalizar-payload'
 import { AtendimentoProvider, useAtendimento } from '@/contexts/atendimento-context'
-import type { GeneratedDoc, HistoricoItem, PatientDetails } from '@/contexts/atendimento-context'
+import type { GeneratedDoc, PatientDetails } from '@/contexts/atendimento-context'
 import { useAtendimentoHistorico } from '@/hooks/use-atendimento-historico'
 import { useProntuarioLivePublish } from '@/hooks/use-prontuario-live-sync'
 import { useEstoque } from '@/features/estoque/hooks/use-estoque'
@@ -57,6 +56,7 @@ import {
 import { SignaturePad } from '@/components/shared/signature-pad'
 import { PacienteCadastroCard } from '@/components/shared/paciente-cadastro-card'
 import { AnatomyPanel } from '@/components/shared/anatomy-panel'
+import { HistoricoConsultasAnteriores } from './components/historico-consultas-anteriores'
 import { LabelEditorModal } from './components/label-editor-modal'
 import { useRolarAoTopo } from './use-rolar-ao-topo'
 import type { LabelData } from './components/label-editor-modal'
@@ -69,7 +69,7 @@ import {
 } from '@/features/documentacao-gerar'
 import { conteudoAtestado, conteudoParaTexto, resolverConteudo, type TemplateConteudo } from '@/lib/documentos'
 import { ExamesPacienteCard } from '@/features/gestao-pacientes/components/exames-paciente-card'
-import { formatarDataHoraClinica, hojeIsoClinica } from '@/lib/fuso-clinica'
+import { hojeIsoClinica } from '@/lib/fuso-clinica'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -332,6 +332,9 @@ function AnamneseSection({ onCancel, onNext }: { onCancel: () => void; onNext: (
         </div>
       </div>
 
+      {/* #2242: o especialista olha as consultas anteriores dele antes de avaliar */}
+      <HistoricoConsultasAnteriores />
+
       {/* Conditional content */}
       {anamneseType === 'consulta' ? (
         <>
@@ -584,10 +587,8 @@ function AnamneseSection({ onCancel, onNext }: { onCancel: () => void; onNext: (
 // ─── Prontuário Section ──────────────────────────────────────────────────────
 
 function ProntuarioSection({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
-  const { evolucaoAtual, setEvolucaoAtual, status, anamneseData, anamneseType, historicoAtendimentos, pacienteId } =
-    useAtendimento()
+  const { evolucaoAtual, setEvolucaoAtual, status, anamneseData, anamneseType, pacienteId } = useAtendimento()
   const isReadOnly = status === 'read-only'
-  const [expandedDate, setExpandedDate] = useState<string | null>(null)
 
   return (
     <div className="space-y-8">
@@ -619,165 +620,6 @@ function ProntuarioSection({ onBack, onNext }: { onBack: () => void; onNext: () 
           <ExamesPacienteCard pacienteId={pacienteId} readOnly />
         </div>
       )}
-
-      {/* Historical consultations */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="font-normal text-app-text-primary dark:text-white">Histórico de Consultas Anteriores</h3>
-          <Badge className="bg-app-primary dark:bg-blue-900/40 dark:text-[var(--app-info-text)] text-white border-0 font-normal px-3 py-1 rounded-full">
-            {historicoAtendimentos.length} consultas
-          </Badge>
-        </div>
-        <div className="space-y-4">
-          {historicoAtendimentos.length === 0 && (
-            <div className="rounded-[12px] border border-dashed border-app-border dark:border-app-border-dark p-8 text-center text-sm text-app-text-muted">
-              Nenhuma consulta anterior registrada
-            </div>
-          )}
-          {historicoAtendimentos.map((consulta: HistoricoItem) => (
-            <div
-              key={consulta.date}
-              className="bg-app-card dark:bg-app-card-dark border border-app-border dark:border-app-border-dark rounded-integrallys-lg overflow-hidden"
-            >
-              <div
-                className="p-6 flex items-center justify-between cursor-pointer hover:bg-app-bg-secondary dark:hover:bg-app-hover"
-                onClick={() => setExpandedDate(expandedDate === consulta.date ? null : consulta.date)}
-              >
-                <div>
-                  <p className="font-normal text-app-text-primary dark:text-white text-lg">
-                    {consulta.anamneseType === 'reconsulta' ? 'Reconsulta' : 'Consulta'} — {consulta.date}
-                  </p>
-                  <p className="text-app-text-muted text-sm">{consulta.doctor}</p>
-                  {consulta.prescricoes.length > 0 && (
-                    <p className="text-app-text-muted text-xs mt-1">
-                      Produtos:{' '}
-                      {consulta.prescricoes
-                        .map((item) => (item.posologia ? `${item.produto} (${item.posologia.replace(/\s*\n\s*/g, ' / ')})` : item.produto))
-                        .join(' · ')}
-                    </p>
-                  )}
-                </div>
-                <div className="flex items-center gap-2 text-app-text-muted text-sm">
-                  Ver detalhes
-                  {expandedDate === consulta.date ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                </div>
-              </div>
-              {expandedDate === consulta.date && (
-                <div className="px-6 pb-6 pt-0 space-y-6 border-t border-app-border dark:border-app-border-dark">
-                  <div className="mt-6">
-                    <div className="flex items-center gap-2 mb-4">
-                      <ClipboardList className="h-4 w-4 text-app-text-muted" />
-                      <h4 className="font-normal text-app-text-primary dark:text-white/80">
-                        Anamnese — {consulta.anamneseType === 'reconsulta' ? 'Reconsulta' : 'Consulta (Primeira Vez)'}
-                      </h4>
-                    </div>
-                    <div className="pl-6 space-y-4">
-                      <div className="flex gap-12 text-app-text-secondary dark:text-white/60">
-                        <span>Peso: <span className="text-app-text-primary dark:text-white font-normal">{consulta.anamnese.weight} kg</span></span>
-                        <span>Altura: <span className="text-app-text-primary dark:text-white font-normal">{consulta.anamnese.height} cm</span></span>
-                      </div>
-                      <div>
-                        <p className="text-app-text-muted text-sm mb-1">Queixa Principal:</p>
-                        <p className="text-app-text-primary dark:text-white">{consulta.anamnese.queixa}</p>
-                      </div>
-                      {consulta.anamnese.historicos.length > 0 && (
-                        <div>
-                          <p className="text-app-text-muted text-sm mb-2">Históricos:</p>
-                          <div className="space-y-2">
-                            {consulta.anamnese.historicos.map((hist, idx) => (
-                              <div key={idx} className="flex items-start gap-2">
-                                <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-app-primary shrink-0" />
-                                <span className="text-app-text-primary dark:text-white">
-                                  {hist.label}: <span className="font-normal">{hist.value}</span>
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      <div>
-                        <p className="text-app-text-muted text-sm mb-1">Diagnose:</p>
-                        <p className="text-app-text-primary dark:text-white">{consulta.anamnese.diagnose}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div>
-                    <h4 className="font-normal text-app-text-primary dark:text-white/80 mb-3">Prontuário / Evolução</h4>
-                    <div className="bg-app-bg-secondary/50 dark:bg-app-card-dark/50 p-4 rounded-integrallys text-app-text-primary dark:text-white">
-                      {consulta.evolucao}
-                    </div>
-                  </div>
-                  {consulta.prescricoes.length > 0 && (
-                    <div>
-                      <h4 className="font-normal text-app-text-primary dark:text-white/80 mb-3">Prescrições ({consulta.prescricoes.length})</h4>
-                      <div className="space-y-2">
-                        {consulta.prescricoes.map((item, idx) => {
-                          const titulo = item.quantidade > 1
-                            ? `${item.quantidade}× ${item.produto}`
-                            : item.produto
-                          return (
-                            <div key={idx} className="bg-app-card dark:bg-app-card-dark border border-app-border dark:border-app-border-dark p-4 rounded-integrallys">
-                              <div className="flex items-start justify-between gap-3">
-                                <p className="font-normal text-app-text-primary dark:text-white">{titulo}</p>
-                                {item.valorUnitario != null && (
-                                  <span className="text-xs text-app-text-muted whitespace-nowrap">
-                                    {item.valorUnitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-                                  </span>
-                                )}
-                              </div>
-                              {item.posologia && (
-                                <p className="text-sm text-app-text-muted mt-1">
-                                  <span className="font-medium">Posologia:</span>
-                                  <span className="block whitespace-pre-line">{item.posologia}</span>
-                                </p>
-                              )}
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-                  {consulta.documentos && consulta.documentos.length > 0 && (
-                    <div>
-                      <h4 className="font-normal text-app-text-primary dark:text-white/80 mb-3">
-                        Documentos emitidos ({consulta.documentos.length})
-                      </h4>
-                      <div className="space-y-2">
-                        {consulta.documentos.map((doc) => (
-                          <div
-                            key={doc.id}
-                            className="bg-app-card dark:bg-app-card-dark border border-app-border dark:border-app-border-dark p-4 rounded-integrallys flex items-center gap-3"
-                          >
-                            <FileText className="h-4 w-4 text-app-text-secondary dark:text-white/70" />
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-app-text-primary dark:text-white truncate">{doc.titulo}</p>
-                              <p className="text-xs text-app-text-muted">
-                                {formatarDataHoraClinica(doc.geradoEm)}
-                              </p>
-                            </div>
-                            {doc.pdfUrl ? (
-                              <a
-                                href={doc.pdfUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-xs text-app-primary hover:underline"
-                              >
-                                Abrir PDF
-                              </a>
-                            ) : (
-                              <span className="text-xs text-app-text-muted">Sem PDF</span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
 
       {/* Current evolution */}
       <div className="space-y-2 pt-4">

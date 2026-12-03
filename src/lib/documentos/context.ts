@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { conselhoComRegistro } from './conselho'
 import type { ContextoVariaveis } from './types'
 
 export interface CarregarContextoInput {
@@ -68,7 +69,7 @@ export async function carregarContexto({
     profissionalId
       ? supabase
           .from('usuarios')
-          .select('nome,conselho,cpf,rg,endereco,estado_civil')
+          .select('nome,conselho,crm,cpf,rg,endereco,estado_civil')
           .eq('id', profissionalId)
           .maybeSingle()
       : Promise.resolve({ data: null, error: null }),
@@ -112,13 +113,13 @@ export async function carregarContexto({
     if (!profissionalId && agendamentoRes.data.profissional_id && !profissionalRes.data) {
       const { data: prof } = await supabase
         .from('usuarios')
-        .select('nome,conselho,cpf,rg,endereco,estado_civil')
+        .select('nome,conselho,crm,cpf,rg,endereco,estado_civil')
         .eq('id', agendamentoRes.data.profissional_id)
         .maybeSingle()
       if (prof) {
         ctx.profissional = {
           nome: prof.nome ?? '',
-          conselho: prof.conselho ?? null,
+          conselho: conselhoComRegistro(prof.conselho, prof.crm),
           cpf: prof.cpf ?? null,
           rg: prof.rg ?? null,
           endereco: prof.endereco ?? null,
@@ -131,7 +132,7 @@ export async function carregarContexto({
   if (profissionalRes.data && !ctx.profissional) {
     ctx.profissional = {
       nome: profissionalRes.data.nome ?? '',
-      conselho: profissionalRes.data.conselho ?? null,
+      conselho: conselhoComRegistro(profissionalRes.data.conselho, profissionalRes.data.crm),
       cpf: profissionalRes.data.cpf ?? null,
       rg: profissionalRes.data.rg ?? null,
       endereco: profissionalRes.data.endereco ?? null,

@@ -1,5 +1,6 @@
 'use client'
 
+import { conselhoComRegistro } from '@/lib/documentos/conselho'
 import { Download, FileText, Loader2, Printer } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -179,7 +180,7 @@ export function GerarContratoModal({
   const contexto: PreenchimentoContexto = useMemo(
     () => ({
       profissional: profissional
-        ? { nome: profissional.nome, conselho: profissional.conselho }
+        ? { nome: profissional.nome, conselho: conselhoComRegistro(profissional.conselho, profissional.crm) }
         : undefined,
       clinica,
     }),

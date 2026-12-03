@@ -78,35 +78,41 @@ export async function GET(request: NextRequest) {
     }
   }
 
+  // #2242: o especialista vê só as consultas que ele mesmo fez com o paciente.
+  const soDoEspecialista = session.role === 'especialista' ? session.userId : null
+  let anamnesesQ = supabase
+    .from('anamneses')
+    .select('id,data_anamnese,profissional_id,tipo,queixa,peso,altura')
+    .eq('paciente_id', pacienteId)
+  let evolucoesQ = supabase.from('evolucoes').select('id,data_evolucao,profissional_id,resumo').eq('paciente_id', pacienteId)
+  let prescricoesQ = supabase
+    .from('prescricoes')
+    .select('id,data_prescricao,profissional_id,status,tipo')
+    .eq('paciente_id', pacienteId)
+    .neq('status', 'Cancelada')
+  let prontuariosQ = supabase
+    .from('prontuarios')
+    .select('id,data_registro,profissional_id,conteudo')
+    .eq('paciente_id', pacienteId)
+  let documentosQ = supabase
+    .from('documentos_gerados')
+    .select('id,gerado_em,profissional_id,pdf_url,conteudo_preenchido')
+    .eq('paciente_id', pacienteId)
+  if (soDoEspecialista) {
+    anamnesesQ = anamnesesQ.eq('profissional_id', soDoEspecialista)
+    evolucoesQ = evolucoesQ.eq('profissional_id', soDoEspecialista)
+    prescricoesQ = prescricoesQ.eq('profissional_id', soDoEspecialista)
+    prontuariosQ = prontuariosQ.eq('profissional_id', soDoEspecialista)
+    documentosQ = documentosQ.eq('profissional_id', soDoEspecialista)
+  }
+
   const [
     { data: anamneses, error: anamnesesError },
     { data: evolucoes, error: evolucoesError },
     { data: prescricoes, error: prescricoesError },
     { data: prontuarios, error: prontuariosError },
     { data: documentos, error: documentosError },
-  ] = await Promise.all([
-    supabase
-      .from('anamneses')
-      .select('id,data_anamnese,profissional_id,tipo,queixa,peso,altura')
-      .eq('paciente_id', pacienteId),
-    supabase
-      .from('evolucoes')
-      .select('id,data_evolucao,profissional_id,resumo')
-      .eq('paciente_id', pacienteId),
-    supabase
-      .from('prescricoes')
-      .select('id,data_prescricao,profissional_id,status,tipo')
-      .eq('paciente_id', pacienteId)
-      .neq('status', 'Cancelada'),
-    supabase
-      .from('prontuarios')
-      .select('id,data_registro,profissional_id,conteudo')
-      .eq('paciente_id', pacienteId),
-    supabase
-      .from('documentos_gerados')
-      .select('id,gerado_em,profissional_id,pdf_url,conteudo_preenchido')
-      .eq('paciente_id', pacienteId),
-  ])
+  ] = await Promise.all([anamnesesQ, evolucoesQ, prescricoesQ, prontuariosQ, documentosQ])
 
   if (anamnesesError) return supabaseErrorResponse(anamnesesError, 'Falha ao carregar anamneses')
   if (evolucoesError) return supabaseErrorResponse(evolucoesError, 'Falha ao carregar evoluções')
