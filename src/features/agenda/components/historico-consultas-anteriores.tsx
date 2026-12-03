@@ -70,12 +70,12 @@ export function HistoricoConsultasAnteriores() {
                     </div>
                     <div className="pl-6 space-y-4">
                       <div className="flex gap-12 text-app-text-secondary dark:text-white/60">
-                        <span>Peso: <span className="text-app-text-primary dark:text-white font-normal">{consulta.anamnese.weight} kg</span></span>
-                        <span>Altura: <span className="text-app-text-primary dark:text-white font-normal">{consulta.anamnese.height} cm</span></span>
+                        <span>Peso: <span className="text-app-text-primary dark:text-white font-normal">{consulta.anamnese.weight ? `${consulta.anamnese.weight} kg` : '-'}</span></span>
+                        <span>Altura: <span className="text-app-text-primary dark:text-white font-normal">{consulta.anamnese.height ? `${consulta.anamnese.height} cm` : '-'}</span></span>
                       </div>
                       <div>
                         <p className="text-app-text-muted text-sm mb-1">Queixa Principal:</p>
-                        <p className="text-app-text-primary dark:text-white">{consulta.anamnese.queixa}</p>
+                        <p className="text-app-text-primary dark:text-white">{consulta.anamnese.queixa || 'Não registrada'}</p>
                       </div>
                       {consulta.anamnese.historicos.length > 0 && (
                         <div>
@@ -94,14 +94,14 @@ export function HistoricoConsultasAnteriores() {
                       )}
                       <div>
                         <p className="text-app-text-muted text-sm mb-1">Diagnose:</p>
-                        <p className="text-app-text-primary dark:text-white">{consulta.anamnese.diagnose}</p>
+                        <p className="text-app-text-primary dark:text-white">{consulta.anamnese.diagnose || 'Não registrada'}</p>
                       </div>
                     </div>
                   </div>
                   <div>
                     <h4 className="font-normal text-app-text-primary dark:text-white/80 mb-3">Prontuário / Evolução</h4>
                     <div className="bg-app-bg-secondary/50 dark:bg-app-card-dark/50 p-4 rounded-integrallys text-app-text-primary dark:text-white">
-                      {consulta.evolucao}
+                      {consulta.evolucao || 'Sem evolução registrada'}
                     </div>
                   </div>
                   {consulta.prescricoes.length > 0 && (
