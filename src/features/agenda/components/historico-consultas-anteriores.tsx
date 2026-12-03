@@ -5,14 +5,17 @@ import { ChevronDown, ChevronUp, ClipboardList, FileText } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { useAtendimento } from '@/contexts/atendimento-context'
 import type { HistoricoItem } from '@/contexts/atendimento-context'
-import { formatarDataHoraClinica } from '@/lib/fuso-clinica'
+import { formatarDataHoraClinica, hojeIsoClinica } from '@/lib/fuso-clinica'
 
 /**
  * Histórico de Consultas Anteriores do atendimento (#2242): fica na etapa Anamnese, logo depois de
  * Data, Peso e Altura. O especialista vê só as consultas dele (filtro no /api/atendimento/historico).
  */
 export function HistoricoConsultasAnteriores() {
-  const { historicoAtendimentos } = useAtendimento()
+  const { historicoAtendimentos: todas } = useAtendimento()
+  // A consulta de hoje é a que está sendo feita: não entra entre as anteriores.
+  const hoje = hojeIsoClinica().split('-').reverse().join('/')
+  const historicoAtendimentos = todas.filter((c) => c.date !== hoje)
   const [expandedDate, setExpandedDate] = useState<string | null>(null)
 
   return (

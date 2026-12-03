@@ -62,5 +62,16 @@ export async function POST(request: NextRequest) {
   if (!resultado?.ok) {
     return serverErrorResponse(resultado?.message ?? 'Falha ao gravar o atendimento', resultado?.code ?? 'ATENDIMENTO_FALHOU', 400)
   }
+
+  // Assinatura manuscrita: guardada como imagem nos documentos emitidos (PDF e impressão desenham a imagem).
+  const assinatura = typeof body.assinatura === 'string' && body.assinatura.startsWith('data:image/') ? body.assinatura : null
+  if (assinatura && assinatura.length <= 2_000_000) {
+    const { error: assinaturaError } = await supabase
+      .from('documentos_gerados')
+      .update({ assinatura_base64: assinatura })
+      .eq('agendamento_id', agendamentoId)
+      .is('assinatura_base64', null)
+    if (assinaturaError) return supabaseErrorResponse(assinaturaError, 'Falha ao guardar a assinatura dos documentos')
+  }
   return NextResponse.json({ data: resultado, meta: session })
 }

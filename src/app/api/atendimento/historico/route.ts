@@ -165,6 +165,7 @@ export async function GET(request: NextRequest) {
   for (const row of evolucoes ?? []) if (row.profissional_id) profissionalIds.add(String(row.profissional_id))
   for (const row of prescricoes ?? []) if (row.profissional_id) profissionalIds.add(String(row.profissional_id))
   for (const row of prontuarios ?? []) if (row.profissional_id) profissionalIds.add(String(row.profissional_id))
+  for (const row of documentos ?? []) if (row.profissional_id) profissionalIds.add(String(row.profissional_id))
 
   const { map: profissionais, error: profissionalError } = await getEntityNameMap(
     supabase,

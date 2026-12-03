@@ -989,7 +989,7 @@ function DocumentosSection({ onBack, onNext }: { onBack: () => void; onNext: () 
         {
           tipo: doc.id,
           categoria: doc.title,
-          documento: signature ? `${documento}\n\nAssinatura: ${signature}` : documento,
+          documento,
           conteudo,
           valores: usaCampos(doc) ? {} : modelos.estadoDe(doc.id).valores,
         },
@@ -1426,6 +1426,7 @@ function AtendimentoInner({ onBack, onFinalize }: { onBack: () => void; onFinali
     observacoesGerais,
     observacoesFinais,
     generatedDocuments,
+    signature,
   } = useAtendimento()
   const api = useApi()
   useProntuarioLivePublish(pacienteId, evolucaoAtual)
@@ -1482,6 +1483,8 @@ function AtendimentoInner({ onBack, onFinalize }: { onBack: () => void; onFinali
       await Promise.all([
         api.post('/api/atendimento/finalizar', {
           agendamentoId: appointmentId,
+          // Assinatura manuscrita vai como imagem dos documentos, não como texto.
+          assinatura: signature,
           ...montarPayloadFinalizar({
             tipo: anamneseType,
             dados: anamneseData,
