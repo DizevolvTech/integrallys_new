@@ -283,7 +283,6 @@ export function PrescricoesView() {
       return
     }
     setDataFiltro(null)
-    setSearchTerm(item.numero)
     const status = statusDe(item)
     if (status === 'Convertida' || status === 'Cancelada') {
       toast.info(status === 'Convertida' ? 'Esta prescrição já foi convertida em venda.' : 'Esta prescrição foi cancelada.')

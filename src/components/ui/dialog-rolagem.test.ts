@@ -35,3 +35,10 @@ describe('pop-ups com barra de rolagem (#2237)', () => {
     expect(semRolagem()).toEqual([])
   })
 })
+
+// #2325: o corpo do pop-up é filho de grid; sem min-w-0 ele cresce até a tabela mais larga e passa da tela a 390 px.
+describe('pop-up no celular (#2325)', () => {
+  it('a janela base deixa os filhos encolherem até a largura da tela', () => {
+    expect(readFileSync('src/components/ui/dialog.tsx', 'utf8')).toMatch(/\[&>\*\]:min-w-0/)
+  })
+})

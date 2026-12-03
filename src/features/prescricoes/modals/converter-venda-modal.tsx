@@ -43,12 +43,15 @@ interface ConverterVendaModalProps {
 export function ConverterVendaModal({ isOpen, onClose, prescription, onConfirm }: ConverterVendaModalProps) {
   const [pagamento, setPagamento] = useState<PagamentoVendaEstado>(PAGAMENTO_VENDA_VAZIO)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // #2325: erro do servidor (ex.: caixa não aberto) fica no próprio pop-up, não só no aviso que some.
+  const [erroServidor, setErroServidor] = useState<string | null>(null)
   const { getCardFee } = usePaymentConfig()
   const { descontos } = useDescontosForma()
 
   useEffect(() => {
     if (isOpen) {
       setPagamento(PAGAMENTO_VENDA_VAZIO)
+      setErroServidor(null)
     }
   }, [isOpen, prescription?.id])
 
@@ -71,6 +74,7 @@ export function ConverterVendaModal({ isOpen, onClose, prescription, onConfirm }
   const handleConfirm = async () => {
     if (pendencia || isSubmitting) return
     setIsSubmitting(true)
+    setErroServidor(null)
     try {
       await onConfirm({
         formaPagamento: pagamento.forma,
@@ -82,7 +86,9 @@ export function ConverterVendaModal({ isOpen, onClose, prescription, onConfirm }
       })
       onClose()
     } catch (err) {
-      toast.error(err instanceof Error && err.message ? err.message : 'Não foi possível converter em venda.')
+      const mensagem = err instanceof Error && err.message ? err.message : 'Não foi possível converter em venda.'
+      setErroServidor(mensagem)
+      toast.error(mensagem)
     } finally {
       setIsSubmitting(false)
     }
@@ -91,7 +97,7 @@ export function ConverterVendaModal({ isOpen, onClose, prescription, onConfirm }
   return (
     <Dialog open={isOpen} onOpenChange={(aberto) => !aberto && !isSubmitting && onClose()}>
       <DialogContent size="xl" className="max-h-[92vh] w-[95%] overflow-y-auto rounded-[24px] border-none bg-app-card p-0 dark:bg-app-card-dark">
-          <div className="space-y-6 p-5 sm:p-8">
+          <div className="min-w-0 space-y-6 p-5 sm:p-8">
             <div className="flex items-center gap-3 pr-8">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl app-status-info text-app-primary dark:text-[var(--app-info-text)]">
                 <ShoppingCart className="h-6 w-6" />
@@ -113,10 +119,10 @@ export function ConverterVendaModal({ isOpen, onClose, prescription, onConfirm }
                 <Table>
                   <TableHeader className="bg-app-bg-secondary/50 dark:bg-app-hover">
                     <TableRow>
-                      <TableHead>Produto</TableHead>
-                      <TableHead className="text-center">Qtd</TableHead>
-                      <TableHead className="text-right">Unit.</TableHead>
-                      <TableHead className="text-right">Total</TableHead>
+                      <TableHead className="px-2 sm:px-4">Produto</TableHead>
+                      <TableHead className="px-2 text-center sm:px-4">Qtd</TableHead>
+                      <TableHead className="px-2 text-right sm:px-4">Unit.</TableHead>
+                      <TableHead className="px-2 text-right sm:px-4">Total</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -129,13 +135,13 @@ export function ConverterVendaModal({ isOpen, onClose, prescription, onConfirm }
                     ) : (
                       itens.map((item, idx) => (
                         <TableRow key={`${item.productName}-${idx}`}>
-                          <TableCell className="font-medium text-app-text-primary dark:text-white">
+                          <TableCell className="px-2 font-medium text-app-text-primary dark:text-white sm:px-4">
                             {item.productName}
                             {item.posology && <p className="text-xs font-normal text-app-text-secondary dark:text-white/60">{item.posology}</p>}
                           </TableCell>
-                          <TableCell className="text-center">{item.quantity}</TableCell>
-                          <TableCell className="whitespace-nowrap text-right">{formatarMoeda(item.unitPrice)}</TableCell>
-                          <TableCell className="whitespace-nowrap text-right font-semibold">{formatarMoeda(item.total)}</TableCell>
+                          <TableCell className="px-2 text-center sm:px-4">{item.quantity}</TableCell>
+                          <TableCell className="whitespace-nowrap px-2 text-right sm:px-4">{formatarMoeda(item.unitPrice)}</TableCell>
+                          <TableCell className="whitespace-nowrap px-2 text-right font-semibold sm:px-4">{formatarMoeda(item.total)}</TableCell>
                         </TableRow>
                       ))
                     )}
@@ -183,9 +189,9 @@ export function ConverterVendaModal({ isOpen, onClose, prescription, onConfirm }
               </div>
             </div>
 
-            {pendencia && (
+            {(erroServidor || pendencia) && (
               <p role="alert" className="text-sm text-[var(--app-danger-text)]">
-                {pendencia.message}
+                {erroServidor ?? pendencia?.message}
               </p>
             )}
 

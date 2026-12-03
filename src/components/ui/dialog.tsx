@@ -66,7 +66,7 @@ const DialogContent = React.forwardRef<
             onInteractOutside?.(event)
           }}
           className={cn(
-            "pointer-events-auto relative z-50 grid w-full max-h-[90vh] gap-4 overflow-y-auto overscroll-contain rounded-[16px] border border-app-border bg-app-card p-6 text-app-text-primary shadow-lg transition-[opacity,transform] duration-200 data-[state=closed]:opacity-0 data-[state=open]:opacity-100 data-[state=closed]:scale-95 data-[state=open]:scale-100 dark:border-app-border-dark dark:bg-app-card-dark dark:text-white",
+            "pointer-events-auto relative z-50 grid w-full [&>*]:min-w-0 max-h-[90vh] gap-4 overflow-y-auto overscroll-contain rounded-[16px] border border-app-border bg-app-card p-6 text-app-text-primary shadow-lg transition-[opacity,transform] duration-200 data-[state=closed]:opacity-0 data-[state=open]:opacity-100 data-[state=closed]:scale-95 data-[state=open]:scale-100 dark:border-app-border-dark dark:bg-app-card-dark dark:text-white",
             dialogSizeClass[size],
             className
           )}
