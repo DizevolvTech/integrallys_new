@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { prescricoesParaVenda } from './prescricao-venda'
+import { prescricoesParaVenda, veCarrinhoDaAgenda } from './prescricao-venda'
 
 function supabaseFalso(tabelas: Record<string, Array<Record<string, unknown>>>) {
   return {
@@ -38,5 +38,15 @@ describe('prescricoesParaVenda (#2325)', () => {
   })
   it('sem agendamentos não consulta nada', async () => {
     expect((await prescricoesParaVenda(supabaseFalso({}), [])).size).toBe(0)
+  })
+})
+
+describe('veCarrinhoDaAgenda (#2325)', () => {
+  it('recepção e gestão com permissão de prescrição veem; especialista nunca', () => {
+    expect(veCarrinhoDaAgenda('recepcao', true)).toBe(true)
+    expect(veCarrinhoDaAgenda('gestor', true)).toBe(true)
+    expect(veCarrinhoDaAgenda('especialista', true)).toBe(false)
+    expect(veCarrinhoDaAgenda('recepcao', false)).toBe(false)
+    expect(veCarrinhoDaAgenda(undefined, true)).toBe(false)
   })
 })

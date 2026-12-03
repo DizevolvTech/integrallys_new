@@ -8,7 +8,7 @@ import {
   supabaseErrorResponse,
 } from '@/lib/app-api'
 import { can, requirePermission } from '@/lib/authz'
-import { prescricoesParaVenda } from './prescricao-venda'
+import { prescricoesParaVenda, veCarrinhoDaAgenda } from './prescricao-venda'
 import { registrarRecebimentoAgendamento } from '@/lib/recebimento-agendamento'
 import { mapAgendaItem } from '@/lib/domain-mappers'
 import { resolveAgendamentoProcedimento } from '@/lib/agendamento-procedimento'
@@ -291,8 +291,11 @@ async function listAgenda(session: Awaited<ReturnType<typeof getRequestAuth>>) {
     .map((row) => String(row.compromisso_grupo_id))
 
   // #2325: carrinho na Agenda só para quem converte prescrição em venda (recepção, gestão).
-  const vendasPromise = (session?.userId ? can(session.userId, 'prescricoes', 'update') : Promise.resolve(false)).then(
-    (podeVender) => (podeVender ? prescricoesParaVenda(supabase, agendaIds) : new Map()),
+  const vendasPromise = (session?.userId && session.role !== 'especialista'
+    ? can(session.userId, 'prescricoes', 'update')
+    : Promise.resolve(false)
+  ).then((podeAtualizar) =>
+    veCarrinhoDaAgenda(session?.role, podeAtualizar) ? prescricoesParaVenda(supabase, agendaIds) : new Map(),
   )
   const [pacientesResult, profissionaisResult, procedimentosResult, pagamentosResult, participantesGrupo, vendasPorAgendamento] =
     await Promise.all([

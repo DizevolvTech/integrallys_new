@@ -1,6 +1,11 @@
 import type { getAppSupabase } from '@/lib/app-api'
 import { normalizarStatusPrescricao } from '@/lib/prescricao-status'
 
+/** #2325: o carrinho é de quem vende (recepção, gestão). O especialista não converte venda nem vê valores. */
+export function veCarrinhoDaAgenda(role: string | null | undefined, podeAtualizarPrescricao: boolean): boolean {
+  return podeAtualizarPrescricao && !!role && role !== 'especialista' && role !== 'paciente'
+}
+
 export interface PrescricaoParaVenda {
   id: string
   numero: string
