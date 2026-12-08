@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
 
   const detalhe = request.nextUrl.searchParams.get('detalhe') === '1'
   const colunas = detalhe
-    ? ('paciente_id,prescricao_id,retorno_profissional_id,retorno_procedimento_id,created_at' as const)
+    ? ('paciente_id,prescricao_id,retorno_profissional_id,retorno_procedimento_id,data_prevista,created_at' as const)
     : ('paciente_id' as const)
   let query = getAppSupabase().from('retornos_em_aberto').select(colunas).order('created_at', { ascending: false }).limit(2000)
   if (scoped.unidadeId) query = query.eq('unidade_id', scoped.unidadeId)
@@ -57,6 +57,8 @@ export async function GET(request: NextRequest) {
         prescricaoId: r.prescricao_id ?? null,
         profissionalId: r.retorno_profissional_id ?? null,
         procedimentoId: r.retorno_procedimento_id ?? null,
+        // #2624: data que o especialista definiu (ex.: 90 dias) — o Novo Agendamento do retorno abre nela.
+        dataPrevista: r.data_prevista ? String(r.data_prevista).slice(0, 10) : null,
       })),
     })
   }

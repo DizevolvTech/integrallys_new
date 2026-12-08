@@ -16,17 +16,19 @@ export function escolherRetornoPendente(
 /** Novo agendamento de retorno com paciente, especialista e procedimento pré-preenchidos (editáveis na agenda). */
 export function rotaDoRetorno(
   pacienteId: string,
-  retorno?: Pick<RetornoPendenteDetalhe, 'profissionalId' | 'procedimentoId'> | null,
+  retorno?: Pick<RetornoPendenteDetalhe, 'profissionalId' | 'procedimentoId' | 'dataPrevista'> | null,
 ): string {
   const params = new URLSearchParams({ modal: 'novo', tipo: 'retorno', patientId: pacienteId })
   if (retorno?.profissionalId) params.set('profissionalId', retorno.profissionalId)
   if (retorno?.procedimentoId) params.set('procedimentoId', retorno.procedimentoId)
+  // #2624: o pop-up abre na data do retorno que o especialista definiu, não na de hoje.
+  if (retorno?.dataPrevista && /^\d{4}-\d{2}-\d{2}$/.test(retorno.dataPrevista)) params.set('dataRetorno', retorno.dataPrevista)
   return `/agenda?${params.toString()}`
 }
 
 interface RetornoPendenteLinkProps {
   pacienteId: string
-  retorno?: Pick<RetornoPendenteDetalhe, 'profissionalId' | 'procedimentoId'> | null
+  retorno?: Pick<RetornoPendenteDetalhe, 'profissionalId' | 'procedimentoId' | 'dataPrevista'> | null
   onAbrir: (rota: string) => void
 }
 

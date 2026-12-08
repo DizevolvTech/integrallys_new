@@ -88,6 +88,8 @@ export interface RetornoPendenteDetalhe {
   prescricaoId: string | null
   profissionalId: string | null
   procedimentoId: string | null
+  /** aaaa-mm-dd: data do retorno definida pelo especialista (#2624). */
+  dataPrevista?: string | null
 }
 
 /** Retorno já marcado na Agenda e ainda não realizado (#2563): selo "Retorno agendado" com a data. */

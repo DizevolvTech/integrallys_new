@@ -169,6 +169,9 @@ export function AgendaView() {
       : '')
   const preselectedProcedimentoId = searchParams?.get('procedimentoId') ?? ''
   const preselectedTipo = searchParams?.get('tipo') === 'retorno' ? 'retorno' : ''
+  // #2624: data do retorno definida pelo especialista (aaaa-mm-dd) para o Novo Agendamento aberto pelo link.
+  const dataRetornoDoLink = searchParams?.get('dataRetorno') ?? ''
+  const preselectedData = /^\d{4}-\d{2}-\d{2}$/.test(dataRetornoDoLink) ? dataRetornoDoLink : ''
   const shouldOpenNewFromQuery = searchParams?.get('modal') === 'novo'
   const listaEsperaOrigemId = searchParams?.get('listaEsperaId') ?? ''
 
@@ -1435,7 +1438,7 @@ export function AgendaView() {
         patients={patientOptions}
         availableSlots={availableSlots}
         initialPatientId={preselectedPatientId || createdPatientForAgenda?.id}
-        initialDate={novoAgendamentoPreset.data}
+        initialDate={novoAgendamentoPreset.data || (shouldOpenNewFromQuery ? preselectedData : '') || undefined}
         initialTime={novoAgendamentoPreset.horario}
         initialProfissional={novoAgendamentoPreset.profissional || preselectedProfissional || undefined}
         initialProcedimentoId={preselectedProcedimentoId || undefined}

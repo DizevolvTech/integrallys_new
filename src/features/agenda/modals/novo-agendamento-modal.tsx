@@ -16,7 +16,7 @@ import { isProcedimentoRetornoNome } from '@/lib/procedimento-retorno'
 import { Switch } from '@/components/ui/switch'
 import { isHorarioPassado } from '../agenda.utils'
 import { CaixaFechadoDialog, ehCaixaFechado } from '../components/caixa-fechado-dialog'
-import { mensagemSemHorario, resolveModalidade, type TipoAtendimento } from './novo-agendamento.utils'
+import { mensagemSemHorario, resolveModalidade, tipoPeloPrazoDoRetorno, type TipoAtendimento } from './novo-agendamento.utils'
 import { useProcedimentos } from '@/features/procedimentos/hooks/use-procedimentos'
 import { useContasPix } from '@/features/gestao-bancaria/hooks/use-contas-pix'
 
@@ -167,6 +167,7 @@ export function NovoAgendamentoModal({
     if (procedimentoDeRetorno) setTipo('retorno')
   }, [procedimentoDeRetorno])
 
+
   const valorCobrado = useMemo(() => {
     if (!procedimentoSelecionado) return undefined
     if (tipo === 'retorno' && procedimentoSelecionado.temRetorno) {
@@ -175,9 +176,18 @@ export function NovoAgendamentoModal({
     return procedimentoSelecionado.valor
   }, [procedimentoSelecionado, tipo])
 
+  // Valor posto sozinho no pagamento inicial: se o tipo muda (retorno → consulta), acompanha o novo valor;
+  // o que a recepção digitou fica.
+  const pagamentoAutoRef = useRef('')
   useEffect(() => {
     if (valorCobrado != null && Number.isFinite(valorCobrado)) {
-      setPagamentoValor((current) => (current.trim() ? current : String(Number(valorCobrado.toFixed(2)))))
+      const novo = String(Number(valorCobrado.toFixed(2)))
+      setPagamentoValor((current) => {
+        const manter = current.trim() && current !== pagamentoAutoRef.current
+        if (manter) return current
+        pagamentoAutoRef.current = novo
+        return novo
+      })
     }
   }, [valorCobrado])
 
@@ -298,6 +308,15 @@ export function NovoAgendamentoModal({
     // patients intencionalmente omitido — lookup usa o valor do render da abertura
     // eslint-disable-next-line react-hooks/exhaustive-deps -- open transition only
   }, [isOpen, initialDate, initialPatientId, initialProfissional, initialProcedimentoId, initialTime, initialTipo])
+
+  // #2624: aberto como retorno numa data definida pelo especialista: passou do prazo de retorno do
+  // procedimento (35 dias), vira Consulta com o valor cheio; dentro do prazo segue Retorno.
+  const prazoRetornoDias = procedimentoSelecionado?.prazoRetornoDias
+  const procedimentoCarregado = !!procedimentoSelecionado
+  useEffect(() => {
+    if (!isOpen || initialTipo !== 'retorno' || !initialDate || !procedimentoCarregado || procedimentoDeRetorno) return
+    setTipo(tipoPeloPrazoDoRetorno(initialDate, toLocalISODate(new Date()), prazoRetornoDias))
+  }, [isOpen, initialTipo, initialDate, procedimentoCarregado, procedimentoDeRetorno, prazoRetornoDias])
 
   // Profissional do preset (ex.: vindo de /retornos) pode chegar depois da abertura,
   // quando a lista de profissionais termina de carregar — preenche só se ainda vazio.

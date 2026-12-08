@@ -41,3 +41,19 @@ export function mensagemSemHorario(params: {
     ? 'Informe o horário do encaixe.'
     : 'Selecione um horário disponível. Se não houver, gere a agenda do profissional ou ative "Encaixe fora do horário padrão".'
 }
+
+/** Prazo padrão do retorno quando o procedimento não informa (dias). */
+export const PRAZO_RETORNO_PADRAO = 35
+
+/**
+ * #2624: o Novo Agendamento aberto como retorno vira Consulta (valor cheio) quando a data passa do prazo de
+ * retorno do procedimento, contado a partir de hoje (dia do atendimento/venda). Dentro do prazo, segue Retorno.
+ */
+export function tipoPeloPrazoDoRetorno(dataIso: string, hojeIso: string, prazoDias?: number | null): 'retorno' | 'consulta' {
+  const prazo = prazoDias && prazoDias > 0 ? prazoDias : PRAZO_RETORNO_PADRAO
+  const [a1, m1, d1] = hojeIso.split('-').map(Number)
+  const [a2, m2, d2] = dataIso.split('-').map(Number)
+  if (!a1 || !a2) return 'retorno'
+  const dias = Math.round((Date.UTC(a2, m2 - 1, d2) - Date.UTC(a1, m1 - 1, d1)) / 86_400_000)
+  return dias > prazo ? 'consulta' : 'retorno'
+}

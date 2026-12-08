@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mensagemSemHorario, resolveModalidade } from './novo-agendamento.utils'
+import { mensagemSemHorario, resolveModalidade, tipoPeloPrazoDoRetorno } from './novo-agendamento.utils'
 
 describe('resolveModalidade (modal → payload)', () => {
   it('online → enum "Online" e mantém a plataforma', () => {
@@ -39,5 +39,19 @@ describe('mensagemSemHorario', () => {
   })
   it('encaixe ligado e passado pede horário futuro', () => {
     expect(mensagemSemHorario({ ...base, data: '2026-10-27', encaixe: true, horarioPassado: true })).toContain('futuro')
+  })
+})
+
+describe('tipoPeloPrazoDoRetorno (#2624)', () => {
+  it('90 dias passa dos 35: Consulta', () => {
+    expect(tipoPeloPrazoDoRetorno('2027-03-08', '2026-12-08', 35)).toBe('consulta')
+  })
+  it('até 35 dias segue Retorno (inclusive o 35º)', () => {
+    expect(tipoPeloPrazoDoRetorno('2027-01-12', '2026-12-08', 35)).toBe('retorno')
+    expect(tipoPeloPrazoDoRetorno('2026-12-09', '2026-12-08', 35)).toBe('retorno')
+    expect(tipoPeloPrazoDoRetorno('2027-01-13', '2026-12-08', 35)).toBe('consulta')
+  })
+  it('sem prazo no procedimento usa 35', () => {
+    expect(tipoPeloPrazoDoRetorno('2027-01-13', '2026-12-08', null)).toBe('consulta')
   })
 })
