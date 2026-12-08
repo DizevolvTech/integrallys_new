@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getAppSupabase, serverErrorResponse, supabaseErrorResponse } from '@/lib/app-api'
 import { can } from '@/lib/authz'
 import { authErrorResponse, getRequestAuth, getScopedUnitId } from '@/lib/request-auth'
-import { carregarContexto, conteudoDoEmitido, layoutDoModelo, resolverConteudo, valoresDoEmitido } from '@/lib/documentos'
+import { carregarContexto, conteudoDoEmitido, resolverConteudo, valoresDoEmitido } from '@/lib/documentos'
 
 /**
  * GET /api/documentos/emitidos/[id]
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!doc) return serverErrorResponse('Documento não encontrado', 'NOT_FOUND', 404)
 
   const [templateRes, contexto, identidadeRes] = await Promise.all([
-    supabase.from('documento_templates').select('unidade_id,nome,slug,conteudo').eq('id', doc.template_id).maybeSingle(),
+    supabase.from('documento_templates').select('unidade_id,nome').eq('id', doc.template_id).maybeSingle(),
     carregarContexto({
       supabase,
       unidadeId,
@@ -48,8 +48,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return serverErrorResponse('Documento não encontrado', 'NOT_FOUND', 404)
   }
 
-  // #2326: a impressão pela recepção sai com a mesma diagramação A4 do modelo (o texto gravado não guarda o layout).
-  const conteudoBruto = conteudoDoEmitido(doc.conteudo_preenchido, layoutDoModelo(templateRes.data.conteudo, templateRes.data.slug))
+  // #2546: todo documento impresso pela recepção sai no formato da Declaração de Comparecimento.
+  const conteudoBruto = conteudoDoEmitido(doc.conteudo_preenchido)
   if (!conteudoBruto) return serverErrorResponse('Documento sem conteúdo', 'EMPTY_DOCUMENT', 422)
   // Variáveis (#DATA_ATUAL# etc.) resolvidas na data da emissão, não na de hoje.
   const conteudo = resolverConteudo(conteudoBruto, { ...contexto, agora: new Date(doc.gerado_em) })

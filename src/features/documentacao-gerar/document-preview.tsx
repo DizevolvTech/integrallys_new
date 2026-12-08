@@ -1,6 +1,6 @@
 'use client'
 
-import { forwardRef, useMemo, type CSSProperties } from 'react'
+import { forwardRef, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type {
   DocumentoTemplate,
   LayoutDocumento,
@@ -51,11 +51,30 @@ export const DocumentPreview = forwardRef<HTMLDivElement, Props>(function Docume
   )
 
   const layout = template.conteudo.layout
-  const pagina = layout ? ESTILO_LAYOUT[layout] : null
+  // No formato da declaração (#2546), documento que passa de uma folha (anamnese com muitas perguntas) diminui a letra
+  // aos poucos até caber na A4, mantendo o mesmo desenho; abaixo do mínimo, continua na folha seguinte.
+  const [escala, setEscala] = useState(1)
+  const pagina = useMemo(() => (layout ? escalarLayout(ESTILO_LAYOUT[layout], escala) : null), [layout, escala])
+  const folha = useRef<HTMLDivElement | null>(null)
+  const ligarRef = useCallback(
+    (el: HTMLDivElement | null) => {
+      folha.current = el
+      if (typeof ref === 'function') ref(el)
+      else if (ref) ref.current = el
+    },
+    [ref],
+  )
+  // biome-ignore lint/correctness/useExhaustiveDependencies: volta ao tamanho cheio quando o conteúdo muda e mede de novo.
+  useLayoutEffect(() => setEscala(1), [template, valores, contexto])
+  useLayoutEffect(() => {
+    const el = folha.current
+    if (!el || !pagina || pagina.folhaUnica || escala <= ESCALA_MINIMA) return
+    if (el.scrollHeight > ALTURA_A4_PX + 1) setEscala((e) => Math.max(ESCALA_MINIMA, Math.round((e - 0.05) * 100) / 100))
+  })
 
   return (
     <div
-      ref={ref}
+      ref={ligarRef}
       className="document-preview bg-white text-black mx-auto"
       style={{
         width: '210mm',
@@ -69,7 +88,9 @@ export const DocumentPreview = forwardRef<HTMLDivElement, Props>(function Docume
         // #2326: sem layout próprio, a assinatura vai para o pé da folha (o documento não fica todo no terço de cima).
         display: 'flex',
         flexDirection: 'column',
-        ...(pagina ? { height: '297mm', overflow: 'hidden', fontSize: pagina.fonte, lineHeight: pagina.altura } : {}),
+        ...(pagina ? { fontSize: pagina.fonte, lineHeight: pagina.altura } : {}),
+        // Folha única só no layout que cabe numa página; no da declaração (#2546), documento longo continua na folha seguinte.
+        ...(pagina?.folhaUnica ? { height: '297mm', overflow: 'hidden' } : {}),
       }}
     >
       <header
@@ -91,7 +112,7 @@ export const DocumentPreview = forwardRef<HTMLDivElement, Props>(function Docume
           />
         )}
         <div>
-          <h1 style={{ color: corPrimaria, fontSize: pagina ? '20pt' : '16pt', fontWeight: 700, margin: 0 }}>
+          <h1 style={{ color: corPrimaria, fontSize: pagina ? pagina.titulo : '16pt', fontWeight: 700, margin: 0 }}>
             {resolve(template.conteudo.cabecalho.titulo)}
           </h1>
           {contexto.clinica?.nome && (
@@ -158,10 +179,42 @@ export const DocumentPreview = forwardRef<HTMLDivElement, Props>(function Docume
   )
 })
 
-const ESTILO_LAYOUT: Record<LayoutDocumento, { fonte: string; altura: number; espaco: string; corpo: CSSProperties }> = {
-  // Corpo no meio da folha: o <main> ocupa o espaço entre o título e a assinatura e centraliza o texto na vertical.
-  pagina_centrada: { fonte: '15pt', altura: 2, espaco: '16mm', corpo: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' } },
-  pagina_cheia: { fonte: '16pt', altura: 1.7, espaco: '10mm', corpo: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly', padding: '6mm 0' } },
+type EstiloLayout = {
+  titulo: string
+  fonte: string
+  altura: number
+  espaco: string
+  /** Tamanho do rótulo e do valor dos campos. */
+  rotulo: string
+  campo: string
+  /** Corta o que passar de uma folha (o protocolo é feito para caber numa página só). */
+  folhaUnica: boolean
+  corpo: CSSProperties
+}
+
+const ESTILO_LAYOUT: Record<LayoutDocumento, EstiloLayout> = {
+  // Formato da Declaração de Comparecimento, usado em todo documento impresso pela recepção (#2546): corpo no meio da
+  // folha, entre o título e a assinatura; rótulos e valores no mesmo tamanho do texto.
+  pagina_centrada: { titulo: '20pt', fonte: '15pt', altura: 2, espaco: '16mm', rotulo: '15pt', campo: '15pt', folhaUnica: false, corpo: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' } },
+  pagina_cheia: { titulo: '20pt', fonte: '16pt', altura: 1.7, espaco: '10mm', rotulo: '17pt', campo: '16pt', folhaUnica: true, corpo: { flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-evenly', padding: '6mm 0' } },
+}
+
+/** 297 mm em px de tela (96 dpi). */
+const ALTURA_A4_PX = (297 / 25.4) * 96
+const ESCALA_MINIMA = 0.6
+
+function escalarLayout(base: EstiloLayout, escala: number): EstiloLayout {
+  if (escala >= 1) return base
+  const t = (v: string) => v.replace(/^([\d.]+)/, (n) => String(Math.round(Number(n) * escala * 10) / 10))
+  return {
+    ...base,
+    titulo: t(base.titulo),
+    fonte: t(base.fonte),
+    rotulo: t(base.rotulo),
+    campo: t(base.campo),
+    espaco: t(base.espaco),
+    altura: Math.max(1.4, Math.round(base.altura * escala * 100) / 100),
+  }
 }
 
 function SecaoRenderer({
@@ -175,13 +228,13 @@ function SecaoRenderer({
   valor: unknown
   resolve: (text: string) => string
   /** Documento com layout de página: tamanhos maiores e espaçamento fixo entre os blocos. */
-  pagina: (typeof ESTILO_LAYOUT)[LayoutDocumento] | null
+  pagina: EstiloLayout | null
   ultimo: boolean
 }) {
   const compacto = pagina !== null
-  const labelStyle = { fontSize: compacto ? '17pt' : '10pt', fontWeight: 600, color: '#374151', marginBottom: compacto ? '8px' : '4px' }
+  const labelStyle = { fontSize: pagina ? pagina.rotulo : '10pt', fontWeight: 600, color: '#374151', marginBottom: compacto ? '8px' : '4px' }
   const blockStyle = { marginBottom: pagina && !ultimo ? pagina.espaco : '14px' }
-  const campoPt = compacto ? '16pt' : '11pt'
+  const campoPt = pagina ? pagina.campo : '11pt'
 
   switch (secao.tipo) {
     case 'paragrafo': {
@@ -233,7 +286,7 @@ function SecaoRenderer({
       return (
         <div style={blockStyle}>
           <div style={labelStyle}>{s.label}</div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '10pt' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: compacto ? campoPt : '10pt' }}>
             <tbody>
               {s.itens.map((item, idx) => {
                 const resp = respostas[idx]

@@ -29,4 +29,26 @@ describe('DocumentPreview (#2326)', () => {
   it('sem layout, o texto fica como a clínica digitou', () => {
     expect(paragrafo().startsWith('\n')).toBe(true)
   })
+  it('no formato da declaração (#2546), documento longo não é cortado no fim da folha', () => {
+    const { container } = render(
+      <DocumentPreview
+        template={{ conteudo: { layout: 'pagina_centrada', cabecalho: { titulo: 'ANAMNESE', logo: false }, secoes: [{ tipo: 'paragrafo', conteudo: 'x' }], rodape: {} } }}
+        valores={{}}
+        contexto={contexto}
+      />,
+    )
+    const folha = container.firstElementChild as HTMLElement
+    expect(folha.style.overflow).toBe('')
+    expect(folha.style.fontSize).toBe('15pt')
+  })
+  it('o protocolo continua numa folha só', () => {
+    const { container } = render(
+      <DocumentPreview
+        template={{ conteudo: { layout: 'pagina_cheia', cabecalho: { titulo: 'PROTOCOLO', logo: false }, secoes: [], rodape: {} } }}
+        valores={{}}
+        contexto={contexto}
+      />,
+    )
+    expect((container.firstElementChild as HTMLElement).style.overflow).toBe('hidden')
+  })
 })
