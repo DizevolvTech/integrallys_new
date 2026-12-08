@@ -7,6 +7,7 @@ const base = (over: Partial<AnamneseData> = {}): AnamneseData => ({
   historicos: new Set(['Tabagismo']), medicamentos: new Set(), condicoes: { 'historico:Tabagismo': '5 cigarros' },
   alergiasSim: true, alergiasTexto: 'Dipirona', medicamentosUsoSim: false, medicamentosUsoTexto: 'ignorado',
   camposPersonalizados: { peso_meta: '65,5', gestante: 'sim', obs: ' x ' }, camposAdicionais: [{ id: '1', label: ' Sono ', valor: ' ruim ' }, { id: '2', label: 'Vazio', valor: '' }],
+  bioimpedancia: {},
   ...over,
 })
 const campos = [
@@ -54,5 +55,13 @@ describe('camposPersonalizadosVisiveis', () => {
     const v = camposPersonalizadosVisiveis([...campos, { id: 'x', label: 'ALERGIAS ', tipo: 'texto' }], true)
     expect(v.map((c) => c.id)).toEqual(['peso_meta', 'gestante', 'obs'])
     expect(camposPersonalizadosVisiveis(campos, false)).toHaveLength(5)
+  })
+  it('#2555: números da balança e IMC vão em camposExtras.bioimpedancia', () => {
+    const p = montarPayloadFinalizar(entrada('consulta', base({ bioimpedancia: { gordura: '28,4', massa_muscular: '45.2', proteina: '' } })))
+    expect(p.anamnese.camposExtras.bioimpedancia).toEqual({ gordura: 28.4, massa_muscular: 45.2, imc: 23 })
+  })
+  it('#2555: sem peso/altura nem números da balança não grava bioimpedância', () => {
+    const p = montarPayloadFinalizar(entrada('reconsulta', base({ peso: '', altura: '' })))
+    expect(p.anamnese.camposExtras.bioimpedancia).toBeUndefined()
   })
 })

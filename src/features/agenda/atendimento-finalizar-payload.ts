@@ -1,4 +1,5 @@
 import type { AnamneseData, GeneratedDoc, ItemPrescrito } from '@/contexts/atendimento-context'
+import { bioimpedanciaDoFormulario, calcularImc } from '@/lib/bioimpedancia'
 
 export interface CampoPersonalizadoDef {
   id: string
@@ -85,6 +86,11 @@ export function montarCamposExtras({ tipo, dados, campos, historicosLista, medic
     .map((c) => ({ label: c.label.trim(), valor: c.valor.trim() }))
     .filter((c) => c.label && c.valor)
   if (adicionais.length) extras.campos_adicionais = adicionais
+
+  // #2555: números da balança (o banco copia para as colunas da anamnese) e o IMC calculado.
+  const bio = bioimpedanciaDoFormulario(dados.bioimpedancia)
+  const imc = calcularImc(dados.peso, dados.altura)
+  if (Object.keys(bio).length || imc !== null) extras.bioimpedancia = { ...bio, ...(imc !== null ? { imc } : {}) }
 
   if (consulta) {
     extras.alergias = textoDoFixo(dados.alergiasSim, dados.alergiasTexto)

@@ -37,6 +37,8 @@ export interface AnamneseData {
   // Campos personalizados cadastrados (id → valor) e campos avulsos desta anamnese
   camposPersonalizados: Record<string, string>
   camposAdicionais: { id: string; label: string; valor: string }[]
+  /** #2555: números do app da balança de bioimpedância (id do campo → valor digitado). */
+  bioimpedancia: Record<string, string>
 }
 
 export interface ItemPrescrito {
@@ -122,6 +124,7 @@ const DEFAULT_ANAMNESE_DATA: AnamneseData = {
   medicamentosUsoTexto: '',
   camposPersonalizados: {},
   camposAdicionais: [],
+  bioimpedancia: {},
 }
 
 const DEFAULT_DOCUMENTOS: DocumentosData = {

@@ -25,6 +25,7 @@ import {
 import type { Patient } from '@/types/patient'
 import { DocumentosDoPacienteCard } from '@/features/documentacao-gerar'
 import { ExamesPacienteCard } from '@/features/gestao-pacientes/components/exames-paciente-card'
+import { BioimpedanciaPacienteCard } from '@/features/gestao-pacientes/components/bioimpedancia-paciente-card'
 import { apiClient } from '@/lib/api-client'
 import { formatarDataHoraClinica } from '@/lib/fuso-clinica'
 
@@ -218,6 +219,8 @@ export function VisualizarPacienteModal({
               {paciente?.id && (
                 <ExamesPacienteCard pacienteId={String(paciente.id)} />
               )}
+
+              {paciente?.id && <BioimpedanciaPacienteCard pacienteId={String(paciente.id)} />}
             </TabsContent>
 
             <TabsContent value="crm" className="space-y-4">

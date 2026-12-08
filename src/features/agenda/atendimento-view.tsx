@@ -69,6 +69,8 @@ import {
 } from '@/features/documentacao-gerar'
 import { conteudoAtestado, conteudoParaTexto, resolverConteudo, type TemplateConteudo } from '@/lib/documentos'
 import { ExamesPacienteCard } from '@/features/gestao-pacientes/components/exames-paciente-card'
+import { BioimpedanciaPacienteCard } from '@/features/gestao-pacientes/components/bioimpedancia-paciente-card'
+import { BioimpedanciaCampos } from './components/bioimpedancia-campos'
 import { hojeIsoClinica } from '@/lib/fuso-clinica'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -331,6 +333,18 @@ function AnamneseSection({ onCancel, onNext }: { onCancel: () => void; onNext: (
           />
         </div>
       </div>
+
+      {/* #2555: números do app da balança de bioimpedância, com as medições anteriores do paciente */}
+      <BioimpedanciaCampos
+        peso={anamneseData.peso}
+        altura={anamneseData.altura}
+        valores={anamneseData.bioimpedancia ?? {}}
+        readOnly={isReadOnly}
+        onChange={(id, valor) =>
+          setAnamneseData((p) => ({ ...p, bioimpedancia: { ...(p.bioimpedancia ?? {}), [id]: valor } }))
+        }
+      />
+      {pacienteId && <BioimpedanciaPacienteCard pacienteId={pacienteId} titulo="Medições anteriores da balança" />}
 
       {/* #2242: o especialista olha as consultas anteriores dele antes de avaliar */}
       <HistoricoConsultasAnteriores />

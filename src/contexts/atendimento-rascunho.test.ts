@@ -6,7 +6,7 @@ const padrao = {
   peso: '', altura: '', queixa: '', diagnostico: '', avaliacaoCliente: '', resultados: '', indicacaoTratamento: '',
   historicos: new Set<string>(), medicamentos: new Set<string>(), condicoes: {},
   alergiasSim: false, alergiasTexto: '', medicamentosUsoSim: false, medicamentosUsoTexto: '',
-  camposPersonalizados: {}, camposAdicionais: [],
+  camposPersonalizados: {}, camposAdicionais: [], bioimpedancia: {},
 } as AnamneseData
 
 describe('rascunho do atendimento', () => {
