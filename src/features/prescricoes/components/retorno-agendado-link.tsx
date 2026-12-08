@@ -81,7 +81,7 @@ export function RetornoAgendadoLink({
           <DialogHeader>
             <DialogTitle>Retorno agendado</DialogTitle>
             <DialogDescription className="text-sm">
-              O retorno desta paciente já está marcado na Agenda.
+              O retorno já está marcado na Agenda.
             </DialogDescription>
           </DialogHeader>
           <dl className="space-y-2 text-sm">
