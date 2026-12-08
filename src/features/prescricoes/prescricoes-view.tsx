@@ -60,6 +60,7 @@ import { prescricaoDaRota } from './venda-pela-agenda'
 import { FiltroDataSetas } from './components/filtro-data-setas'
 import { dataBrParaIso } from './components/filtro-data-setas.utils'
 import { escolherRetornoPendente, RetornoPendenteLink, rotaDoRetorno } from './components/retorno-pendente-link'
+import { escolherRetornoAgendado, RetornoAgendadoLink } from './components/retorno-agendado-link'
 
 interface PrescriptionRow extends PrescricaoItem {
   createdAt: string
@@ -162,7 +163,7 @@ export function PrescricoesView() {
   const [isDetalhesModalOpen, setIsDetalhesModalOpen] = useState(false)
   const [isAgendarRetornoModalOpen, setIsAgendarRetornoModalOpen] = useState(false)
   const api = useApi()
-  const { retornosPendentes, reload: reloadRetornosPendentes } = useRetornosPendentesDetalhe()
+  const { retornosPendentes, retornosAgendados, reload: reloadRetornosPendentes } = useRetornosPendentesDetalhe()
   // Filtro de data (data da prescrição/venda): padrão hoje; null = todas as datas.
   const [dataFiltro, setDataFiltro] = useState<string | null>(() => hojeIso())
   const [rotulosParaImprimir, setRotulosParaImprimir] = useState<LabelData[]>([])
@@ -380,9 +381,12 @@ export function PrescricoesView() {
 
   const seloRetorno = (item: PrescriptionRow) => {
     const retorno = item.pacienteId ? escolherRetornoPendente(retornosPendentes, item.pacienteId, item.id) : null
-    return item.pacienteId && retorno ? (
-      <RetornoPendenteLink pacienteId={item.pacienteId} retorno={retorno} onAbrir={(rota) => router.push(rota)} />
-    ) : null
+    if (item.pacienteId && retorno) {
+      return <RetornoPendenteLink pacienteId={item.pacienteId} retorno={retorno} onAbrir={(rota) => router.push(rota)} />
+    }
+    // #2563: retorno já marcado na Agenda não volta a pedir agendamento; mostra a data marcada.
+    const agendado = item.pacienteId ? escolherRetornoAgendado(retornosAgendados, item.pacienteId, item.id) : null
+    return agendado ? <RetornoAgendadoLink retorno={agendado} onAbrir={(rota) => router.push(rota)} /> : null
   }
 
   const renderAcoes = (item: PrescriptionRow) => {

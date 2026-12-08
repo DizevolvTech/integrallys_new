@@ -27,7 +27,31 @@ export async function GET(request: NextRequest) {
   if (error) return supabaseErrorResponse(error, 'Falha ao carregar retornos pendentes')
   if (detalhe) {
     const linhas = (data ?? []) as unknown as Array<Record<string, string | null>>
+    // #2563: retorno já marcado na Agenda (ainda não realizado) — o selo vira "Retorno agendado" com a data.
+    let qAgendados = getAppSupabase()
+      .from('retornos_agendados')
+      .select('paciente_id,prescricao_id,agendamento_id,data_agendamento,horario_inicio,agendamento_profissional_id,created_at')
+      .order('created_at', { ascending: false })
+      .limit(2000)
+    if (scoped.unidadeId) qAgendados = qAgendados.eq('unidade_id', scoped.unidadeId)
+    const agendadosRes = await qAgendados
+    if (agendadosRes.error) return supabaseErrorResponse(agendadosRes.error, 'Falha ao carregar retornos agendados')
+    const agendados = (agendadosRes.data ?? []) as unknown as Array<Record<string, string | null>>
+    const profIds = Array.from(new Set(agendados.map((a) => a.agendamento_profissional_id).filter((v): v is string => !!v)))
+    const nomes = new Map<string, string>()
+    if (profIds.length) {
+      const { data: profs } = await getAppSupabase().from('usuarios').select('id,nome').in('id', profIds)
+      for (const u of profs ?? []) nomes.set(String(u.id), String(u.nome ?? ''))
+    }
     return NextResponse.json({
+      agendados: agendados.map((a) => ({
+        pacienteId: String(a.paciente_id),
+        prescricaoId: a.prescricao_id ?? null,
+        agendamentoId: String(a.agendamento_id),
+        data: String(a.data_agendamento),
+        horario: String(a.horario_inicio ?? '').slice(0, 5),
+        profissional: a.agendamento_profissional_id ? (nomes.get(a.agendamento_profissional_id) ?? '') : '',
+      })),
       data: linhas.map((r) => ({
         pacienteId: String(r.paciente_id),
         prescricaoId: r.prescricao_id ?? null,

@@ -90,15 +90,31 @@ export interface RetornoPendenteDetalhe {
   procedimentoId: string | null
 }
 
+/** Retorno já marcado na Agenda e ainda não realizado (#2563): selo "Retorno agendado" com a data. */
+export interface RetornoAgendadoDetalhe {
+  pacienteId: string
+  prescricaoId: string | null
+  agendamentoId: string
+  /** aaaa-mm-dd */
+  data: string
+  /** hh:mm */
+  horario: string
+  profissional: string
+}
+
 /** Retornos em aberto com especialista/procedimento do retorno (mais recente primeiro) — selo da lista de Prescrição/Vendas. */
 export function useRetornosPendentesDetalhe() {
   const api = useApi()
   const [itens, setItens] = useState<RetornoPendenteDetalhe[]>([])
+  const [agendados, setAgendados] = useState<RetornoAgendadoDetalhe[]>([])
 
   const reload = useCallback(async () => {
     try {
-      const response = await api.get<{ data: RetornoPendenteDetalhe[] }>('/api/retornos/pendentes?detalhe=1')
+      const response = await api.get<{ data: RetornoPendenteDetalhe[]; agendados?: RetornoAgendadoDetalhe[] }>(
+        '/api/retornos/pendentes?detalhe=1',
+      )
       setItens(response.data ?? [])
+      setAgendados(response.agendados ?? [])
     } catch {
       // sem permissão ou offline: a tag simplesmente não aparece
     }
@@ -108,7 +124,7 @@ export function useRetornosPendentesDetalhe() {
     void reload()
   }, [reload])
 
-  return { retornosPendentes: itens, reload }
+  return { retornosPendentes: itens, retornosAgendados: agendados, reload }
 }
 
 export async function registrarRetornoMaisTarde(
