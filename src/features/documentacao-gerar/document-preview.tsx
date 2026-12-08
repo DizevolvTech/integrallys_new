@@ -205,14 +205,15 @@ const ESCALA_MINIMA = 0.6
 
 function escalarLayout(base: EstiloLayout, escala: number): EstiloLayout {
   if (escala >= 1) return base
-  const t = (v: string) => v.replace(/^([\d.]+)/, (n) => String(Math.round(Number(n) * escala * 10) / 10))
+  const t = (v: string, f = escala) => v.replace(/^([\d.]+)/, (n) => String(Math.round(Number(n) * f * 10) / 10))
   return {
     ...base,
     titulo: t(base.titulo),
     fonte: t(base.fonte),
     rotulo: t(base.rotulo),
     campo: t(base.campo),
-    espaco: t(base.espaco),
+    // O espaço entre os blocos encolhe antes (e mais) que a letra: é ele que mais ocupa a folha num formulário longo.
+    espaco: t(base.espaco, escala ** 4),
     altura: Math.max(1.4, Math.round(base.altura * escala * 100) / 100),
   }
 }
