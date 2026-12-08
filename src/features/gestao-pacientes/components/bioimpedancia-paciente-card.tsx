@@ -56,10 +56,10 @@ export function BioimpedanciaPacienteCard({ pacienteId, titulo = 'Bioimpedância
               {dataBr(m.data)}
               {m.profissional ? <span className="text-app-text-muted"> · {m.profissional}</span> : null}
             </p>
-            <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
+            <dl className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
               {linhas.map(([rotulo, valor]) => (
                 <div key={rotulo} className="flex min-w-0 justify-between gap-2">
-                  <dt className="truncate text-app-text-muted">{rotulo}</dt>
+                  <dt className="min-w-0 text-app-text-muted">{rotulo}</dt>
                   <dd className="shrink-0 text-app-text-primary dark:text-white">{valor}</dd>
                 </div>
               ))}
