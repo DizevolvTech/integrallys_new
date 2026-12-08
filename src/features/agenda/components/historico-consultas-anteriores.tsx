@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown, ChevronUp, ClipboardList, FileText } from 'lucide-react'
+import { ChevronDown, ChevronUp, ClipboardList, Eye, FileText } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { useAtendimento } from '@/contexts/atendimento-context'
-import type { HistoricoItem } from '@/contexts/atendimento-context'
+import type { HistoricoDocumentoItem, HistoricoItem } from '@/contexts/atendimento-context'
+import { DocumentoHistoricoDialog } from './documento-historico-dialog'
 import { formatarDataHoraClinica, hojeIsoClinica } from '@/lib/fuso-clinica'
 
 /**
@@ -17,6 +19,11 @@ export function HistoricoConsultasAnteriores() {
   const hoje = hojeIsoClinica().split('-').reverse().join('/')
   const historicoAtendimentos = todas.filter((c) => c.date !== hoje)
   const [expandedDate, setExpandedDate] = useState<string | null>(null)
+  const [documentoAberto, setDocumentoAberto] = useState<HistoricoDocumentoItem | null>(null)
+  // Observação salva no pop-up aparece na lista sem recarregar o atendimento.
+  const [observacoes, setObservacoes] = useState<Record<string, string | null>>({})
+  const comObservacao = (doc: HistoricoDocumentoItem): HistoricoDocumentoItem =>
+    doc.id in observacoes ? { ...doc, observacao: observacoes[doc.id] } : doc
 
   return (
     <>
@@ -143,32 +150,49 @@ export function HistoricoConsultasAnteriores() {
                         Documentos emitidos ({consulta.documentos.length})
                       </h4>
                       <div className="space-y-2">
-                        {consulta.documentos.map((doc) => (
-                          <div
-                            key={doc.id}
-                            className="bg-app-card dark:bg-app-card-dark border border-app-border dark:border-app-border-dark p-4 rounded-integrallys flex items-center gap-3"
-                          >
-                            <FileText className="h-4 w-4 text-app-text-secondary dark:text-white/70" />
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-app-text-primary dark:text-white truncate">{doc.titulo}</p>
-                              <p className="text-xs text-app-text-muted">
-                                {formatarDataHoraClinica(doc.geradoEm)}
-                              </p>
+                        {consulta.documentos.map((original) => {
+                          const doc = comObservacao(original)
+                          return (
+                            <div
+                              key={doc.id}
+                              className="bg-app-card dark:bg-app-card-dark border border-app-border dark:border-app-border-dark p-4 rounded-integrallys"
+                            >
+                              <div className="flex items-center gap-3">
+                                <FileText className="h-4 w-4 shrink-0 text-app-text-secondary dark:text-white/70" />
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-medium text-app-text-primary dark:text-white break-words">{doc.titulo}</p>
+                                  <p className="text-xs text-app-text-muted">{formatarDataHoraClinica(doc.geradoEm)}</p>
+                                </div>
+                                {doc.pdfUrl && (
+                                  <a
+                                    href={doc.pdfUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-xs text-app-primary hover:underline"
+                                  >
+                                    Abrir PDF
+                                  </a>
+                                )}
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-11 w-11 shrink-0 sm:h-9 sm:w-9"
+                                  title="Visualizar documento"
+                                  aria-label={`Visualizar ${doc.titulo}`}
+                                  onClick={() => setDocumentoAberto(doc)}
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                              </div>
+                              {doc.observacao && (
+                                <p className="mt-2 whitespace-pre-line break-words pl-7 text-xs text-app-text-secondary dark:text-white/70">
+                                  <span className="font-medium">Observação:</span> {doc.observacao}
+                                </p>
+                              )}
                             </div>
-                            {doc.pdfUrl ? (
-                              <a
-                                href={doc.pdfUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-xs text-app-primary hover:underline"
-                              >
-                                Abrir PDF
-                              </a>
-                            ) : (
-                              <span className="text-xs text-app-text-muted">Sem PDF</span>
-                            )}
-                          </div>
-                        ))}
+                          )
+                        })}
                       </div>
                     </div>
                   )}
@@ -178,6 +202,11 @@ export function HistoricoConsultasAnteriores() {
           ))}
         </div>
       </div>
+      <DocumentoHistoricoDialog
+        documento={documentoAberto ? comObservacao(documentoAberto) : null}
+        onClose={() => setDocumentoAberto(null)}
+        onObservacaoSalva={(id, observacao) => setObservacoes((atual) => ({ ...atual, [id]: observacao }))}
+      />
     </>
   )
 }

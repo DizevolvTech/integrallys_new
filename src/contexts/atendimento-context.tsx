@@ -80,6 +80,10 @@ export interface HistoricoDocumentoItem {
   titulo: string
   geradoEm: string
   pdfUrl: string | null
+  slug?: string | null
+  /** #2623: false na declaração de comparecimento (só visualizar). */
+  aceitaObservacao?: boolean
+  observacao?: string | null
 }
 
 export interface HistoricoItem {

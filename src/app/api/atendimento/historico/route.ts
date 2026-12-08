@@ -1,3 +1,4 @@
+import { aceitaObservacao } from '@/lib/documentos/observacao'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getAppSupabase, getEntityNameMap, serverErrorResponse, supabaseErrorResponse } from '@/lib/app-api'
 import { requirePermission } from '@/lib/authz'
@@ -19,6 +20,9 @@ interface HistoricoDocumentoItem {
   titulo: string
   geradoEm: string
   pdfUrl: string | null
+  slug: string | null
+  aceitaObservacao: boolean
+  observacao: string | null
 }
 
 interface HistoricoConsultaItem {
@@ -96,7 +100,7 @@ export async function GET(request: NextRequest) {
     .eq('paciente_id', pacienteId)
   let documentosQ = supabase
     .from('documentos_gerados')
-    .select('id,gerado_em,profissional_id,pdf_url,conteudo_preenchido')
+    .select('id,gerado_em,profissional_id,pdf_url,conteudo_preenchido,observacao,documento_templates(slug,nome)')
     .eq('paciente_id', pacienteId)
   if (soDoEspecialista) {
     anamnesesQ = anamnesesQ.eq('profissional_id', soDoEspecialista)
@@ -253,11 +257,18 @@ export async function GET(request: NextRequest) {
     if (!bucket) continue
     const conteudo = (row.conteudo_preenchido ?? {}) as Record<string, unknown>
     const cabecalho = conteudo.cabecalho as { titulo?: string } | undefined
+    const template = (Array.isArray(row.documento_templates) ? row.documento_templates[0] : row.documento_templates) as
+      | { slug?: string | null; nome?: string | null }
+      | null
     bucket.documentos.push({
       id: String(row.id),
-      titulo: String(cabecalho?.titulo ?? 'Documento'),
+      titulo: String(cabecalho?.titulo || template?.nome || 'Documento'),
       geradoEm: String(geradoEm),
       pdfUrl: row.pdf_url ? String(row.pdf_url) : null,
+      // #2623: olho abre o documento; observação só nos que aceitam (declaração de comparecimento não).
+      slug: template?.slug ? String(template.slug) : null,
+      aceitaObservacao: aceitaObservacao(template?.slug),
+      observacao: typeof row.observacao === 'string' ? row.observacao : null,
     })
   }
 
