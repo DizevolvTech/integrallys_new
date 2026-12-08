@@ -33,9 +33,10 @@ export function BioimpedanciaCampos({ peso, altura, valores, readOnly, onChange 
       <p className="text-sm text-app-text-muted">Copie os números do app da balança. Os campos são opcionais.</p>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {CAMPOS_BIOIMPEDANCIA.map((campo) => (
-          <div key={campo.id} className="min-w-0 space-y-1.5">
-            <Label htmlFor={`bio-${campo.id}`} className="block truncate font-normal text-app-text-primary dark:text-white">
-              {campo.label} ({campo.unidade})
+          <div key={campo.id} className="flex min-w-0 flex-col justify-end gap-1.5">
+            {/* Rótulo inteiro, quebrando em 2 linhas no celular (D76: com truncate, "Gordura visceral (nív…" a 390 px). */}
+            <Label htmlFor={`bio-${campo.id}`} className="block break-words font-normal leading-tight text-app-text-primary dark:text-white">
+              {campo.label} <span className="whitespace-nowrap text-app-text-muted">({campo.unidade})</span>
             </Label>
             <Input
               id={`bio-${campo.id}`}
