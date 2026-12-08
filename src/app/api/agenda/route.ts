@@ -9,7 +9,7 @@ import {
 } from '@/lib/app-api'
 import { can, requirePermission } from '@/lib/authz'
 import { prescricoesParaVenda, veCarrinhoDaAgenda } from './prescricao-venda'
-import { registrarRecebimentoAgendamento } from '@/lib/recebimento-agendamento'
+import { CAIXA_FECHADO_AGENDA, registrarRecebimentoAgendamento, sessaoCaixaAbertaHoje } from '@/lib/recebimento-agendamento'
 import { mapAgendaItem } from '@/lib/domain-mappers'
 import { resolveAgendamentoProcedimento } from '@/lib/agendamento-procedimento'
 import {
@@ -566,7 +566,7 @@ async function registrarPagamentoInicialObrigatorio(params: {
     ? await params.supabase.from('pacientes').select('nome').eq('id', pacienteId).maybeSingle()
     : { data: null }
   const nome = paciente?.nome ? String(paciente.nome) : ''
-  const { error } = await registrarRecebimentoAgendamento(params.supabase, params.session, {
+  const { error, caixaFechado } = await registrarRecebimentoAgendamento(params.supabase, params.session, {
     agendamentoId: params.agendamentoId,
     resolved: resolved.data,
     descricao: nome ? `Pagamento inicial do agendamento – ${nome}` : 'Pagamento inicial do agendamento',
@@ -574,6 +574,9 @@ async function registrarPagamentoInicialObrigatorio(params: {
   })
   if (error) {
     return supabaseErrorResponse(error, 'Falha ao registrar pagamento inicial')
+  }
+  if (caixaFechado) {
+    return serverErrorResponse(CAIXA_FECHADO_AGENDA.message, CAIXA_FECHADO_AGENDA.code, CAIXA_FECHADO_AGENDA.status)
   }
   return null
 }
@@ -785,6 +788,14 @@ export async function POST(request: NextRequest) {
   if (pacienteId) {
     const pagamentoInvalido = validarPagamentoInicial(enrichedBody)
     if (pagamentoInvalido) return pagamentoInvalido
+    // #2554: com pagamento inicial, o caixa do dia precisa estar aberto antes de ocupar o horário.
+    if (!pagamentoInicialDispensado(enrichedBody)) {
+      const caixa = await sessaoCaixaAbertaHoje(supabase, session)
+      if (caixa.error) return supabaseErrorResponse(caixa.error, 'Falha ao verificar o caixa')
+      if (!caixa.sessaoId) {
+        return serverErrorResponse(CAIXA_FECHADO_AGENDA.message, CAIXA_FECHADO_AGENDA.code, CAIXA_FECHADO_AGENDA.status)
+      }
+    }
   }
 
   const foraJanela = enrichedBody.foraJanela === true

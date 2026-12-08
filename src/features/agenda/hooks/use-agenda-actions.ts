@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import type { AgendaModal, AgendaSlot } from '../agenda.types'
+import { ehCaixaFechado } from '../components/caixa-fechado-dialog'
 
 interface UseAgendaActionsProps {
   updateAgendamento: (payload: {
@@ -61,6 +62,8 @@ export function useAgendaActions({
 }: UseAgendaActionsProps) {
   const [activeModal, setActiveModal] = useState<AgendaModal>(null)
   const [selectedSlot, setSelectedSlot] = useState<AgendaSlot | null>(null)
+  // #2554: recebimento recusado com o caixa fechado abre o pop-up "Caixa fechado" (a cobrança continua aberta).
+  const [caixaFechado, setCaixaFechado] = useState(false)
 
   const openSlotModal = (
     modal: Extract<AgendaModal, 'remarcar' | 'cancelar' | 'detalhes' | 'visualizar' | 'ficha-paciente' | 'documentos' | 'chamar-especialista' | 'estornar-recebimento'>,
@@ -240,7 +243,7 @@ export function useAgendaActions({
   }) => {
     if (!selectedSlot) return
     try {
-      const { caixaRegistrado } = await registerAgendamentoPagamento({
+      await registerAgendamentoPagamento({
         agendamentoId: selectedSlot.id,
         valor: payload.valor,
         metodo: payload.metodo,
@@ -252,15 +255,12 @@ export function useAgendaActions({
         beneficiario: selectedSlot.paciente,
       })
       await reloadAgenda()
-      toast.success(
-        caixaRegistrado
-          ? 'Recebimento registrado e lançado no caixa.'
-          : 'Recebimento registrado. O caixa de hoje está fechado, então o valor não entrou no caixa.',
-      )
+      toast.success('Recebimento registrado e lançado no caixa.')
       setActiveModal(null)
       setSelectedSlot(null)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Não foi possível emitir a cobrança.')
+      if (ehCaixaFechado(err)) setCaixaFechado(true)
+      else toast.error(err instanceof Error ? err.message : 'Não foi possível emitir a cobrança.')
     }
   }
 
@@ -277,6 +277,8 @@ export function useAgendaActions({
   }
 
   return {
+    caixaFechado,
+    setCaixaFechado,
     activeModal,
     setActiveModal,
     selectedSlot,

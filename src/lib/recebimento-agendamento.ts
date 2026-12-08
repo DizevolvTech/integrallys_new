@@ -52,6 +52,30 @@ export async function resolverUnidadeCaixa(session: Session, requestedUnitId: un
   return { unitId: first.data?.id ? String(first.data.id) : null, error: null }
 }
 
+/** #2554: recebimento da Agenda só com o caixa do dia aberto (igual à venda); a tela mostra o pop-up "Caixa fechado". */
+export const CAIXA_FECHADO_AGENDA = {
+  code: 'CAIXA_NOT_OPEN',
+  status: 409,
+  message: 'O caixa de hoje está fechado. Abra o caixa antes de receber o pagamento.',
+} as const
+
+/** Sessão de caixa aberta hoje na unidade onde o recebimento entra (null = caixa fechado). */
+export async function sessaoCaixaAbertaHoje(supabase: SupabaseClient, session: Session) {
+  const { unitId, error: unitError } = await resolverUnidadeCaixa(session, null)
+  if (unitError) return { unitId: null, sessaoId: null as string | null, error: unitError }
+  if (!unitId) return { unitId: null, sessaoId: null, error: null }
+  const { data, error } = await supabase
+    .from('caixa_sessoes')
+    .select('id,status')
+    .eq('unidade_id', unitId)
+    .eq('data_operacao', hojeClinica())
+    .order('aberto_em', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) return { unitId, sessaoId: null, error }
+  return { unitId, sessaoId: data?.status === 'aberto' && data.id ? String(data.id) : null, error: null }
+}
+
 /**
  * Vídeo de 26/10: recepção recebia "Acesso negado" ao confirmar o recebimento
  * na agenda (a tela gravava o lançamento financeiro direto, permissão que a
@@ -70,15 +94,18 @@ export async function registrarRecebimentoAgendamento(
   },
 ) {
   const { agendamentoId, resolved } = params
-  const { unitId, error: unitError } = await resolverUnidadeCaixa(session, null)
-  if (unitError) return { error: unitError, caixaRegistrado: false }
+  // #2554: com o caixa fechado nada é gravado (antes o valor ficava como pago e não entrava no caixa).
+  const caixa = await sessaoCaixaAbertaHoje(supabase, session)
+  if (caixa.error) return { error: caixa.error, caixaRegistrado: false, caixaFechado: false }
+  if (!caixa.sessaoId || !caixa.unitId) return { error: null, caixaRegistrado: false, caixaFechado: true }
+  const unitId = caixa.unitId
 
   const { data: pagamento, error: pagamentoError } = await supabase
     .from('agendamentos_pagamentos')
     .insert(pagamentoAgendamentoRow({ agendamentoId, ...resolved }))
     .select('id')
     .single()
-  if (pagamentoError) return { error: pagamentoError, caixaRegistrado: false }
+  if (pagamentoError) return { error: pagamentoError, caixaRegistrado: false, caixaFechado: false }
 
   const agora = new Date().toISOString()
   const forma = metodoParaFormaCaixa(resolved.metodo)
@@ -120,19 +147,10 @@ export async function registrarRecebimentoAgendamento(
   if (lancamentoError) {
     // Sem lançamento o recebimento ficaria pela metade: desfaz o pagamento.
     if (pagamento?.id) await supabase.from('agendamentos_pagamentos').delete().eq('id', pagamento.id)
-    return { error: lancamentoError, caixaRegistrado: false }
+    return { error: lancamentoError, caixaRegistrado: false, caixaFechado: false }
   }
 
-  if (!unitId) return { error: null, caixaRegistrado: false }
-  const { data: sessao } = await supabase
-    .from('caixa_sessoes')
-    .select('id,status')
-    .eq('unidade_id', unitId)
-    .eq('data_operacao', hojeClinica())
-    .order('aberto_em', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-  if (sessao?.status !== 'aberto') return { error: null, caixaRegistrado: false }
+  const sessao = { id: caixa.sessaoId }
 
   const { error: caixaError } = await supabase.from('caixa_movimentos').insert({
     unidade_id: unitId,
@@ -152,7 +170,7 @@ export async function registrarRecebimentoAgendamento(
   })
   if (caixaError) {
     console.error('[agenda/pagamentos] recebimento salvo, mas falhou a entrada no caixa', caixaError)
-    return { error: null, caixaRegistrado: false }
+    return { error: null, caixaRegistrado: false, caixaFechado: false }
   }
-  return { error: null, caixaRegistrado: true }
+  return { error: null, caixaRegistrado: true, caixaFechado: false }
 }

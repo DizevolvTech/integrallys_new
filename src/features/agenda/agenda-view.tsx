@@ -1,5 +1,6 @@
 'use client'
 
+import { CaixaFechadoDialog } from './components/caixa-fechado-dialog'
 import { hojeClinicaComoData } from '@/lib/fuso-clinica'
 import { anamneseInicialDoAgendamento } from '@/features/retornos/retorno-procedimento'
 import { ReciboModal } from '@/features/recibos'
@@ -1599,6 +1600,7 @@ export function AgendaView() {
         onConfirm={actions.handleEmitCharge}
         onEstornar={() => actions.setActiveModal('estornar-recebimento')}
       />
+      <CaixaFechadoDialog open={actions.caixaFechado} onClose={() => actions.setCaixaFechado(false)} acao="o recebimento" />
       <EstornarRecebimentoModal
         isOpen={actions.activeModal === 'estornar-recebimento'}
         onClose={() => {

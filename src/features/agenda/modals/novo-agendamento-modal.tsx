@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { isProcedimentoRetornoNome } from '@/lib/procedimento-retorno'
 import { Switch } from '@/components/ui/switch'
 import { isHorarioPassado } from '../agenda.utils'
+import { CaixaFechadoDialog, ehCaixaFechado } from '../components/caixa-fechado-dialog'
 import { mensagemSemHorario, resolveModalidade, type TipoAtendimento } from './novo-agendamento.utils'
 import { useProcedimentos } from '@/features/procedimentos/hooks/use-procedimentos'
 import { useContasPix } from '@/features/gestao-bancaria/hooks/use-contas-pix'
@@ -368,6 +369,8 @@ export function NovoAgendamentoModal({
     onRequestFullCadastro(patientQuery.trim())
   }
 
+  const [caixaFechado, setCaixaFechado] = useState(false)
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (isSubmitting) return
@@ -502,7 +505,8 @@ export function NovoAgendamentoModal({
       })
       onClose()
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Não foi possível criar o agendamento.')
+      if (ehCaixaFechado(err)) setCaixaFechado(true)
+      else toast.error(err instanceof Error ? err.message : 'Não foi possível criar o agendamento.')
     } finally {
       setIsSubmitting(false)
     }
@@ -963,6 +967,7 @@ export function NovoAgendamentoModal({
         </form>
 
         <div className="sr-only">{patientName}</div>
+        <CaixaFechadoDialog open={caixaFechado} onClose={() => setCaixaFechado(false)} acao="o agendamento" />
       </DialogContent>
     </Dialog>
   )
