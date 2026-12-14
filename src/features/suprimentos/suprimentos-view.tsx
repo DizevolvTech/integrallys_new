@@ -100,7 +100,7 @@ export function SuprimentosView() {
                   <p className="text-sm text-app-text-primary dark:text-white whitespace-nowrap">
                     Qtd: {s.quantidade} {s.estoqueMinimo > 0 && <span className="text-xs text-app-text-muted">(mín: {s.estoqueMinimo})</span>}
                   </p>
-                  <span className={`px-4 py-1.5 rounded-full text-xs text-white whitespace-nowrap ${s.quantidade <= 0 ? 'bg-[var(--app-danger-text)]' : baixo ? 'bg-amber-500' : 'bg-[var(--app-success-text)]'}`}>
+                  <span className={`px-4 py-1.5 rounded-full text-xs text-white whitespace-nowrap ${s.quantidade <= 0 ? 'bg-[var(--app-danger-text)] dark:bg-red-700' : baixo ? 'bg-amber-500' : 'bg-[var(--app-success-text)] dark:bg-emerald-700'}`}>
                     {s.quantidade <= 0 ? 'Indisponível' : baixo ? 'Estoque baixo' : 'Disponível'}
                   </span>
                   <DropdownMenu>

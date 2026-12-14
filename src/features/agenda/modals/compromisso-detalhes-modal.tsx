@@ -37,14 +37,14 @@ export function CompromissoDetalhesModal({ open, onOpenChange, item }: Compromis
       <DialogContent className="bg-app-card dark:bg-app-card-dark">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-normal">
-            <FileText className="h-5 w-5 text-[var(--app-primary)]" />
+            <FileText className="h-5 w-5 text-app-primary" />
             {item.titulo || 'Compromisso'}
           </DialogTitle>
           <DialogDescription>Detalhes do compromisso</DialogDescription>
         </DialogHeader>
         <div className="space-y-4 p-6 pt-0">
           <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-app-text-primary dark:text-white">
-            <Calendar className="h-4 w-4 text-[var(--app-primary)]" /> Quando
+            <Calendar className="h-4 w-4 text-app-primary" /> Quando
           </div>
           <div className="space-y-2 pl-6">
             <Linha rotulo="Data" valor={item.data} />
@@ -56,7 +56,7 @@ export function CompromissoDetalhesModal({ open, onOpenChange, item }: Compromis
           {(item.local || participantesTexto) && (
             <>
               <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-app-text-primary dark:text-white">
-                {item.local ? <MapPin className="h-4 w-4 text-[var(--app-primary)]" /> : <Users className="h-4 w-4 text-[var(--app-primary)]" />}
+                {item.local ? <MapPin className="h-4 w-4 text-app-primary" /> : <Users className="h-4 w-4 text-app-primary" />}
                 Local e participantes
               </div>
               <div className="space-y-2 pl-6">

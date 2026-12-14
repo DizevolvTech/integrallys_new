@@ -205,7 +205,7 @@ export function NovoAnamneseModal({
 
             <div className="space-y-4">
               <h3 className="text-lg font-normal text-app-text-primary dark:text-white flex items-center gap-2">
-                <Activity className="h-5 w-5 text-[var(--app-primary)] dark:text-white" />
+                <Activity className="h-5 w-5 text-app-primary dark:text-white" />
                 Bioimpedância
               </h3>
 

@@ -69,7 +69,7 @@ export function ExcluirUsuarioModal({ isOpen, onClose, user, onConfirm }: Exclui
                         Cancelar
                     </Button>
                     <Button
-                        className="h-11 px-8 rounded-lg bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white shadow-sm font-medium w-full sm:w-auto"
+                        className="h-11 px-8 rounded-lg bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white shadow-sm font-medium w-full sm:w-auto dark:bg-red-700 dark:hover:bg-red-800"
                         onClick={handleConfirm}
                     >
                         Inativar

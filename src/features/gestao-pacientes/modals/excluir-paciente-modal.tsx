@@ -108,7 +108,7 @@ export function ExcluirPacienteModal({ isOpen, onClose, onConfirm, paciente, imp
                     </Button>
                     <Button
                         onClick={onConfirm}
-                        className="w-full sm:flex-1 h-11 md:h-12 bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white font-bold rounded-[12px] shadow-md shadow-red-600/10 transition-all active:scale-[0.98]"
+                        className="w-full sm:flex-1 h-11 md:h-12 bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white font-bold rounded-[12px] shadow-md shadow-red-600/10 transition-all active:scale-[0.98] dark:bg-red-700 dark:hover:bg-red-800"
                     >
                         Confirmar Inativação
                     </Button>

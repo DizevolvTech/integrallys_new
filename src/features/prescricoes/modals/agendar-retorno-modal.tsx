@@ -26,7 +26,7 @@ export function AgendarRetornoModal({ isOpen, onClose, patientName, onConfirm, o
       <DialogContent size="sm" className="p-0 overflow-y-auto overflow-x-hidden bg-app-card dark:bg-app-card-dark border-none rounded-[24px] shadow-2xl">
         <div className="p-8 flex flex-col items-center text-center space-y-6">
           <div className="h-20 w-20 app-status-info dark:bg-transparent rounded-full flex items-center justify-center mb-2">
-            <Calendar className="h-10 w-10 text-[var(--app-primary)] dark:text-[var(--app-info-text)]" strokeWidth={1.5} />
+            <Calendar className="h-10 w-10 text-app-primary dark:text-[var(--app-info-text)]" strokeWidth={1.5} />
           </div>
 
           <div className="space-y-3">

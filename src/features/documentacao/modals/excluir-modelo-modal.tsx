@@ -68,7 +68,7 @@ export function ExcluirModeloModal({
           <Button
             onClick={() => void handleConfirm()}
             disabled={isLoading}
-            className="h-12 w-full sm:w-auto px-8 rounded-xl bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white font-medium flex gap-2 items-center justify-center"
+            className="h-12 w-full sm:w-auto px-8 rounded-xl bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white font-medium flex gap-2 items-center justify-center dark:bg-red-700 dark:hover:bg-red-800"
           >
             <Trash2 size={18} /> {isLoading ? 'Excluindo...' : 'Confirmar Exclusão'}
           </Button>

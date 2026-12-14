@@ -2704,7 +2704,7 @@ export function ConfiguracoesClinicaView() {
               Cancelar
             </Button>
             <Button
-              className="rounded-xl bg-[var(--app-danger-text)] text-white hover:opacity-90"
+              className="rounded-xl bg-[var(--app-danger-text)] text-white hover:opacity-90 dark:bg-red-700"
               onClick={() => void salvarComAviso(handleDelete)}
             >
               Excluir

@@ -230,7 +230,7 @@ function LoginPageInner() {
                 <button
                   type="button"
                   onClick={() => { setView("forgot-password"); setError(""); }}
-                  className={`text-sm transition-colors duration-300 ${isDarkMode ? "text-blue-400 hover:text-blue-300" : "text-[var(--app-primary)] hover:text-[#002D7A]"}`}
+                  className={`text-sm transition-colors duration-300 ${isDarkMode ? "text-blue-400 hover:text-blue-300" : "text-app-primary hover:text-[#002D7A]"}`}
                 >
                   Esqueci minha senha
                 </button>

@@ -107,7 +107,7 @@ export function CheckoutModal({ isOpen, onClose, paymentData }: CheckoutModalPro
                       )}
                     </div>
                   ))}
-                  <Button variant="outline" size="sm" className="w-full border-dashed text-slate-500 h-9 hover:text-[var(--app-primary)] hover:border-transparent hover:app-status-info/50 text-xs">
+                  <Button variant="outline" size="sm" className="w-full border-dashed text-slate-500 h-9 hover:text-app-primary hover:border-transparent hover:app-status-info/50 text-xs">
                     + Adicionar novo cartão
                   </Button>
                 </div>

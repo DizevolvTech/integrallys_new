@@ -366,7 +366,7 @@ export function UnidadesView() {
                 <Card className="mt-6 rounded-[18px] border border-app-border bg-app-card p-5 shadow-none dark:border-app-border-dark dark:bg-app-card-dark">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-4">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-app-bg-secondary text-[var(--app-primary)] dark:bg-app-hover dark:text-white">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-app-bg-secondary text-app-primary dark:bg-app-hover dark:text-white">
                         <Building2 className="h-6 w-6" />
                       </div>
                       <div className="space-y-1">
@@ -562,7 +562,7 @@ export function UnidadesView() {
                 <Button type="button" variant="outline" onClick={handleCloseModal} className="h-11 rounded-[12px] px-6">
                   Cancelar
                 </Button>
-                <Button type="button" onClick={() => void handleDelete()} disabled={isSubmitting} className="h-11 rounded-[12px] bg-[var(--app-danger-text)] px-6 text-white">
+                <Button type="button" onClick={() => void handleDelete()} disabled={isSubmitting} className="h-11 rounded-[12px] bg-[var(--app-danger-text)] px-6 text-white dark:bg-red-700">
                   Excluir unidade
                 </Button>
               </div>

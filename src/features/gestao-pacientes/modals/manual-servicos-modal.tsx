@@ -87,7 +87,7 @@ export function ManualServicosModal({ isOpen, onClose, paciente }: ManualServico
       >
         <DialogHeader className="shrink-0 border-b border-app-border p-5 pb-4 pr-14 dark:border-app-border-dark md:p-8 md:pb-4">
           <DialogTitle className="flex items-center gap-2 text-2xl font-bold text-app-text-primary dark:text-white">
-            <FileText className="h-6 w-6 text-[var(--app-primary)]" />
+            <FileText className="h-6 w-6 text-app-primary" />
             Cadastro & Manual
           </DialogTitle>
           <DialogDescription className="text-app-text-secondary dark:text-white/60">
@@ -134,7 +134,7 @@ export function ManualServicosModal({ isOpen, onClose, paciente }: ManualServico
               <Button
                 onClick={abrirWhatsApp}
                 disabled={enviado || numero.replace(/\D/g, '').length < 10}
-                className="h-11 bg-[var(--app-success-text)] text-white hover:bg-green-700"
+                className="h-11 bg-[var(--app-success-text)] text-white hover:bg-green-700 dark:bg-emerald-700"
               >
                 {enviado ? (
                   <>

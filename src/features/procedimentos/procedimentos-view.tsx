@@ -569,7 +569,7 @@ export function ProcedimentosView() {
             <Button variant="outline" className="rounded-xl border-app-border font-normal dark:border-app-border-dark" onClick={handleCloseModal}>
               Cancelar
             </Button>
-            <Button className="rounded-xl bg-[var(--app-danger-text)] font-normal text-white hover:opacity-90" onClick={() => void handleDelete()} disabled={isSubmitting}>
+            <Button className="rounded-xl bg-[var(--app-danger-text)] font-normal text-white hover:opacity-90 dark:bg-red-700" onClick={() => void handleDelete()} disabled={isSubmitting}>
               {isSubmitting ? 'Excluindo...' : 'Excluir'}
             </Button>
           </div>

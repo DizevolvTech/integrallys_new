@@ -23,7 +23,7 @@ export function LoadingScreen() {
           <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-app-primary/20 border-t-[var(--app-primary)]" />
         </div>
 
-        <p className="animate-in fade-in slide-in-from-top-2 duration-500 mt-6 text-xs font-semibold uppercase tracking-[0.35em] text-[var(--app-primary)]">
+        <p className="animate-in fade-in slide-in-from-top-2 duration-500 mt-6 text-xs font-semibold uppercase tracking-[0.35em] text-app-primary">
           Carregando
         </p>
         <h2 className="animate-in fade-in slide-in-from-bottom-2 duration-500 mt-3 text-2xl font-semibold tracking-[-0.03em] text-app-text-primary dark:text-white">

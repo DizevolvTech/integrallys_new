@@ -82,7 +82,7 @@ export function PermissoesUsuarioModal({ isOpen, onClose, user }: PermissoesUsua
                     {/* User Banner */}
                     <div className="flex items-center justify-between p-4 bg-app-bg-secondary dark:bg-app-card/5 rounded-xl border border-app-border dark:border-app-border-dark">
                         <div className="flex items-center gap-4">
-                            <div className="h-12 w-12 rounded-full bg-[#E8F5E9] dark:app-status-info flex items-center justify-center text-[var(--app-primary)] dark:text-[#4ADE80]">
+                            <div className="h-12 w-12 rounded-full bg-[#E8F5E9] dark:app-status-info flex items-center justify-center text-app-primary dark:text-[#4ADE80]">
                                 <Users className="h-6 w-6" />
                             </div>
                             <div>
@@ -100,7 +100,7 @@ export function PermissoesUsuarioModal({ isOpen, onClose, user }: PermissoesUsua
                     <div className="border rounded-xl border-app-border dark:border-app-border-dark p-5">
                         <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center gap-2">
-                                <Settings className="h-4.5 w-4.5 text-[var(--app-primary)] dark:text-[#4ADE80]" />
+                                <Settings className="h-4.5 w-4.5 text-app-primary dark:text-[#4ADE80]" />
                                 <h5 className="font-normal text-app-text-primary dark:text-white">Administrativo</h5>
                             </div>
                             <Badge variant="secondary" className="bg-app-bg-secondary text-app-text-secondary dark:bg-app-card/10 dark:text-white rounded-md">4 permissões</Badge>
@@ -110,8 +110,8 @@ export function PermissoesUsuarioModal({ isOpen, onClose, user }: PermissoesUsua
                             {permissionLabels.map((perm) => (
                                 <div key={perm.key} className="flex items-center justify-between gap-3 p-3 hover:bg-app-bg-secondary dark:hover:bg-app-hover rounded-lg transition-colors group">
                                     <div className="flex items-center gap-3">
-                                        <CheckCircle2 className="h-5 w-5 text-[var(--app-primary)] dark:text-[#4ADE80] fill-[#E8F5E9] dark:fill-app-primary/40" />
-                                        <span className="text-sm font-normal text-app-text-primary dark:text-gray-200 group-hover:text-[var(--app-primary)] dark:group-hover:text-[#4ADE80]">{perm.label}</span>
+                                        <CheckCircle2 className="h-5 w-5 text-app-primary dark:text-[#4ADE80] fill-[#E8F5E9] dark:fill-app-primary/40" />
+                                        <span className="text-sm font-normal text-app-text-primary dark:text-gray-200 group-hover:text-app-primary dark:group-hover:text-[#4ADE80]">{perm.label}</span>
                                     </div>
                                     <Switch
                                         checked={permissions[perm.key]}

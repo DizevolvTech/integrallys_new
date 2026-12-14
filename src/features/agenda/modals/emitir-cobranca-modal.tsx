@@ -170,7 +170,7 @@ export function EmitirCobrancaModal({ isOpen, onClose, agenda, agendamentoId, on
       <DialogContent className="max-h-[90vh] overflow-y-auto bg-app-card dark:bg-app-card-dark">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-normal">
-            <CreditCard className="h-5 w-5 text-[var(--app-primary)]" />
+            <CreditCard className="h-5 w-5 text-app-primary" />
             Emitir nova cobrança
           </DialogTitle>
           <DialogDescription>Preencha os dados para registrar o recebimento</DialogDescription>

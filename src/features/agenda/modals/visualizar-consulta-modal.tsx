@@ -40,7 +40,7 @@ export function VisualizarConsultaModal({ open, onOpenChange, item }: Visualizar
       <DialogContent className="bg-app-card dark:bg-app-card-dark">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-normal">
-            <FileText className="h-5 w-5 text-[var(--app-primary)]" />
+            <FileText className="h-5 w-5 text-app-primary" />
             Detalhes da consulta
           </DialogTitle>
           <DialogDescription>
@@ -51,7 +51,7 @@ export function VisualizarConsultaModal({ open, onOpenChange, item }: Visualizar
         <div className="space-y-6 p-6 pt-0">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <User className="h-4 w-4 text-[var(--app-primary)]" />
+              <User className="h-4 w-4 text-app-primary" />
               <h3 className="text-sm font-normal uppercase tracking-wider text-app-text-primary dark:text-white">Paciente</h3>
             </div>
             <div className="space-y-1 pl-6">
@@ -63,7 +63,7 @@ export function VisualizarConsultaModal({ open, onOpenChange, item }: Visualizar
 
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <Stethoscope className="h-4 w-4 text-[var(--app-primary)]" />
+              <Stethoscope className="h-4 w-4 text-app-primary" />
               <h3 className="text-sm font-normal uppercase tracking-wider text-app-text-primary dark:text-white">Consulta</h3>
             </div>
             <div className="space-y-2 pl-6">
@@ -98,7 +98,7 @@ export function VisualizarConsultaModal({ open, onOpenChange, item }: Visualizar
 
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-[var(--app-primary)]" />
+              <Calendar className="h-4 w-4 text-app-primary" />
               <h3 className="text-sm font-normal uppercase tracking-wider text-app-text-primary dark:text-white">Agendamento</h3>
             </div>
             <div className="space-y-2 pl-6">
@@ -124,7 +124,7 @@ export function VisualizarConsultaModal({ open, onOpenChange, item }: Visualizar
               <div className="h-px bg-app-bg-secondary dark:bg-app-bg-dark" />
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <Video className="h-4 w-4 text-[var(--app-primary)]" />
+                  <Video className="h-4 w-4 text-app-primary" />
                   <h3 className="text-sm font-normal uppercase tracking-wider text-app-text-primary dark:text-white">Atendimento Online</h3>
                 </div>
                 <div className="space-y-2 pl-6">
@@ -157,7 +157,7 @@ export function VisualizarConsultaModal({ open, onOpenChange, item }: Visualizar
 
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <CreditCard className="h-4 w-4 text-[var(--app-primary)]" />
+              <CreditCard className="h-4 w-4 text-app-primary" />
               <h3 className="text-sm font-normal uppercase tracking-wider text-app-text-primary dark:text-white">Pagamento</h3>
             </div>
             <div className="space-y-2 pl-6">
@@ -189,7 +189,7 @@ export function VisualizarConsultaModal({ open, onOpenChange, item }: Visualizar
               <div className="h-px bg-app-bg-secondary dark:bg-app-bg-dark" />
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-[var(--app-primary)]" />
+                  <FileText className="h-4 w-4 text-app-primary" />
                   <h3 className="text-sm font-normal uppercase tracking-wider text-app-text-primary dark:text-white">Observações</h3>
                 </div>
                 <div className="pl-6">

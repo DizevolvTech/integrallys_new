@@ -243,7 +243,7 @@ export function getStatusButtonTone(status: string) {
     case 'Em Atraso':
       return 'bg-amber-500 text-slate-900'
     case 'Cancelado':
-      return 'bg-[var(--app-danger-text)]'
+      return 'bg-[var(--app-danger-text)] dark:bg-red-700'
     case 'Concluído':
     case 'Concluido':
       return 'bg-slate-500'

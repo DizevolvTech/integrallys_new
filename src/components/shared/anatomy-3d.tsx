@@ -230,7 +230,7 @@ export function Anatomy3D({
 
         {status === "loading" && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-app-bg-secondary dark:bg-app-bg-dark">
-            <Loader2 className="h-8 w-8 animate-spin text-[var(--app-primary)]" />
+            <Loader2 className="h-8 w-8 animate-spin text-app-primary" />
             <p className="text-sm text-app-text-secondary">
               Carregando modelo anatômico...
             </p>

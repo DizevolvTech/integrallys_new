@@ -731,11 +731,11 @@ export function CaixaView() {
           <div className="bg-app-card p-8 dark:bg-app-card-dark">
             <DialogHeader className="space-y-2">
               <DialogTitle className="flex items-center gap-2 text-xl font-normal text-app-text-primary dark:text-white">
-                {activeModal === 'abrircaixa' && <Wallet className="h-5 w-5 text-[var(--app-primary)]" />}
-                {activeModal === 'suprimento' && <ArrowUpRight className="h-5 w-5 text-[var(--app-primary)]" />}
-                {activeModal === 'sangria' && <ArrowDownRight className="h-5 w-5 text-[var(--app-primary)]" />}
-                {activeModal === 'fecharcaixa' && <Lock className="h-5 w-5 text-[var(--app-primary)]" />}
-                {activeModal === 'edit_caixa' && <Banknote className="h-5 w-5 text-[var(--app-primary)]" />}
+                {activeModal === 'abrircaixa' && <Wallet className="h-5 w-5 text-app-primary" />}
+                {activeModal === 'suprimento' && <ArrowUpRight className="h-5 w-5 text-app-primary" />}
+                {activeModal === 'sangria' && <ArrowDownRight className="h-5 w-5 text-app-primary" />}
+                {activeModal === 'fecharcaixa' && <Lock className="h-5 w-5 text-app-primary" />}
+                {activeModal === 'edit_caixa' && <Banknote className="h-5 w-5 text-app-primary" />}
                 {activeModal === 'abrircaixa' && 'Abrir caixa'}
                 {activeModal === 'suprimento' && 'Recebimento'}
                 {activeModal === 'sangria' && 'Pagamento'}

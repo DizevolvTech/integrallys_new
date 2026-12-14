@@ -51,7 +51,7 @@ export function DetalhesModal({ isOpen, onClose, consulta }: DetalhesModalProps)
                   href={consulta.urlOnline}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-base text-[var(--app-primary)] hover:underline break-all"
+                  className="text-base text-app-primary hover:underline break-all"
                 >
                   Abrir link da consulta
                 </a>
@@ -59,7 +59,7 @@ export function DetalhesModal({ isOpen, onClose, consulta }: DetalhesModalProps)
             )}
             <div className="flex flex-col space-y-0.5">
               <span className="text-sm text-slate-600 font-bold tracking-wider">Status</span>
-              <Badge className="h-6 px-3 text-xs font-normal rounded-full border-none shadow-sm app-status-info text-[var(--app-primary)] dark:text-[#4ADE80]">
+              <Badge className="h-6 px-3 text-xs font-normal rounded-full border-none shadow-sm app-status-info text-app-primary dark:text-[#4ADE80]">
                 {consulta.status}
               </Badge>
             </div>

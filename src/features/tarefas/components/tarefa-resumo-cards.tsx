@@ -14,7 +14,7 @@ interface TarefaResumoCardsProps {
 
 const CARDS: Array<{ card: CardTarefa; label: string; icon: LucideIcon; iconClass: string }> = [
   { card: 'pendentes', label: 'Pendentes', icon: Clock, iconClass: 'text-amber-500' },
-  { card: 'fazendo', label: 'Fazendo', icon: Layers3, iconClass: 'text-[var(--app-primary)]' },
+  { card: 'fazendo', label: 'Fazendo', icon: Layers3, iconClass: 'text-app-primary' },
   { card: 'alerta', label: 'Com alerta', icon: AlertTriangle, iconClass: 'text-amber-500' },
 ]
 

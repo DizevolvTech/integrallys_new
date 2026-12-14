@@ -185,7 +185,7 @@ export function CobrarOnlineModal({
       <DialogContent className="rounded-[24px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <QrCode className="h-5 w-5 text-[var(--app-primary)]" />
+            <QrCode className="h-5 w-5 text-app-primary" />
             Cobrar online — {formatCurrency(valor)}
           </DialogTitle>
         </DialogHeader>

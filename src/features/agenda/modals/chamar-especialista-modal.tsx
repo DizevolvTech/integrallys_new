@@ -48,7 +48,7 @@ export function ChamarEspecialistaModal({ open, onOpenChange, item, professional
       <DialogContent className="bg-app-card dark:bg-app-card-dark">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-normal">
-            <Bell className="h-5 w-5 text-[var(--app-primary)]" />
+            <Bell className="h-5 w-5 text-app-primary" />
             Chamar especialista
           </DialogTitle>
           <DialogDescription>

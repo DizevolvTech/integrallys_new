@@ -141,7 +141,7 @@ export function EstornarMovimentacaoModal({
               type="button"
               onClick={() => void handleConfirm()}
               disabled={isSubmitting || motivo.trim().length < 10 || !movimentacao}
-              className="h-11 rounded-xl bg-[var(--app-danger-text)] px-6 text-white hover:opacity-90"
+              className="h-11 rounded-xl bg-[var(--app-danger-text)] px-6 text-white hover:opacity-90 dark:bg-red-700"
             >
               {isSubmitting ? 'Estornando...' : 'Confirmar estorno'}
             </Button>

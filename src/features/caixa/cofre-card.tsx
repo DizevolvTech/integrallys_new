@@ -63,7 +63,7 @@ export function CofreCard({ atualizarQuando }: { atualizarQuando?: string }) {
     <Card className="overflow-hidden rounded-[16px] border border-app-border bg-app-card p-0 shadow-sm dark:border-app-border-dark dark:bg-app-card-dark" data-testid="cofre-card">
       <div className="flex flex-col gap-2 border-b border-app-border p-6 sm:flex-row sm:items-center sm:justify-between dark:border-app-border-dark">
         <div className="flex items-center gap-3">
-          <Landmark className="h-5 w-5 text-[var(--app-primary)]" aria-hidden="true" />
+          <Landmark className="h-5 w-5 text-app-primary" aria-hidden="true" />
           <div>
             <h3 className="text-lg font-normal text-app-text-primary dark:text-white">Cofre</h3>
             <p className="text-xs text-app-text-secondary dark:text-white/60">Dinheiro transferido do caixa no fechamento</p>

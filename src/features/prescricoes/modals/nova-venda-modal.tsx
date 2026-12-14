@@ -436,7 +436,7 @@ export function NovaVendaModal({
                       {cartItems.length === 0 ? (
                         <TableRow>
                           <TableCell colSpan={6} className="h-64 text-center hover:bg-transparent">
-                            <div className="flex flex-col items-center justify-center text-app-text-muted gap-4 opacity-50">
+                            <div className="flex flex-col items-center justify-center text-app-text-muted gap-4 opacity-50 sticky left-0 max-w-[calc(100vw-5rem)] whitespace-normal sm:static sm:max-w-none">
                               <div className="h-20 w-20 bg-app-bg-secondary dark:bg-app-hover rounded-full flex items-center justify-center">
                                 <ShoppingBag size={40} strokeWidth={1.5} />
                               </div>

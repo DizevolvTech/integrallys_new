@@ -166,7 +166,7 @@ export function BloqueioAgendaModal({
       <DialogContent className="bg-app-card dark:bg-app-card-dark rounded-integrallys-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl font-normal">
-            <Lock className="h-5 w-5 text-[var(--app-primary)]" />
+            <Lock className="h-5 w-5 text-app-primary" />
             Bloquear Agenda
           </DialogTitle>
           <DialogDescription className="text-app-text-muted mt-1.5">
@@ -255,7 +255,7 @@ export function BloqueioAgendaModal({
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label className="flex items-center gap-2 text-sm font-normal">
-                  <Clock className="h-4 w-4 text-[var(--app-primary)]" />
+                  <Clock className="h-4 w-4 text-app-primary" />
                   Horário início
                 </Label>
                 <Input
@@ -267,7 +267,7 @@ export function BloqueioAgendaModal({
               </div>
               <div className="space-y-1.5">
                 <Label className="flex items-center gap-2 text-sm font-normal">
-                  <Clock className="h-4 w-4 text-[var(--app-primary)]" />
+                  <Clock className="h-4 w-4 text-app-primary" />
                   Horário fim
                 </Label>
                 <Input
@@ -339,7 +339,7 @@ export function BloqueioAgendaModal({
                     </SelectItem>
                   ))}
                   <SelectSeparator />
-                  <SelectItem value={NEW_TYPE_SENTINEL} className="font-medium text-[var(--app-primary)]">
+                  <SelectItem value={NEW_TYPE_SENTINEL} className="font-medium text-app-primary">
                     <span className="flex items-center gap-2">
                       <Plus className="h-3.5 w-3.5" />
                       Criar novo tipo

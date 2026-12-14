@@ -325,7 +325,7 @@ export function NovaPrescricaoModal({ isOpen, onClose, onSave }: NovaPrescricaoM
           <div className="space-y-4 pt-6 border-t border-app-border dark:border-app-border-dark">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-[var(--app-primary)]" />
+                <ShieldCheck className="h-5 w-5 text-app-primary" />
                 <Label className="text-sm font-normal text-app-text-primary dark:text-white/80">
                   Assinatura digital
                 </Label>
@@ -383,7 +383,7 @@ export function NovaPrescricaoModal({ isOpen, onClose, onSave }: NovaPrescricaoM
               <div className="rounded-integrallys-lg border border-app-primary/20 bg-app-primary/5 dark:bg-app-primary/10 p-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="h-10 w-10 rounded-full app-status-info dark:app-status-info flex items-center justify-center shrink-0">
-                    <Check className="h-5 w-5 text-[var(--app-primary)]" />
+                    <Check className="h-5 w-5 text-app-primary" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-normal text-app-text-primary dark:text-white">
@@ -428,7 +428,7 @@ export function NovaPrescricaoModal({ isOpen, onClose, onSave }: NovaPrescricaoM
         <DialogContent size="lg" className="p-6 rounded-[20px] bg-app-card dark:bg-app-card-dark">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-base font-normal text-app-text-primary dark:text-white">
-              <ShieldCheck className="h-5 w-5 text-[var(--app-primary)]" />
+              <ShieldCheck className="h-5 w-5 text-app-primary" />
               Assinatura digital da prescrição
             </DialogTitle>
           </DialogHeader>

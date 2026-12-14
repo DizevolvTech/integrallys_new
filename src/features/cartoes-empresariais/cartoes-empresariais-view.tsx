@@ -136,7 +136,7 @@ export function CartoesEmpresariaisView() {
       <PageHeader
         title={
           <span className="flex items-center gap-3">
-            <CreditCard className="h-6 w-6 text-[var(--app-primary)] dark:text-white" />
+            <CreditCard className="h-6 w-6 text-app-primary dark:text-white" />
             Cartões Empresariais
           </span>
         }

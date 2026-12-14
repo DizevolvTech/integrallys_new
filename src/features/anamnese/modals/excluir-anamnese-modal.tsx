@@ -76,7 +76,7 @@ export function ExcluirAnamneseModal({
             <Button
               onClick={() => void handleConfirm()}
               disabled={isLoading}
-              className="h-11 px-8 rounded-xl bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white font-normal shadow-lg shadow-red-600/20 transition-all hover:scale-[1.02]"
+              className="h-11 px-8 rounded-xl bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white font-normal shadow-lg shadow-red-600/20 transition-all hover:scale-[1.02] dark:bg-red-700 dark:hover:bg-red-800"
             >
               {isLoading ? 'Excluindo...' : 'Excluir'}
             </Button>

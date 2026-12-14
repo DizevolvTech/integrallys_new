@@ -191,7 +191,7 @@ function ProgressBar({ currentStep }: { currentStep: number }) {
               >
                 {isCompleted ? <Check className="h-5 w-5 stroke-[3]" /> : step.id}
               </div>
-              <span className={`text-[10px] sm:text-xs font-normal ${isActive ? 'text-[var(--app-primary)]' : 'hidden sm:inline text-app-text-muted'}`}>
+              <span className={`text-[10px] sm:text-xs font-normal ${isActive ? 'text-app-primary' : 'hidden sm:inline text-app-text-muted'}`}>
                 {step.label}
               </span>
             </div>
@@ -389,7 +389,7 @@ function AnamneseSection({ onCancel, onNext }: { onCancel: () => void; onNext: (
                           className={`px-3 py-1 rounded-full text-xs font-normal border transition-all ${
                             isYes
                               ? 'bg-app-primary border-[var(--app-primary)] text-white'
-                              : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-[var(--app-primary)]'
+                              : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-app-primary'
                           } ${isReadOnly ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                           Sim
@@ -446,7 +446,7 @@ function AnamneseSection({ onCancel, onNext }: { onCancel: () => void; onNext: (
                           className={`px-3 py-1 rounded-full text-xs font-normal border transition-all ${
                             isYes
                               ? 'bg-app-primary border-[var(--app-primary)] text-white'
-                              : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-[var(--app-primary)]'
+                              : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-app-primary'
                           } ${isReadOnly ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                           Sim
@@ -1063,7 +1063,7 @@ function DocumentosSection({ onBack, onNext }: { onBack: () => void; onNext: () 
           <div className="space-y-6">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
-                <ShieldCheck className="h-5 w-5 text-[var(--app-primary)]" />
+                <ShieldCheck className="h-5 w-5 text-app-primary" />
               </div>
               <div>
                 <h3 className="text-lg font-normal text-app-text-primary dark:text-white">Assinatura Eletrônica</h3>
@@ -1118,13 +1118,13 @@ function DocumentosSection({ onBack, onNext }: { onBack: () => void; onNext: () 
                           e.stopPropagation()
                           setPreviewDocId(doc.id)
                         }}
-                        className="h-8 px-3 rounded-full text-xs font-normal text-[var(--app-primary)] hover:bg-blue-50"
+                        className="h-8 px-3 rounded-full text-xs font-normal text-app-primary hover:bg-blue-50"
                       >
                         <Eye className="h-3.5 w-3.5 mr-1" /> Visualizar
                       </Button>
                     )}
                     {isSigned && isSelected && (
-                      <Badge className="bg-[var(--app-success-text)] text-white border-none font-normal px-3 py-1 rounded-full text-xs">
+                      <Badge className="bg-[var(--app-success-text)] text-white border-none font-normal px-3 py-1 rounded-full text-xs dark:bg-emerald-700">
                         Assinado digitalmente
                       </Badge>
                     )}
@@ -1174,7 +1174,7 @@ function DocumentosSection({ onBack, onNext }: { onBack: () => void; onNext: () 
                       <div className="mt-6 p-4 rounded-[16px] border border-app-primary/20 bg-app-primary/5 flex items-center justify-between">
                         <div className="flex items-center gap-3">
                           <div className="h-10 w-10 rounded-lg bg-white dark:bg-app-card-dark border border-app-primary/30 flex items-center justify-center">
-                            <ShieldCheck className="h-6 w-6 text-[var(--app-primary)]" />
+                            <ShieldCheck className="h-6 w-6 text-app-primary" />
                           </div>
                           <div>
                             <p className="text-sm font-normal text-app-text-primary dark:text-white">Documento assinado digitalmente</p>
@@ -1314,7 +1314,7 @@ function ConclusaoSection({
       {/* Resume card */}
       <div className="app-status-success border border-transparent p-6 rounded-integrallys-lg">
         <div className="flex items-center gap-2 mb-4">
-          <Check className="h-5 w-5 text-[var(--app-primary)] dark:text-[#4da885]" />
+          <Check className="h-5 w-5 text-app-primary dark:text-[#4da885]" />
           <h3 className="font-normal text-app-text-primary dark:text-white">Resumo do Atendimento</h3>
         </div>
         <div className="space-y-4 pl-7">
@@ -1534,7 +1534,7 @@ function AtendimentoInner({ onBack, onFinalize }: { onBack: () => void; onFinali
           <BreadcrumbItem>
             <BreadcrumbLink
               onClick={onBack}
-              className="cursor-pointer text-app-text-primary/70 dark:text-white/80 hover:text-[var(--app-primary)] flex items-center gap-1"
+              className="cursor-pointer text-app-text-primary/70 dark:text-white/80 hover:text-app-primary flex items-center gap-1"
             >
               <ArrowLeft className="h-3.5 w-3.5" /> Agenda
             </BreadcrumbLink>

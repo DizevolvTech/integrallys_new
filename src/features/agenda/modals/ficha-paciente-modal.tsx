@@ -55,7 +55,7 @@ export function FichaPacienteModal({ open, onOpenChange, pacienteId }: FichaPaci
       <DialogContent size="lg" className="bg-app-card dark:bg-app-card-dark">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-normal text-app-text-primary dark:text-white">
-            <User className="h-5 w-5 text-[var(--app-primary)]" />
+            <User className="h-5 w-5 text-app-primary" />
             Ficha do paciente
           </DialogTitle>
           <DialogDescription>

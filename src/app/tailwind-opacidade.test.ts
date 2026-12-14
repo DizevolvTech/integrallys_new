@@ -42,4 +42,9 @@ describe('cores do app com opacidade', () => {
     expect(doApp.length).toBeGreaterThan(20)
     for (const [nome, valor] of doApp) expect(String(valor), nome).toContain('<alpha-value>')
   })
+
+  it('texto na cor da marca usa a variável própria (clara no modo escuro)', async () => {
+    const css = await gerar('text-app-primary')
+    expect(css).toContain('var(--app-primary-text)')
+  })
 })

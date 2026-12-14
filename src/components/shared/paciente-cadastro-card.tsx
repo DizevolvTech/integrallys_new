@@ -41,7 +41,7 @@ export function PacienteCadastroCard({
   return (
     <div className={cn('flex flex-col gap-6 lg:flex-row', className)} aria-busy={isLoading}>
       <div className="flex items-center gap-4">
-        <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl app-status-info text-xl text-[var(--app-primary)] dark:bg-app-primary/30 dark:text-white">
+        <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl app-status-info text-xl text-app-primary dark:bg-app-primary/30 dark:text-white">
           {data?.fotoUrl && !fotoFalhou ? (
             // eslint-disable-next-line @next/next/no-img-element -- URL pública do storage, sem otimização
             <img

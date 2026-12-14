@@ -47,7 +47,7 @@ export function CIDSearch({ onSelect, disabled }: CIDSearchProps) {
           className="h-11 rounded-integrallys pl-10"
         />
         {isLoading && (
-          <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[var(--app-primary)]" />
+          <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-app-primary" />
         )}
       </div>
 
@@ -64,7 +64,7 @@ export function CIDSearch({ onSelect, disabled }: CIDSearchProps) {
               }}
               className="w-full border-b border-app-border p-3 text-left transition-colors last:border-0 hover:bg-app-bg-secondary dark:border-app-border-dark dark:hover:bg-app-bg-dark"
             >
-              <span className="font-bold text-[var(--app-primary)] dark:text-[#4da885]">{item.code}</span>
+              <span className="font-bold text-app-primary dark:text-[#4da885]">{item.code}</span>
               <span className="ml-2 text-app-text-primary dark:text-white">{item.description}</span>
             </button>
           ))}

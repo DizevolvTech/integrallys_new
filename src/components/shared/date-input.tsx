@@ -119,7 +119,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
                     <button
                         type="button"
                         onClick={openPicker}
-                        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg border border-app-border/80 bg-app-card text-app-text-secondary shadow-sm transition-colors hover:border-[var(--app-primary)] hover:text-[var(--app-primary)] dark:border-app-border-dark dark:bg-app-card-dark dark:text-white/80"
+                        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg border border-app-border/80 bg-app-card text-app-text-secondary shadow-sm transition-colors hover:border-[var(--app-primary)] hover:text-app-primary dark:border-app-border-dark dark:bg-app-card-dark dark:text-white/80"
                     >
                         <Calendar size={18} />
                     </button>

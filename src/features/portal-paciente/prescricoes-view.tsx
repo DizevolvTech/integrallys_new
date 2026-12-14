@@ -103,7 +103,7 @@ export function PrescricoesView() {
                       </TableCell>
                       <TableCell className="text-center py-4 text-app-text-secondary dark:text-white/60 whitespace-nowrap px-4">{item.validade}</TableCell>
                       <TableCell className="text-center py-4 px-4">
-                        <Badge className={`${item.status === 'Ativo' ? 'app-status-info text-[var(--app-primary)] dark:text-[#4ADE80]' : item.status === 'Pendente' ? 'app-status-warning text-[var(--app-warning-text)]' : 'app-status-danger text-[var(--app-danger-text)]'} font-medium rounded-md px-2.5 py-0.5 whitespace-nowrap border-0`}>
+                        <Badge className={`${item.status === 'Ativo' ? 'app-status-info text-app-primary dark:text-[#4ADE80]' : item.status === 'Pendente' ? 'app-status-warning text-[var(--app-warning-text)]' : 'app-status-danger text-[var(--app-danger-text)]'} font-medium rounded-md px-2.5 py-0.5 whitespace-nowrap border-0`}>
                           {item.status}
                         </Badge>
                       </TableCell>

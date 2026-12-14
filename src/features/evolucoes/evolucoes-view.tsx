@@ -402,7 +402,7 @@ export function EvolucoesView() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-app-text-muted dark:text-app-text-muted">
-                      <div className="max-w-[400px] truncate" title={item.resumo}>
+                      <div className="max-w-[200px] truncate xl:max-w-[280px] 2xl:max-w-[400px]" title={item.resumo}>
                         {item.resumo}
                       </div>
                     </TableCell>

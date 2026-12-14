@@ -46,7 +46,7 @@ export function ExcluirPerfilModal({ isOpen, onClose, profile, onConfirm }: Excl
                     </Button>
                     <Button
                         onClick={() => profile && onConfirm(profile.id)}
-                        className="flex-1 h-11 rounded-lg bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white shadow-sm font-medium transition-colors"
+                        className="flex-1 h-11 rounded-lg bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white shadow-sm font-medium transition-colors dark:bg-red-700 dark:hover:bg-red-800"
                     >
                         Confirmar Exclusão
                     </Button>

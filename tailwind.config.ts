@@ -109,6 +109,11 @@ const config: Config = {
         "app-neutral-bg": appColor("app-neutral-bg"),
         "app-neutral-text": appColor("app-neutral-text"),
       },
+      // Texto com a cor da marca usa uma variável própria: no escuro o azul da marca (#0039A6)
+      // some sobre o fundo escuro (#3037); --app-primary-text fica mais claro só no texto.
+      textColor: {
+        "app-primary": appColor("app-primary-text"),
+      },
       borderRadius: {
         integrallys: "10px",
         "integrallys-lg": "14px",

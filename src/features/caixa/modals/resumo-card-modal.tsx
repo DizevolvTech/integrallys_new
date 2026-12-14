@@ -49,7 +49,7 @@ export function ResumoCardModal({ card, onClose, items, session }: ResumoCardMod
         <div className="flex max-h-[90vh] flex-col bg-app-card p-4 dark:bg-app-card-dark sm:p-8">
           <DialogHeader className="space-y-2">
             <DialogTitle className="flex items-center gap-2 text-xl font-normal text-app-text-primary dark:text-white">
-              <Banknote className="h-5 w-5 text-[var(--app-primary)]" />
+              <Banknote className="h-5 w-5 text-app-primary" />
               {titulo}
             </DialogTitle>
             <DialogDescription className="text-sm text-app-text-muted">Caixa de {periodo}.</DialogDescription>

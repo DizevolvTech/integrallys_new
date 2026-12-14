@@ -216,7 +216,7 @@ export function CaixaViewModal({ open, onClose, item }: CaixaViewModalProps) {
                 <InfoField label="Forma" value={item.forma || 'Dinheiro'} />
               </div>
               <div className="overflow-hidden rounded-xl border border-dashed border-app-border dark:border-app-border-dark p-3 flex items-center gap-3 bg-app-bg-secondary/30 dark:bg-transparent">
-                <AlertTriangle className="h-4 w-4 text-[var(--app-primary)] shrink-0" />
+                <AlertTriangle className="h-4 w-4 text-app-primary shrink-0" />
                 <p className="text-xs text-app-text-secondary dark:text-white/60 leading-relaxed italic font-normal">
                   Movimentação registrada na sessão operacional do caixa.
                 </p>
@@ -338,7 +338,7 @@ export function CaixaDeleteModal({ open, onClose, item, onConfirm }: CaixaDelete
               <Button type="button" variant="outline" onClick={onClose} className="w-full sm:flex-1 h-11 rounded-xl border-app-border dark:border-app-border-dark">
                 Cancelar
               </Button>
-              <Button type="button" className="w-full sm:flex-1 h-11 rounded-xl bg-[var(--app-danger-text)] text-white hover:bg-[var(--app-danger-text)]" onClick={onConfirm}>
+              <Button type="button" className="w-full sm:flex-1 h-11 rounded-xl bg-[var(--app-danger-text)] text-white hover:bg-[var(--app-danger-text)] dark:bg-red-700 dark:hover:bg-red-800" onClick={onConfirm}>
                 Estornar
               </Button>
             </DialogFooter>

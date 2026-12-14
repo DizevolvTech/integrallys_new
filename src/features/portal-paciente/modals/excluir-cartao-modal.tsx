@@ -73,7 +73,7 @@ export function ExcluirCartaoModal({ open, onOpenChange, cartao, onConfirm }: Ex
           <Button
             disabled={loading}
             onClick={handleConfirm}
-            className="h-11 px-6 rounded-integrallys w-full sm:w-auto bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white whitespace-nowrap"
+            className="h-11 px-6 rounded-integrallys w-full sm:w-auto bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white whitespace-nowrap dark:bg-red-700 dark:hover:bg-red-800"
           >
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Excluir Cartao

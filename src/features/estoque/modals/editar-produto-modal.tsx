@@ -100,7 +100,7 @@ export function EditarProdutoModal({
         <div className="flex items-center justify-between p-6 border-b border-app-border dark:border-app-border-dark">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl app-status-info dark:app-status-info flex items-center justify-center">
-              <Package className="h-5 w-5 text-[var(--app-primary)] dark:text-[var(--app-success-text)]" />
+              <Package className="h-5 w-5 text-app-primary dark:text-[var(--app-success-text)]" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-app-text-primary dark:text-white">Editar Produto</h2>

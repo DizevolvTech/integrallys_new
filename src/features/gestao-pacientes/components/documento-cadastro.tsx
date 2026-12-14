@@ -54,9 +54,9 @@ export const DocumentoCadastro = React.forwardRef<HTMLDivElement, DocumentoCadas
                         />
                     )}
                     <div>
-                        <h1 className="text-2xl font-bold text-[var(--app-primary)]">{nomeClinica}</h1>
+                        <h1 className="text-2xl font-bold text-app-primary">{nomeClinica}</h1>
                         {clinicaSubtitulo && (
-                            <p className="text-app-text-muted text-xs text-[var(--app-primary)]">{clinicaSubtitulo}</p>
+                            <p className="text-app-text-muted text-xs text-app-primary">{clinicaSubtitulo}</p>
                         )}
                     </div>
                 </div>

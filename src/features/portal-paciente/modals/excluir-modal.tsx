@@ -28,7 +28,7 @@ export function ExcluirModal({ isOpen, onClose, onConfirm, documentId }: Excluir
           <Button variant="outline" onClick={onClose} className="whitespace-nowrap rounded-[5px]">
             Cancelar
           </Button>
-          <Button className="whitespace-nowrap bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white rounded-[5px]" onClick={onConfirm}>
+          <Button className="whitespace-nowrap bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white rounded-[5px] dark:bg-red-700 dark:hover:bg-red-800" onClick={onConfirm}>
             Sim, excluir documento
           </Button>
         </DialogFooter>

@@ -42,7 +42,7 @@ export function VisualizarDocumentoModal({
         <div className="flex flex-1 items-center justify-center overflow-y-auto bg-app-card px-6 py-6 dark:bg-app-card-dark sm:px-10 sm:py-8">
           <div className="flex min-h-[560px] w-full aspect-[1/1.4] items-center justify-center rounded-xl border border-dashed border-app-border bg-app-bg-secondary p-12 text-center dark:border-app-border-dark dark:bg-[var(--app-card-dark)]">
             <div className="flex flex-col items-center justify-center space-y-4">
-              <div className="h-20 w-20 rounded-full app-status-success dark:app-status-success0/10 flex items-center justify-center text-[var(--app-primary)] dark:text-[var(--app-success-text)]">
+              <div className="h-20 w-20 rounded-full app-status-success dark:app-status-success0/10 flex items-center justify-center text-app-primary dark:text-[var(--app-success-text)]">
                 <FileText size={40} />
               </div>
               <div className="space-y-1">

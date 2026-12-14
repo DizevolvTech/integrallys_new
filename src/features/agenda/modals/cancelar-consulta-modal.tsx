@@ -96,7 +96,7 @@ export function CancelarConsultaModal({ isOpen, onClose, consulta, onConfirm }: 
           <Button
             onClick={() => void handleConfirm()}
             disabled={!isMinReasonValid}
-            className="h-11 w-full rounded-integrallys bg-[var(--app-danger-text)] px-8 font-normal text-white shadow-sm transition-all active:scale-[0.98] hover:bg-[var(--app-danger-text)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            className="h-11 w-full rounded-integrallys bg-[var(--app-danger-text)] px-8 font-normal text-white shadow-sm transition-all active:scale-[0.98] hover:bg-[var(--app-danger-text)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto dark:bg-red-700 dark:hover:bg-red-800"
           >
             Confirmar e Liberar Horário
           </Button>

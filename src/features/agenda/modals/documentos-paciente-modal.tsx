@@ -20,7 +20,7 @@ export function DocumentosPacienteModal({ open, onOpenChange, pacienteId, pacien
       <DialogContent size="lg" className="grid-cols-[minmax(0,1fr)] bg-app-card dark:bg-app-card-dark">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-normal text-app-text-primary dark:text-white">
-            <FileText className="h-5 w-5 text-[var(--app-primary)]" />
+            <FileText className="h-5 w-5 text-app-primary" />
             Documentos emitidos
           </DialogTitle>
           <DialogDescription>{pacienteNome ? `Documentos de ${pacienteNome}` : 'Documentos do paciente'}</DialogDescription>

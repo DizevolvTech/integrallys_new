@@ -835,7 +835,7 @@ export function UsuariosView() {
                         >
                           <div className="mb-4 flex items-center justify-between gap-4">
                             <div className="flex items-center gap-2">
-                              <SectionIcon className="h-4.5 w-4.5 text-[var(--app-primary)] dark:text-[#4ADE80]" />
+                              <SectionIcon className="h-4.5 w-4.5 text-app-primary dark:text-[#4ADE80]" />
                               <h5 className="font-normal text-app-text-primary dark:text-white">
                                 {section.title}
                               </h5>
@@ -856,7 +856,7 @@ export function UsuariosView() {
                                   className="flex items-center justify-between gap-3 rounded-[12px] p-3 transition-colors hover:bg-app-bg-secondary dark:hover:bg-app-hover"
                                 >
                                   <div className="flex items-center gap-3">
-                                    <CheckCircle2 className="h-5 w-5 fill-[var(--app-info-bg)] text-[var(--app-primary)] dark:fill-app-primary/20 dark:text-[#4ADE80]" />
+                                    <CheckCircle2 className="h-5 w-5 fill-[var(--app-info-bg)] text-app-primary dark:fill-app-primary/20 dark:text-[#4ADE80]" />
                                     <div className="flex flex-col">
                                       <span className="text-sm font-normal text-app-text-primary dark:text-gray-200">
                                         {RESOURCE_LABELS[grupo.recurso] ??
@@ -933,7 +933,7 @@ export function UsuariosView() {
                 type="button"
                 onClick={() => void handleDelete()}
                 disabled={isSubmitting}
-                className="h-11 rounded-[12px] bg-[var(--app-danger-text)] px-6 text-white"
+                className="h-11 rounded-[12px] bg-[var(--app-danger-text)] px-6 text-white dark:bg-red-700"
               >
                 Inativar
               </Button>

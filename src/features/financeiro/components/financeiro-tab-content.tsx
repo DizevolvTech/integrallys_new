@@ -100,7 +100,7 @@ export function FinanceiroTabContent({
                   </p>
                   <Wallet
                     size={18}
-                    className="text-gray-300 transition-colors group-hover:text-[var(--app-primary)] dark:text-app-text-secondary"
+                    className="text-gray-300 transition-colors group-hover:text-app-primary dark:text-app-text-secondary"
                   />
                 </div>
                 <p className="mb-3 text-2xl font-normal text-app-text-primary dark:text-white">

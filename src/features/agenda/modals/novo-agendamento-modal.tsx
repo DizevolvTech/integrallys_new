@@ -653,7 +653,7 @@ export function NovoAgendamentoModal({
 
           <div className="space-y-1.5">
             <Label className="text-sm font-normal text-app-text-primary dark:text-white flex items-center gap-2">
-              <Stethoscope className="h-4 w-4 text-[var(--app-primary)]" />
+              <Stethoscope className="h-4 w-4 text-app-primary" />
               Procedimento
             </Label>
             <Select
@@ -735,7 +735,7 @@ export function NovoAgendamentoModal({
             </div>
             <div className="space-y-1.5">
               <Label className="flex items-center gap-2 text-sm font-normal text-app-text-primary dark:text-white">
-                <Clock className="h-4 w-4 text-[var(--app-primary)]" />
+                <Clock className="h-4 w-4 text-app-primary" />
                 Horário
               </Label>
               {encaixeExtraHorario ? (
@@ -778,7 +778,7 @@ export function NovoAgendamentoModal({
 
           <div className="space-y-1.5">
             <Label className="flex items-center gap-2 text-sm font-normal text-app-text-primary dark:text-white">
-              <Activity className="h-4 w-4 text-[var(--app-primary)]" />
+              <Activity className="h-4 w-4 text-app-primary" />
               Tipo
             </Label>
             <Select value={tipo} onValueChange={setTipo}>

@@ -579,7 +579,7 @@ export function EntradaXmlBody({ items, onConfirm, onClose }: BodyProps) {
               Cancelar
             </Button>
             <Button
-              className="bg-[var(--app-danger-text)] text-white hover:opacity-90"
+              className="bg-[var(--app-danger-text)] text-white hover:opacity-90 dark:bg-red-700"
               onClick={() => void handleForceImport()}
               disabled={isImporting}
             >

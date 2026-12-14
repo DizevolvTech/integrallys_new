@@ -695,7 +695,7 @@ export function ListaEsperaView() {
             <Button variant="outline" onClick={() => setIsDeleteOpen(false)}>
               Cancelar
             </Button>
-            <Button onClick={() => void confirmDelete()} className="bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white">
+            <Button onClick={() => void confirmDelete()} className="bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white dark:bg-red-700 dark:hover:bg-red-800">
               Remover
             </Button>
           </DialogFooter>

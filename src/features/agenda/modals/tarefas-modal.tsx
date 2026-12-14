@@ -303,10 +303,10 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
     <Dialog open={isOpen && !mostrarFormulario} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent size="xl" hideCloseButton className="flex flex-col rounded-[24px] border-none bg-app-card p-0 shadow-2xl dark:bg-app-card-dark">
         <DialogHeader className="shrink-0 border-b border-app-border/60 bg-[linear-gradient(180deg,rgba(22,78,187,0.08),rgba(22,78,187,0.02))] px-6 pb-5 pt-6 dark:border-app-border-dark/60 dark:bg-[linear-gradient(180deg,rgba(59,130,246,0.12),rgba(59,130,246,0.02))]">
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-app-primary/15 bg-white/80 shadow-sm dark:bg-app-bg-dark/60">
-                <CheckCircle2 className="h-6 w-6 text-[var(--app-primary)]" />
+          <div className="flex w-full flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <div className="hidden h-12 w-12 shrink-0 sm:flex items-center justify-center rounded-2xl border border-app-primary/15 bg-white/80 shadow-sm dark:bg-app-bg-dark/60">
+                <CheckCircle2 className="h-6 w-6 text-app-primary" />
               </div>
               <div>
                 <DialogTitle className="text-xl font-normal text-app-text-primary dark:text-white">
@@ -394,7 +394,8 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
           </div>
         </div>
 
-        <div className="overflow-auto px-6 pb-6">
+        {/* #3037: no celular a lista mantém a altura e a janela rola; no computador ela rola por dentro. */}
+        <div className="shrink-0 px-6 pb-6 sm:min-h-0 sm:shrink sm:overflow-auto">
           {error && <p className="mb-3 text-sm text-[var(--app-danger-text)]">{error}</p>}
           <div className="overflow-hidden rounded-[18px] border border-app-border/70 bg-white shadow-sm dark:border-app-border-dark/70 dark:bg-app-bg-dark/20">
             {isLoading ? (

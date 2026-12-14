@@ -86,7 +86,7 @@ export function AgendaView() {
                       className={`
                         h-5 px-2 text-xs font-semibold rounded-full border-none whitespace-nowrap
                         ${item.status === 'Confirmada' || item.status === 'Concluído'
-                          ? 'app-status-info text-[var(--app-primary)] dark:app-status-info dark:text-[#4ADE80]'
+                          ? 'app-status-info text-app-primary dark:app-status-info dark:text-[#4ADE80]'
                           : item.status === 'Agendado'
                             ? 'app-status-info text-[var(--app-info-text)] dark:bg-transparent dark:text-[var(--app-info-text)]'
                             : 'app-status-danger text-[var(--app-danger-text)] dark:bg-transparent dark:text-[var(--app-danger-text)]'
@@ -115,7 +115,7 @@ export function AgendaView() {
                         href={item.urlOnline}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-1.5 text-[var(--app-primary)] hover:underline"
+                        className="flex items-center gap-1.5 text-app-primary hover:underline"
                         onClick={(event) => event.stopPropagation()}
                       >
                         <ExternalLink className="h-3.5 w-3.5" />

@@ -241,7 +241,7 @@ export function NovoAgendamentoView() {
                       onClick={() => setSelectedTime(time)}
                       className={`flex h-12 flex-row items-center justify-center gap-2 whitespace-nowrap rounded-integrallys border transition-all duration-200 ${
                         selected
-                          ? 'border-[var(--app-primary)] bg-app-primary/5 font-medium text-[var(--app-primary)] ring-1 ring-[var(--app-primary)] shadow-sm dark:border-[var(--app-primary)] dark:app-status-info dark:text-white'
+                          ? 'border-[var(--app-primary)] bg-app-primary/5 font-medium text-app-primary ring-1 ring-[var(--app-primary)] shadow-sm dark:border-[var(--app-primary)] dark:app-status-info dark:text-white'
                           : 'border-app-border text-app-text-secondary hover:border-app-hover-strong dark:border-app-border-dark dark:text-white/70 dark:hover:border-app-hover-strong'
                       } ${disabled ? 'cursor-not-allowed bg-app-bg-secondary opacity-40 dark:bg-app-card-dark/50' : 'cursor-pointer'}`}
                     >

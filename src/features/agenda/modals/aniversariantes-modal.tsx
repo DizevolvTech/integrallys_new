@@ -49,7 +49,7 @@ export function AniversariantesModal({ isOpen, onClose }: AniversariantesModalPr
         <DialogHeader className="shrink-0 p-6 pb-3">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl app-status-info flex items-center justify-center border border-app-primary/20">
-              <Cake className="h-6 w-6 text-[var(--app-primary)]" />
+              <Cake className="h-6 w-6 text-app-primary" />
             </div>
             <div>
               <DialogTitle className="text-xl font-normal text-app-text-primary dark:text-white">
@@ -137,7 +137,7 @@ export function AniversariantesModal({ isOpen, onClose }: AniversariantesModalPr
                     title={item.enviado ? 'Desmarcar envio' : 'Marcar mensagem enviada'}
                   >
                     {item.enviado ? (
-                      <CheckSquare className="h-5 w-5 text-[var(--app-primary)]" />
+                      <CheckSquare className="h-5 w-5 text-app-primary" />
                     ) : (
                       <Square className="h-5 w-5 text-app-text-muted" />
                     )}

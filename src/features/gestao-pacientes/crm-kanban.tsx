@@ -109,7 +109,7 @@ export function CrmKanban({ porEstagio, crmPorPaciente, onAbrir, onMover }: CrmK
                         <p className="truncate text-sm font-medium text-app-text-primary dark:text-white">{p.name}</p>
                         <p className="mt-1 text-xs text-app-text-muted">Último atendimento: —</p>
                         {(crm?.proxima_acao || dataProxima) && (
-                          <p className="mt-1 text-xs text-[var(--app-primary)]">
+                          <p className="mt-1 text-xs text-app-primary">
                             Próxima: {crm?.proxima_acao || '(sem descrição)'}
                             {dataProxima ? ` · ${dataProxima}` : ''}
                           </p>
@@ -117,7 +117,7 @@ export function CrmKanban({ porEstagio, crmPorPaciente, onAbrir, onMover }: CrmK
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="mt-2 h-7 px-2 text-xs text-[var(--app-primary)] hover:bg-app-bg-secondary"
+                          className="mt-2 h-7 px-2 text-xs text-app-primary hover:bg-app-bg-secondary"
                           onClick={(event) => {
                             event.stopPropagation()
                             onAbrir(p)

@@ -16,8 +16,8 @@ const buttonVariants = cva(
           "bg-transparent hover:bg-app-hover text-app-text-primary dark:hover:bg-app-hover dark:text-white",
         outline:
           "border border-app-border dark:border-app-border-dark bg-transparent hover:bg-app-hover dark:hover:bg-app-hover text-app-text-primary dark:text-white",
-        destructive: "bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white",
-        link: "text-[var(--app-primary)] underline-offset-4 hover:underline",
+        destructive: "bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white dark:bg-red-700 dark:hover:bg-red-800",
+        link: "text-app-primary underline-offset-4 hover:underline",
       },
       size: {
         sm: "h-9 px-4 text-sm",

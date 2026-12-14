@@ -65,7 +65,7 @@ export function AniversariantesRelatorio() {
                   onClick={() => void marcar(l.id, !l.enviado)}
                   className="inline-flex items-center gap-2 rounded-lg px-2 py-1 text-xs hover:bg-app-bg-secondary dark:hover:bg-app-hover"
                 >
-                  {l.enviado ? <CheckSquare className="h-5 w-5 text-[var(--app-primary)]" /> : <Square className="h-5 w-5 text-app-text-muted" />}
+                  {l.enviado ? <CheckSquare className="h-5 w-5 text-app-primary" /> : <Square className="h-5 w-5 text-app-text-muted" />}
                   {l.enviado ? 'Mensagem enviada' : 'Marcar como enviada'}
                 </button>
               }
@@ -112,7 +112,7 @@ export function AniversariantesRelatorio() {
                     className="inline-flex h-8 w-8 items-center justify-center rounded-lg hover:bg-app-bg-secondary dark:hover:bg-app-hover"
                   >
                     {l.enviado ? (
-                      <CheckSquare className="h-5 w-5 text-[var(--app-primary)]" />
+                      <CheckSquare className="h-5 w-5 text-app-primary" />
                     ) : (
                       <Square className="h-5 w-5 text-app-text-muted" />
                     )}

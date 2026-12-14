@@ -27,6 +27,7 @@
   /* Integrallys Brand */
   --app-primary: #0039A6;
   --app-primary-hover: #002D7A;
+  --app-primary-text: var(--app-primary);
 
   /* Backgrounds */
   --app-bg: #ffffff;
@@ -70,6 +71,8 @@
 }
 
 .dark {
+  /* #3037: azul da marca legível como texto sobre o fundo escuro (contraste ~7:1 em #1e293b) */
+  --app-primary-text: #93b4ff;
   --background: 222.2 84% 4.9%;
   --foreground: 210 40% 98%;
   --card: 222.2 84% 4.9%;
@@ -141,6 +144,7 @@
 .theme-natur.dark {
   --app-primary: #52b788;          /* verde mais claro no dark */
   --app-primary-hover: #40916c;
+  --app-primary-text: var(--app-primary);
 }
 
 html {

@@ -734,7 +734,7 @@ export function PermissoesView() {
           <PageHeader
             title={
               <span className="flex items-center gap-3">
-                <Shield className="h-6 w-6 text-[var(--app-primary)] dark:text-white" />
+                <Shield className="h-6 w-6 text-app-primary dark:text-white" />
                 Gerenciamento de Perfis de Acesso
               </span>
             }
@@ -1137,7 +1137,7 @@ export function PermissoesView() {
             <DialogHeader className="space-y-2">
               <DialogTitle className="flex items-center gap-3 text-xl font-normal text-app-text-primary dark:text-white">
                 <span className="app-status-info rounded-lg p-2">
-                  <Users className="h-5 w-5 text-[var(--app-primary)]" />
+                  <Users className="h-5 w-5 text-app-primary" />
                 </span>
                 Agendas permitidas — {agendaUsuario?.nome ?? ''}
               </DialogTitle>
@@ -1162,8 +1162,8 @@ export function PermissoesView() {
                         onClick={() => handleToggleAgendaEspecialista(prof.id)}
                         className={`px-3 py-2 rounded-lg text-xs font-normal border transition-all ${
                           active
-                            ? 'border-[var(--app-primary)] text-[var(--app-primary)] app-status-info'
-                            : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-[var(--app-primary)] dark:border-app-border-dark dark:text-white/70'
+                            ? 'border-[var(--app-primary)] text-app-primary app-status-info'
+                            : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-app-primary dark:border-app-border-dark dark:text-white/70'
                         }`}
                       >
                         {prof.nome}
@@ -1220,7 +1220,7 @@ export function PermissoesView() {
               <Button type="button" variant="outline" onClick={() => setIsDeleteOpen(false)} className="h-11 rounded-[12px] px-6">
                 Cancelar
               </Button>
-              <Button type="button" onClick={() => void handleConfirmDelete()} disabled={isSubmittingPermission} className="h-11 rounded-[12px] bg-[var(--app-danger-text)] px-6 text-white">
+              <Button type="button" onClick={() => void handleConfirmDelete()} disabled={isSubmittingPermission} className="h-11 rounded-[12px] bg-[var(--app-danger-text)] px-6 text-white dark:bg-red-700">
                 Excluir
               </Button>
             </div>

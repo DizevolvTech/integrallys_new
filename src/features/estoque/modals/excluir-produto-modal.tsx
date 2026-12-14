@@ -85,7 +85,7 @@ export function ExcluirProdutoModal({ isOpen, onClose, produto, onConfirm }: Exc
             <Button
               type="button"
               onClick={() => void handleConfirm()}
-              className="flex-1 bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white"
+              className="flex-1 bg-[var(--app-danger-text)] hover:bg-[var(--app-danger-text)] text-white dark:bg-red-700 dark:hover:bg-red-800"
               disabled={isSaving}
             >
               Excluir Produto

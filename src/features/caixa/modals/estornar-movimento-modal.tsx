@@ -183,7 +183,7 @@ export function EstornarMovimentoModal({ item, onClose, carregarPrevia, onConfir
               type="button"
               onClick={() => void confirmar()}
               disabled={!podeConfirmar}
-              className="h-11 rounded-xl bg-[var(--app-danger-text)] px-6 text-white hover:opacity-90"
+              className="h-11 rounded-xl bg-[var(--app-danger-text)] px-6 text-white hover:opacity-90 dark:bg-red-700"
             >
               {enviando ? 'Estornando...' : 'Confirmar estorno'}
             </Button>

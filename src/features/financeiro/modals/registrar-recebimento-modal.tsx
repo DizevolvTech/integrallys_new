@@ -79,7 +79,7 @@ export function RegistrarRecebimentoModal({
         <div className="bg-app-card p-8 dark:bg-app-card-dark">
           <DialogHeader className="space-y-2">
             <DialogTitle className="flex items-center gap-2 text-xl font-normal text-app-text-primary dark:text-white">
-              <DollarSign className="h-5 w-5 text-[var(--app-primary)]" />
+              <DollarSign className="h-5 w-5 text-app-primary" />
               Registrar recebimento
             </DialogTitle>
             <DialogDescription className="text-sm text-app-text-muted">

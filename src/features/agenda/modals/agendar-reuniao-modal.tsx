@@ -174,7 +174,7 @@ export function AgendarReuniaoModal({
             </div>
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-[var(--app-primary)]" />
+                <Clock className="h-4 w-4 text-app-primary" />
                 Horário *
               </Label>
               <Input
@@ -212,7 +212,7 @@ export function AgendarReuniaoModal({
 
           <div className="space-y-2">
             <Label className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-[var(--app-primary)]" />
+              <MapPin className="h-4 w-4 text-app-primary" />
               Local
             </Label>
             <Input
@@ -224,7 +224,7 @@ export function AgendarReuniaoModal({
 
           <div className="space-y-2">
             <Label className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-[var(--app-primary)]" />
+              <Users className="h-4 w-4 text-app-primary" />
               Participantes
             </Label>
             <MultiSelectSearch

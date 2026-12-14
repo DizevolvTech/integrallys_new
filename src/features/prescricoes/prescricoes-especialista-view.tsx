@@ -306,7 +306,7 @@ export function PrescricoesEspecialistaView() {
                 type="button"
                 onClick={() => void handleDelete()}
                 disabled={isDeleting}
-                className="h-11 rounded-[12px] bg-[var(--app-danger-text)] px-6 text-white"
+                className="h-11 rounded-[12px] bg-[var(--app-danger-text)] px-6 text-white dark:bg-red-700"
               >
                 {isDeleting ? 'Excluindo...' : 'Excluir'}
               </Button>

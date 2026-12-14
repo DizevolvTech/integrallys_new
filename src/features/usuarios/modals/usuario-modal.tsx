@@ -331,7 +331,7 @@ export function UsuarioModal({ isOpen, onClose, user, mode, scope, onSave }: Usu
                     <div className="px-6 py-4 border-t border-app-border dark:border-app-border-dark space-y-4">
                         <div className="flex items-center gap-3">
                             <div className="app-status-info p-2 rounded-lg">
-                                <Users className="h-5 w-5 text-[var(--app-primary)]" />
+                                <Users className="h-5 w-5 text-app-primary" />
                             </div>
                             <div>
                                 <h4 className="text-sm font-normal text-app-text-primary dark:text-white">Profissionais permitidos</h4>
@@ -359,8 +359,8 @@ export function UsuarioModal({ isOpen, onClose, user, mode, scope, onSave }: Usu
                                         }}
                                         className={`px-3 py-2 rounded-lg text-xs font-normal border transition-all ${
                                             active
-                                                ? 'border-[var(--app-primary)] text-[var(--app-primary)] app-status-info'
-                                                : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-[var(--app-primary)]'
+                                                ? 'border-[var(--app-primary)] text-app-primary app-status-info'
+                                                : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-app-primary'
                                         }`}
                                     >
                                         {prof.nome}
@@ -396,8 +396,8 @@ export function UsuarioModal({ isOpen, onClose, user, mode, scope, onSave }: Usu
                                             }}
                                             className={`px-3 py-2 rounded-lg text-xs font-normal border transition-all ${
                                                 active
-                                                    ? 'border-[var(--app-primary)] text-[var(--app-primary)] app-status-info'
-                                                    : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-[var(--app-primary)]'
+                                                    ? 'border-[var(--app-primary)] text-app-primary app-status-info'
+                                                    : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-app-primary'
                                             }`}
                                         >
                                             {prof.nome}
@@ -442,7 +442,7 @@ export function UsuarioModal({ isOpen, onClose, user, mode, scope, onSave }: Usu
                         <div className="flex items-center justify-between p-4 bg-app-bg-secondary dark:bg-app-card/5 rounded-xl border border-app-border dark:border-app-border-dark">
                             <div className="flex items-center gap-3">
                                 <div className="app-status-info p-2 rounded-lg">
-                                    <DollarSign className="h-5 w-5 text-[var(--app-primary)]" />
+                                    <DollarSign className="h-5 w-5 text-app-primary" />
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-normal text-app-text-primary dark:text-white">Habilitar Prescrição/Vendas</h4>
@@ -478,10 +478,10 @@ export function UsuarioModal({ isOpen, onClose, user, mode, scope, onSave }: Usu
                             <div className="bg-app-primary/5 dark:app-status-info border border-app-primary/10 dark:border-app-primary/20 rounded-[12px] p-4 space-y-4">
                                 <div className="flex items-start gap-3">
                                     <div className="app-status-info dark:bg-app-primary/30 p-2 rounded-full shrink-0">
-                                        <ShieldCheck className="h-5 w-5 text-[var(--app-primary)] dark:text-[#4da885]" />
+                                        <ShieldCheck className="h-5 w-5 text-app-primary dark:text-[#4da885]" />
                                     </div>
                                     <div className="space-y-1">
-                                        <h4 className="text-sm font-normal text-[var(--app-primary)] dark:text-[#white]">Validação jurídica ICP-Brasil</h4>
+                                        <h4 className="text-sm font-normal text-app-primary dark:text-[#white]">Validação jurídica ICP-Brasil</h4>
                                         <p className="text-xs text-app-primary/80 dark:text-[#4da885]/80 leading-relaxed">
                                             Para especialistas, é obrigatório o envio do certificado digital para assinatura de documentos com validade jurídica.
                                         </p>
@@ -502,17 +502,17 @@ export function UsuarioModal({ isOpen, onClose, user, mode, scope, onSave }: Usu
                                         <div className="flex flex-col items-center gap-2">
                                             <div className={`h-10 w-10 rounded-full flex items-center justify-center ${selectedFile ? 'app-status-info dark:bg-app-primary/30' : 'bg-app-bg-secondary dark:bg-app-bg-dark'}`}>
                                                 {selectedFile ? (
-                                                    <FileCheck className="h-5 w-5 text-[var(--app-primary)] dark:text-[#4da885]" />
+                                                    <FileCheck className="h-5 w-5 text-app-primary dark:text-[#4da885]" />
                                                 ) : (
                                                     <Upload className="h-5 w-5 text-app-text-muted dark:text-white/80" />
                                                 )}
                                             </div>
                                             <div className="text-sm">
                                                 {selectedFile ? (
-                                                    <span className="font-semibold text-[var(--app-primary)] dark:text-[#4da885] break-all">{selectedFile.name}</span>
+                                                    <span className="font-semibold text-app-primary dark:text-[#4da885] break-all">{selectedFile.name}</span>
                                                 ) : (
                                                     <>
-                                                        <span className="font-semibold text-[var(--app-primary)] dark:text-[#4da885]">Clique para enviar</span>
+                                                        <span className="font-semibold text-app-primary dark:text-[#4da885]">Clique para enviar</span>
                                                         <span className="text-app-text-muted dark:text-app-text-muted"> ou arraste o arquivo aqui</span>
                                                     </>
                                                 )}

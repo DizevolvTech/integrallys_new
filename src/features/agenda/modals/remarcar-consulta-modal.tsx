@@ -64,7 +64,7 @@ export function RemarcarConsultaModal({ isOpen, onClose, consulta, availableSlot
       <DialogContent className="bg-app-card dark:bg-app-card-dark">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-normal">
-            <Calendar className="h-5 w-5 text-[var(--app-primary)]" />
+            <Calendar className="h-5 w-5 text-app-primary" />
             Remarcar consulta
           </DialogTitle>
           <DialogDescription className="font-normal">

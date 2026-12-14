@@ -114,7 +114,7 @@ export function DetalheFormaModal({ open, onClose, forma, items }: DetalheFormaM
 
           <DialogHeader className="space-y-2">
             <DialogTitle className="flex items-center gap-2 text-xl font-normal text-app-text-primary dark:text-white">
-              <Banknote className="h-5 w-5 text-[var(--app-primary)]" />
+              <Banknote className="h-5 w-5 text-app-primary" />
               Transações — {formaLabel(forma)}
             </DialogTitle>
             <DialogDescription className="text-sm text-app-text-muted">

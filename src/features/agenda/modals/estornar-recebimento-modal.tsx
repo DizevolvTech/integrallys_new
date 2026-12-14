@@ -185,7 +185,7 @@ export function EstornarRecebimentoModal({
             type="button"
             onClick={() => void confirmar()}
             disabled={salvando || carregando || recebimentos.length === 0}
-            className="h-11 w-full rounded-integrallys bg-[var(--app-danger-text)] px-6 font-normal text-white hover:opacity-90 sm:w-auto"
+            className="h-11 w-full rounded-integrallys bg-[var(--app-danger-text)] px-6 font-normal text-white hover:opacity-90 sm:w-auto dark:bg-red-700"
           >
             <RotateCcw className="mr-2 h-4 w-4" />
             {salvando ? 'Estornando...' : 'Estornar recebimento'}
