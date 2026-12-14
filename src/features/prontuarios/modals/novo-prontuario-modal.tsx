@@ -122,7 +122,7 @@ export function NovoProntuarioModal({
                   type="text"
                   value={data}
                   onChange={(event) => setData(event.target.value)}
-                  placeholder="15/11/2024"
+                  placeholder="dd/mm/aaaa"
                   className="h-12 rounded-[12px] border border-app-border dark:border-app-border-dark bg-app-card dark:bg-app-card-dark px-4 focus-visible:ring-[var(--app-card-dark)] transition-all font-normal text-app-text-primary dark:text-white"
                 />
                 <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 h-5 w-5 text-app-text-muted group-focus-within:text-[var(--app-card-dark)] transition-colors pointer-events-none" />

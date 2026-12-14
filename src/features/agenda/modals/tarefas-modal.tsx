@@ -303,7 +303,7 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
     <Dialog open={isOpen && !mostrarFormulario} onOpenChange={(open) => !open && handleClose()}>
       <DialogContent size="xl" hideCloseButton className="flex flex-col rounded-[24px] border-none bg-app-card p-0 shadow-2xl dark:bg-app-card-dark">
         <DialogHeader className="shrink-0 border-b border-app-border/60 bg-[linear-gradient(180deg,rgba(22,78,187,0.08),rgba(22,78,187,0.02))] px-6 pb-5 pt-6 dark:border-app-border-dark/60 dark:bg-[linear-gradient(180deg,rgba(59,130,246,0.12),rgba(59,130,246,0.02))]">
-          <div className="flex w-full flex-wrap items-start justify-between gap-3">
+          <div className="flex w-full flex-col-reverse gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <div className="hidden h-12 w-12 shrink-0 sm:flex items-center justify-center rounded-2xl border border-app-primary/15 bg-white/80 shadow-sm dark:bg-app-bg-dark/60">
                 <CheckCircle2 className="h-6 w-6 text-app-primary" />
@@ -317,7 +317,7 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
                 </DialogDescription>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-end gap-2">
               <Button asChild variant="outline" className="rounded-[12px]">
                 <Link href="/tarefas/relatorio" onClick={handleClose}>
                   <ExternalLink className="mr-2 h-4 w-4" />
@@ -418,8 +418,8 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
             ) : (
               tarefasVisiveis.map((tarefa) => (
                 <div key={tarefa.id} className="border-b border-app-border/70 px-5 py-4 last:border-b-0 dark:border-app-border-dark/70">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-3">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                    <div className="flex min-w-0 items-start gap-3">
                       <button
                         type="button"
                         onClick={() => void handleToggleConcluir(tarefa)}
@@ -462,7 +462,7 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center justify-end gap-1">
                       {tarefa.status !== 'Em andamento' && (
                         <Button variant="ghost" size="sm" className="rounded-full text-xs" onClick={() => void handleMarcarFazendo(tarefa)}>
                           Fazendo

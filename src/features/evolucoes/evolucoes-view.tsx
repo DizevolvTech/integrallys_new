@@ -379,7 +379,7 @@ export function EvolucoesView() {
                   <TableHead className="px-6 py-4 font-normal text-app-text-secondary dark:text-white/60">Paciente</TableHead>
                   <TableHead className="py-4 font-normal text-app-text-secondary dark:text-white/60">Data da evolução</TableHead>
                   <TableHead className="py-4 font-normal text-app-text-secondary dark:text-white/60">Tipo</TableHead>
-                  <TableHead className="w-[40%] py-4 font-normal text-app-text-secondary dark:text-white/60">Resumo</TableHead>
+                  <TableHead className="py-4 font-normal text-app-text-secondary dark:text-white/60">Resumo</TableHead>
                   <TableHead className="py-4 text-center font-normal text-app-text-secondary dark:text-white/60">Retorno da recepção</TableHead>
                   <TableHead className="py-4 text-center font-normal text-app-text-secondary dark:text-white/60">Docs</TableHead>
                   <TableHead className="py-4 text-center font-normal text-app-text-secondary dark:text-white/60">Ações</TableHead>
@@ -402,7 +402,7 @@ export function EvolucoesView() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-app-text-muted dark:text-app-text-muted">
-                      <div className="max-w-[200px] truncate xl:max-w-[280px] 2xl:max-w-[400px]" title={item.resumo}>
+                      <div className="max-w-[150px] truncate xl:max-w-[220px] 2xl:max-w-[400px]" title={item.resumo}>
                         {item.resumo}
                       </div>
                     </TableCell>
@@ -556,7 +556,7 @@ export function EvolucoesView() {
                 <Input
                   value={form.data}
                   onChange={(event) => setForm((current) => ({ ...current, data: event.target.value }))}
-                  placeholder="15/11/2025"
+                  placeholder="dd/mm/aaaa"
                   required
                   className="h-12 rounded-[12px] bg-app-bg-secondary dark:bg-app-surface-muted border-app-border dark:border-app-border-dark"
                 />

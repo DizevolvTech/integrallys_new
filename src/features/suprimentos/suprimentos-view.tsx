@@ -85,8 +85,8 @@ export function SuprimentosView() {
             return (
               <Card key={s.id} className="rounded-[24px] border-none bg-app-card dark:bg-app-card-dark shadow-sm" data-testid="suprimento-card">
                 <CardContent className="p-4 md:p-6 flex flex-wrap md:flex-nowrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-4 min-w-0 flex-1">
-                    <div className="h-12 w-12 rounded-2xl bg-app-bg-secondary dark:bg-app-hover flex items-center justify-center text-app-text-muted"><Package size={24} /></div>
+                  <div className="flex items-center gap-4 min-w-0 basis-full md:basis-auto md:flex-1">
+                    <div className="h-12 w-12 shrink-0 rounded-2xl bg-app-bg-secondary dark:bg-app-hover flex items-center justify-center text-app-text-muted"><Package size={24} /></div>
                     <div className="min-w-0">
                       <h4 className="text-md md:text-lg text-app-text-primary dark:text-white truncate">{s.nome}</h4>
                       <p className="text-xs text-app-text-secondary">{s.unidadeMedida ?? 'un'}</p>
