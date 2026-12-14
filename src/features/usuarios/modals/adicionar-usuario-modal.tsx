@@ -41,7 +41,7 @@ export const AdicionarUsuarioModal = ({ isOpen, onClose }: AdicionarUsuarioModal
                         <Label className="text-sm font-black text-app-text-primary dark:text-white">Nome Completo *</Label>
                         <Input
                             placeholder="Ex: João da Silva"
-                            className="h-12 bg-app-bg-secondary/50 dark:bg-[var(--app-card-dark)] border-none rounded-xl focus:ring-2 focus:ring-[var(--app-primary)]/10 transition-all font-bold"
+                            className="h-12 bg-app-bg-secondary/50 dark:bg-[var(--app-card-dark)] border-none rounded-xl focus:ring-2 focus:ring-app-primary/10 transition-all font-bold"
                         />
                     </div>
 
@@ -50,7 +50,7 @@ export const AdicionarUsuarioModal = ({ isOpen, onClose }: AdicionarUsuarioModal
                         <Input
                             type="email"
                             placeholder="joao@integrallys.com"
-                            className="h-12 bg-app-bg-secondary/50 dark:bg-[var(--app-card-dark)] border-none rounded-xl focus:ring-2 focus:ring-[var(--app-primary)]/10 transition-all font-bold"
+                            className="h-12 bg-app-bg-secondary/50 dark:bg-[var(--app-card-dark)] border-none rounded-xl focus:ring-2 focus:ring-app-primary/10 transition-all font-bold"
                         />
                     </div>
 
@@ -58,7 +58,7 @@ export const AdicionarUsuarioModal = ({ isOpen, onClose }: AdicionarUsuarioModal
                         <div className="space-y-2">
                             <Label className="text-sm font-black text-app-text-primary dark:text-white">Perfil de Acesso *</Label>
                             <Select>
-                                <SelectTrigger className="h-12 bg-app-bg-secondary/50 dark:bg-[var(--app-card-dark)] border-none rounded-xl focus:ring-2 focus:ring-[var(--app-primary)]/10 transition-all">
+                                <SelectTrigger className="h-12 bg-app-bg-secondary/50 dark:bg-[var(--app-card-dark)] border-none rounded-xl focus:ring-2 focus:ring-app-primary/10 transition-all">
                                     <SelectValue placeholder="Selecione o perfil" />
                                 </SelectTrigger>
                                 <SelectContent className="rounded-xl border-app-border">
@@ -74,7 +74,7 @@ export const AdicionarUsuarioModal = ({ isOpen, onClose }: AdicionarUsuarioModal
                         <div className="space-y-2">
                             <Label className="text-sm font-black text-app-text-primary dark:text-white">Unidade Principal *</Label>
                             <Select>
-                                <SelectTrigger className="h-12 bg-app-bg-secondary/50 dark:bg-[var(--app-card-dark)] border-none rounded-xl focus:ring-2 focus:ring-[var(--app-primary)]/10 transition-all">
+                                <SelectTrigger className="h-12 bg-app-bg-secondary/50 dark:bg-[var(--app-card-dark)] border-none rounded-xl focus:ring-2 focus:ring-app-primary/10 transition-all">
                                     <SelectValue placeholder="Selecione a unidade" />
                                 </SelectTrigger>
                                 <SelectContent className="rounded-xl border-app-border">
@@ -97,7 +97,7 @@ export const AdicionarUsuarioModal = ({ isOpen, onClose }: AdicionarUsuarioModal
                         Cancelar
                     </Button>
                     <Button
-                        className="w-full sm:flex-1 h-12 rounded-xl bg-app-primary hover:bg-[#2d523f] text-white font-black shadow-lg shadow-[var(--app-primary)]/20 transition-all shrink-0"
+                        className="w-full sm:flex-1 h-12 rounded-xl bg-app-primary hover:bg-[#2d523f] text-white font-black shadow-lg shadow-app-primary/20 transition-all shrink-0"
                     >
                         Criar Usuário
                     </Button>

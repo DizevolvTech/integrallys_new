@@ -1,5 +1,14 @@
 import type { Config } from "tailwindcss";
 
+/**
+ * Cores do app vêm de variáveis CSS (claro e escuro em globals.css). Com "var(--x)" puro o Tailwind
+ * não gera as classes com opacidade (bg-app-bg-dark/30, border-app-border/70...), e o modo escuro
+ * caía no bg-white da classe vizinha: caixas brancas com texto branco (#3037). O color-mix aplica a
+ * opacidade sobre a variável e vale para qualquer formato de cor (hex ou rgba).
+ */
+const appColor = (name: string) =>
+  `color-mix(in srgb, var(--${name}) calc(<alpha-value> * 100%), transparent)`;
+
 const config: Config = {
   darkMode: "class",
   content: [
@@ -69,25 +78,36 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        "app-primary": "var(--app-primary)",
-        "app-primary-hover": "var(--app-primary-hover)",
-        "app-bg": "var(--app-bg)",
-        "app-bg-dark": "var(--app-bg-dark)",
-        "app-bg-secondary": "var(--app-bg-secondary)",
-        "app-bg-tertiary": "var(--app-bg-tertiary)",
-        "app-hover": "var(--app-hover)",
-        "app-hover-strong": "var(--app-hover-strong)",
-        "app-surface-muted": "var(--app-surface-muted)",
-        "app-card": "var(--app-card)",
-        "app-card-dark": "var(--app-card-dark)",
-        "app-text-primary": "var(--app-text-primary)",
-        "app-text-secondary": "var(--app-text-secondary)",
-        "app-text-muted": "var(--app-text-muted)",
-        "app-border": "var(--app-border)",
-        "app-border-dark": "var(--app-border-dark)",
-        "app-border-darkStrong": "var(--app-border-darkStrong)",
-        "app-table-header": "var(--app-table-header)",
-        "app-table-header-dark": "var(--app-table-header-dark)",
+        "app-primary": appColor("app-primary"),
+        "app-primary-hover": appColor("app-primary-hover"),
+        "app-bg": appColor("app-bg"),
+        "app-bg-dark": appColor("app-bg-dark"),
+        "app-bg-secondary": appColor("app-bg-secondary"),
+        "app-bg-tertiary": appColor("app-bg-tertiary"),
+        "app-hover": appColor("app-hover"),
+        "app-hover-strong": appColor("app-hover-strong"),
+        "app-surface-muted": appColor("app-surface-muted"),
+        "app-card": appColor("app-card"),
+        "app-card-dark": appColor("app-card-dark"),
+        "app-text-primary": appColor("app-text-primary"),
+        "app-text-secondary": appColor("app-text-secondary"),
+        "app-text-muted": appColor("app-text-muted"),
+        "app-border": appColor("app-border"),
+        "app-border-dark": appColor("app-border-dark"),
+        "app-border-darkStrong": appColor("app-border-darkStrong"),
+        "app-table-header": appColor("app-table-header"),
+        "app-table-header-dark": appColor("app-table-header-dark"),
+        "app-info-bg": appColor("app-info-bg"),
+        "app-info-text": appColor("app-info-text"),
+        "app-success-bg": appColor("app-success-bg"),
+        "app-success-text": appColor("app-success-text"),
+        "app-warning-bg": appColor("app-warning-bg"),
+        "app-warning-text": appColor("app-warning-text"),
+        "app-danger-bg": appColor("app-danger-bg"),
+        "app-danger-text": appColor("app-danger-text"),
+        "app-danger-border": appColor("app-danger-border"),
+        "app-neutral-bg": appColor("app-neutral-bg"),
+        "app-neutral-text": appColor("app-neutral-text"),
       },
       borderRadius: {
         integrallys: "10px",

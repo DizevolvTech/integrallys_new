@@ -110,7 +110,7 @@ export function PermissoesUsuarioModal({ isOpen, onClose, user }: PermissoesUsua
                             {permissionLabels.map((perm) => (
                                 <div key={perm.key} className="flex items-center justify-between gap-3 p-3 hover:bg-app-bg-secondary dark:hover:bg-app-hover rounded-lg transition-colors group">
                                     <div className="flex items-center gap-3">
-                                        <CheckCircle2 className="h-5 w-5 text-[var(--app-primary)] dark:text-[#4ADE80] fill-[#E8F5E9] dark:fill-[var(--app-primary)]/40" />
+                                        <CheckCircle2 className="h-5 w-5 text-[var(--app-primary)] dark:text-[#4ADE80] fill-[#E8F5E9] dark:fill-app-primary/40" />
                                         <span className="text-sm font-normal text-app-text-primary dark:text-gray-200 group-hover:text-[var(--app-primary)] dark:group-hover:text-[#4ADE80]">{perm.label}</span>
                                     </div>
                                     <Switch

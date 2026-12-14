@@ -881,7 +881,7 @@ export function ConfiguracoesView() {
 
           <div className="flex justify-end pt-10">
             <Button
-              className="w-full md:w-auto h-12 md:h-14 px-10 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-[var(--app-primary)]/20 transition-all active:scale-[0.98]"
+              className="w-full md:w-auto h-12 md:h-14 px-10 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-app-primary/20 transition-all active:scale-[0.98]"
               onClick={() => void handleSaveSettings()}
             >
               <Save size={20} />

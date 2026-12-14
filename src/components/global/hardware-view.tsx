@@ -560,7 +560,7 @@ export function HardwareView() {
               <Button
                 variant="outline"
                 onClick={handlePrintTest}
-                className="w-full h-11 rounded-xl font-normal gap-2 border-[var(--app-primary)]/20 hover:bg-app-primary/5 dark:border-app-border-dark dark:hover:bg-app-hover dark:text-white"
+                className="w-full h-11 rounded-xl font-normal gap-2 border-app-primary/20 hover:bg-app-primary/5 dark:border-app-border-dark dark:hover:bg-app-hover dark:text-white"
               >
                 <Printer className="h-4 w-4" />
                 Imprimir página de teste

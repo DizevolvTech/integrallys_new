@@ -277,7 +277,7 @@ export function ProfissionaisView() {
           placeholder="Buscar por nome, e-mail ou conselho..."
           value={searchFilter}
           onChange={(event) => setSearchFilter(event.target.value)}
-          className="h-11 rounded-xl border-app-border bg-app-card pl-11 text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-[var(--app-primary)]/20 dark:bg-app-card-dark dark:text-white dark:placeholder:text-app-text-muted"
+          className="h-11 rounded-xl border-app-border bg-app-card pl-11 text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-app-primary/20 dark:bg-app-card-dark dark:text-white dark:placeholder:text-app-text-muted"
         />
       </div>
 

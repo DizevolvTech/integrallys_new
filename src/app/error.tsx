@@ -60,7 +60,7 @@ export default function Error({
           <div className="mt-8 flex w-full flex-col gap-3 animate-in fade-in slide-in-from-bottom-2 duration-700 sm:w-auto sm:flex-row">
             <button
               onClick={reset}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-app-primary px-6 py-3 text-sm font-medium text-white shadow-lg shadow-[var(--app-primary)]/20 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-app-primary-hover"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-app-primary px-6 py-3 text-sm font-medium text-white shadow-lg shadow-app-primary/20 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-app-primary-hover"
             >
               <RefreshCcw className="h-4 w-4" />
               Tentar novamente

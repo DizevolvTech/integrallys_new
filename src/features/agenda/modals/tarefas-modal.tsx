@@ -305,7 +305,7 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
         <DialogHeader className="shrink-0 border-b border-app-border/60 bg-[linear-gradient(180deg,rgba(22,78,187,0.08),rgba(22,78,187,0.02))] px-6 pb-5 pt-6 dark:border-app-border-dark/60 dark:bg-[linear-gradient(180deg,rgba(59,130,246,0.12),rgba(59,130,246,0.02))]">
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--app-primary)]/15 bg-white/80 shadow-sm dark:bg-app-bg-dark/60">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-app-primary/15 bg-white/80 shadow-sm dark:bg-app-bg-dark/60">
                 <CheckCircle2 className="h-6 w-6 text-[var(--app-primary)]" />
               </div>
               <div>

@@ -27,7 +27,7 @@ export const DateInput = React.forwardRef<HTMLInputElement, DateInputProps>(
             focus:ring-offset-0
             px-4
             text-sm
-            border-app-border dark:border-app-border-dark focus:ring-[var(--app-primary)]/20 focus:border-[var(--app-primary)]
+            border-app-border dark:border-app-border-dark focus:ring-app-primary/20 focus:border-[var(--app-primary)]
             dark:bg-app-bg-dark
             dark:text-white
             dark:placeholder:text-app-text-muted

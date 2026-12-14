@@ -361,7 +361,7 @@ export function PrescricaoComplementarModal({
               <Button
                 onClick={handleSave}
                 disabled={selecionados.length === 0}
-                className="h-11 px-8 rounded-integrallys bg-app-primary hover:bg-app-primary-hover text-white font-normal shadow-lg shadow-[var(--app-primary)]/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-[1.02]"
+                className="h-11 px-8 rounded-integrallys bg-app-primary hover:bg-app-primary-hover text-white font-normal shadow-lg shadow-app-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:scale-[1.02]"
               >
                 Salvar prescrição
               </Button>

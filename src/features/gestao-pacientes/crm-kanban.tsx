@@ -56,7 +56,7 @@ export function CrmKanban({ porEstagio, crmPorPaciente, onAbrir, onMover }: CrmK
               }}
               className={`flex max-h-[70vh] flex-col rounded-2xl border bg-app-bg-secondary/40 p-4 dark:bg-app-surface-muted ${
                 colunaAlvo === col.value
-                  ? 'border-[var(--app-primary)] ring-2 ring-[var(--app-primary)]/30'
+                  ? 'border-[var(--app-primary)] ring-2 ring-app-primary/30'
                   : 'border-app-border dark:border-app-border-dark'
               }`}
             >

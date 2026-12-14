@@ -244,7 +244,7 @@ export function EstoqueView({ initialSection = 'estoque' }: EstoqueViewProps) {
           <>
             <Button
               onClick={() => setActiveModal('novo')}
-              className="flex-1 md:flex-none h-11 md:h-12 px-6 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-[var(--app-primary)]/10 transition-all active:scale-[0.98]"
+              className="flex-1 md:flex-none h-11 md:h-12 px-6 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-app-primary/10 transition-all active:scale-[0.98]"
             >
               <Plus size={18} />
               Novo produto
@@ -279,7 +279,7 @@ export function EstoqueView({ initialSection = 'estoque' }: EstoqueViewProps) {
               <div className="flex items-center gap-3 w-full md:w-auto">
                 <Button
                   onClick={() => openModal('entrada')}
-                  className="flex-1 md:flex-none h-11 md:h-12 px-6 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-[var(--app-primary)]/10 transition-all active:scale-[0.98]"
+                  className="flex-1 md:flex-none h-11 md:h-12 px-6 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-app-primary/10 transition-all active:scale-[0.98]"
                 >
                   <ArrowUpRight size={18} />
                   Entrada

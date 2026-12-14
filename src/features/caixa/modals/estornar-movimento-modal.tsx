@@ -35,7 +35,7 @@ function Opcoes<T extends string>({ rotulo, valor, opcoes, onChange }: { rotulo:
             className={cn(
               'h-11 rounded-xl border px-4 text-sm transition-colors',
               valor === opcao.valor
-                ? 'border-[var(--app-primary)] bg-[var(--app-primary)]/10 text-app-text-primary dark:text-white'
+                ? 'border-[var(--app-primary)] bg-app-primary/10 text-app-text-primary dark:text-white'
                 : 'border-app-border text-app-text-secondary hover:bg-app-bg-secondary dark:border-app-border-dark dark:text-white/70 dark:hover:bg-app-hover',
             )}
           >

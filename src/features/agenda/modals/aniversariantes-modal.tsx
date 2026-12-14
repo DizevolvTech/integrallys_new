@@ -48,7 +48,7 @@ export function AniversariantesModal({ isOpen, onClose }: AniversariantesModalPr
       <DialogContent size="lg" className="bg-app-card dark:bg-app-card-dark rounded-integrallys-lg flex flex-col max-h-[90vh]">
         <DialogHeader className="shrink-0 p-6 pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl app-status-info flex items-center justify-center border border-[var(--app-primary)]/20">
+            <div className="w-12 h-12 rounded-xl app-status-info flex items-center justify-center border border-app-primary/20">
               <Cake className="h-6 w-6 text-[var(--app-primary)]" />
             </div>
             <div>

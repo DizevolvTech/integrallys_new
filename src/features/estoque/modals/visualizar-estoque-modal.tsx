@@ -97,7 +97,7 @@ export function VisualizarEstoqueModal({ isOpen, onClose, item }: VisualizarEsto
         <div className="flex justify-end mt-12">
           <Button
             onClick={() => onClose(false)}
-            className="bg-app-primary hover:bg-app-primary-hover text-white px-10 h-12 rounded-[12px] font-normal shadow-lg shadow-[var(--app-primary)]/20 transition-all hover:scale-[1.02]"
+            className="bg-app-primary hover:bg-app-primary-hover text-white px-10 h-12 rounded-[12px] font-normal shadow-lg shadow-app-primary/20 transition-all hover:scale-[1.02]"
           >
             Fechar
           </Button>

@@ -17,7 +17,7 @@ const CARTAO_CLASSE =
 
 function BotoesSimNao({ sim, onChange, disabled, nome }: { sim: boolean; onChange: (v: boolean) => void; disabled: boolean; nome: string }) {
   const base = 'px-3 py-1 rounded-full text-xs font-normal border transition-all'
-  const off = 'border-app-border text-app-text-secondary hover:border-[var(--app-primary)]/40'
+  const off = 'border-app-border text-app-text-secondary hover:border-app-primary/40'
   return (
     <div className="flex items-center gap-2" role="group" aria-label={nome}>
       <button

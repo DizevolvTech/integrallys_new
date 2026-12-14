@@ -278,7 +278,7 @@ function AnamneseSection({ onCancel, onNext }: { onCancel: () => void; onNext: (
                 onClick={() => !isReadOnly && setAnamneseType(opt.value as 'consulta' | 'reconsulta')}
                 className={`cursor-pointer p-6 rounded-integrallys-lg border-2 transition-all flex items-center gap-4 ${
                   isSelected
-                    ? 'border-[var(--app-primary)] bg-[var(--app-primary)]/5'
+                    ? 'border-[var(--app-primary)] bg-app-primary/5'
                     : 'border-app-border dark:border-app-border-dark bg-app-card dark:bg-app-card-dark'
                 } ${isReadOnly ? 'opacity-70 cursor-not-allowed' : ''}`}
               >
@@ -389,7 +389,7 @@ function AnamneseSection({ onCancel, onNext }: { onCancel: () => void; onNext: (
                           className={`px-3 py-1 rounded-full text-xs font-normal border transition-all ${
                             isYes
                               ? 'bg-app-primary border-[var(--app-primary)] text-white'
-                              : 'border-app-border text-app-text-secondary hover:border-[var(--app-primary)]/40 hover:text-[var(--app-primary)]'
+                              : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-[var(--app-primary)]'
                           } ${isReadOnly ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                           Sim
@@ -401,7 +401,7 @@ function AnamneseSection({ onCancel, onNext }: { onCancel: () => void; onNext: (
                           className={`px-3 py-1 rounded-full text-xs font-normal border transition-all ${
                             !isYes
                               ? 'bg-app-bg-secondary/60 border-app-border text-app-text-secondary'
-                              : 'border-app-border text-app-text-secondary hover:border-[var(--app-primary)]/40'
+                              : 'border-app-border text-app-text-secondary hover:border-app-primary/40'
                           } ${isReadOnly ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                           Não
@@ -446,7 +446,7 @@ function AnamneseSection({ onCancel, onNext }: { onCancel: () => void; onNext: (
                           className={`px-3 py-1 rounded-full text-xs font-normal border transition-all ${
                             isYes
                               ? 'bg-app-primary border-[var(--app-primary)] text-white'
-                              : 'border-app-border text-app-text-secondary hover:border-[var(--app-primary)]/40 hover:text-[var(--app-primary)]'
+                              : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-[var(--app-primary)]'
                           } ${isReadOnly ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                           Sim
@@ -458,7 +458,7 @@ function AnamneseSection({ onCancel, onNext }: { onCancel: () => void; onNext: (
                           className={`px-3 py-1 rounded-full text-xs font-normal border transition-all ${
                             !isYes
                               ? 'bg-app-bg-secondary/60 border-app-border text-app-text-secondary'
-                              : 'border-app-border text-app-text-secondary hover:border-[var(--app-primary)]/40'
+                              : 'border-app-border text-app-text-secondary hover:border-app-primary/40'
                           } ${isReadOnly ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                           Não
@@ -1171,9 +1171,9 @@ function DocumentosSection({ onBack, onNext }: { onBack: () => void; onNext: () 
                     )}
 
                     {isSigned && (
-                      <div className="mt-6 p-4 rounded-[16px] border border-[var(--app-primary)]/20 bg-[var(--app-primary)]/5 flex items-center justify-between">
+                      <div className="mt-6 p-4 rounded-[16px] border border-app-primary/20 bg-app-primary/5 flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 rounded-lg bg-white dark:bg-app-card-dark border border-[var(--app-primary)]/30 flex items-center justify-center">
+                          <div className="h-10 w-10 rounded-lg bg-white dark:bg-app-card-dark border border-app-primary/30 flex items-center justify-center">
                             <ShieldCheck className="h-6 w-6 text-[var(--app-primary)]" />
                           </div>
                           <div>
@@ -1203,7 +1203,7 @@ function DocumentosSection({ onBack, onNext }: { onBack: () => void; onNext: () 
         {!isSigned ? (
           <p className="text-[var(--app-danger-text)] text-sm font-normal">Assinatura pendente para os documentos selecionados.</p>
         ) : (
-          <div className="bg-[var(--app-primary)]/5 dark:bg-blue-900/10 border border-[var(--app-primary)]/10 rounded-[16px] p-4 flex items-center gap-4">
+          <div className="bg-app-primary/5 dark:bg-blue-900/10 border border-app-primary/10 rounded-[16px] p-4 flex items-center gap-4">
             <div className="h-16 w-32 bg-white dark:bg-app-card-dark rounded-lg border border-app-border flex items-center justify-center p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {signature && <img src={signature} alt="Sua Assinatura" className="h-full object-contain grayscale" />}

@@ -469,7 +469,7 @@ export function EditarPacienteModal({ isOpen, onClose, paciente, unitOptions, lo
                                 <div className="grid grid-cols-1 md:grid-cols-6 gap-x-5 gap-y-5">
                                     <div className="md:col-span-4 space-y-2">
                                         <Label htmlFor="nome" className="text-xs font-bold text-[var(--app-text-primary)] dark:text-white/70 uppercase tracking-tight">Nome completo *</Label>
-                                        <Input id="nome" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} className="h-11 rounded-xl focus:ring-2 focus:ring-[var(--app-primary)]/20 transition-all border-app-border dark:border-app-border-dark" required />
+                                        <Input id="nome" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} className="h-11 rounded-xl focus:ring-2 focus:ring-app-primary/20 transition-all border-app-border dark:border-app-border-dark" required />
                                     </div>
                                     <div className="md:col-span-2 space-y-2">
                                         <Label htmlFor="cpf" className="text-xs font-bold text-[var(--app-text-primary)] dark:text-white/70 uppercase tracking-tight">CPF *</Label>

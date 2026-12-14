@@ -1173,7 +1173,7 @@ export function ConfiguracoesClinicaView() {
 
             <div className="flex justify-end">
               <Button
-                className="h-12 px-10 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl shadow-lg shadow-[var(--app-primary)]/20"
+                className="h-12 px-10 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl shadow-lg shadow-app-primary/20"
                 onClick={() => void handleSaveIdentidade()}
                 disabled={isSavingIdentidade}
               >
@@ -1248,7 +1248,7 @@ export function ConfiguracoesClinicaView() {
 
             <div className="flex justify-end">
               <Button
-                className="h-12 px-10 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl shadow-lg shadow-[var(--app-primary)]/20"
+                className="h-12 px-10 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl shadow-lg shadow-app-primary/20"
                 onClick={() => void salvarComAviso(handleSaveClinica)}
               >
                 <Save className="h-4 w-4 mr-2" />
@@ -1363,7 +1363,7 @@ export function ConfiguracoesClinicaView() {
 
             <div className="flex justify-end">
               <Button
-                className="h-12 px-10 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl shadow-lg shadow-[var(--app-primary)]/20"
+                className="h-12 px-10 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl shadow-lg shadow-app-primary/20"
                 onClick={() => void salvarComAviso(handleSaveSistema)}
               >
                 <Save className="h-4 w-4 mr-2" />
@@ -2223,7 +2223,7 @@ export function ConfiguracoesClinicaView() {
 
             <div className="flex justify-end">
               <Button
-                className="h-12 px-10 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl shadow-lg shadow-[var(--app-primary)]/20"
+                className="h-12 px-10 bg-app-primary hover:bg-app-primary-hover text-white font-normal rounded-xl shadow-lg shadow-app-primary/20"
                 onClick={() => void handleSavePaymentConfig()}
                 disabled={isSavingPayment}
               >

@@ -120,7 +120,7 @@ export function RegistrarEvolucaoModal({ isOpen, onClose, paciente }: RegistrarE
                                 Cancelar
                             </Button>
                             <Button
-                                className="h-11 px-8 rounded-integrallys bg-app-primary hover:bg-app-primary-hover text-white font-normal shadow-lg shadow-[var(--app-primary)]/20 transition-all hover:scale-[1.02]"
+                                className="h-11 px-8 rounded-integrallys bg-app-primary hover:bg-app-primary-hover text-white font-normal shadow-lg shadow-app-primary/20 transition-all hover:scale-[1.02]"
                                 onClick={() => {
                                     toast.success(`Evolução de ${paciente.nome} salva com sucesso.`)
                                     onClose()

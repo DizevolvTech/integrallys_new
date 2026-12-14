@@ -58,7 +58,7 @@ export function AgendarRetornoModal({ isOpen, onClose, patientName, onConfirm, o
             </Button>
             <Button
               onClick={() => { onConfirm?.(); onClose() }}
-              className="flex-1 h-12 rounded-xl bg-app-primary hover:bg-app-primary-hover text-white font-bold shadow-lg shadow-[var(--app-primary)]/20 flex items-center justify-center gap-2"
+              className="flex-1 h-12 rounded-xl bg-app-primary hover:bg-app-primary-hover text-white font-bold shadow-lg shadow-app-primary/20 flex items-center justify-center gap-2"
             >
               Sim, agendar agora
               <ArrowRight className="h-4 w-4" />

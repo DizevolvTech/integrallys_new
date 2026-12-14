@@ -25,7 +25,7 @@ const ROTULO_UNIDADE: Record<UnidadePrazoRetorno, string> = {
 
 const CHIP = 'rounded-full border px-3 py-1.5 text-xs font-normal transition-all'
 const CHIP_ATIVO = 'border-[var(--app-primary)] bg-app-primary text-white'
-const CHIP_INATIVO = 'border-app-border text-app-text-secondary hover:border-[var(--app-primary)]/40'
+const CHIP_INATIVO = 'border-app-border text-app-text-secondary hover:border-app-primary/40'
 
 /** Define ou edita o prazo de um retorno em aberto: data prevista ou "em N dias/semanas/meses". */
 export function DefinirPrazoModal({ item, onClose, onSalvar }: DefinirPrazoModalProps) {

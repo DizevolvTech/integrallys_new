@@ -74,7 +74,7 @@ export function CancelarCompromissoModal({
               <AlertTriangle className="h-4 w-4" />
               <span>Atenção: esta ação não pode ser desfeita</span>
             </div>
-            <p className="text-[var(--app-danger-text)]/80 dark:text-[var(--app-danger-text)]/80 text-sm leading-relaxed">
+            <p className="text-app-danger-text/80 dark:text-app-danger-text/80 text-sm leading-relaxed">
               O compromisso será marcado como cancelado e removido da agenda pessoal.
             </p>
           </div>

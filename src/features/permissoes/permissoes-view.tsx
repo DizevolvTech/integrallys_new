@@ -780,7 +780,7 @@ export function PermissoesView() {
                   }
                   value={searchFilter}
                   onChange={(event) => setSearchFilter(event.target.value)}
-                  className="h-11 w-full rounded-xl border-app-border bg-app-card pl-11 text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-[var(--app-primary)]/20 dark:bg-app-card-dark dark:text-white dark:placeholder:text-app-text-muted"
+                  className="h-11 w-full rounded-xl border-app-border bg-app-card pl-11 text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-app-primary/20 dark:bg-app-card-dark dark:text-white dark:placeholder:text-app-text-muted"
                 />
               </div>
 
@@ -866,7 +866,7 @@ export function PermissoesView() {
             placeholder="Buscar por nome ou descrição..."
             value={searchFilter}
             onChange={(event) => setSearchFilter(event.target.value)}
-            className="h-11 w-full rounded-xl border-app-border bg-app-card pl-11 text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-[var(--app-primary)]/20 dark:bg-app-card-dark dark:text-white dark:placeholder:text-app-text-muted"
+            className="h-11 w-full rounded-xl border-app-border bg-app-card pl-11 text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-app-primary/20 dark:bg-app-card-dark dark:text-white dark:placeholder:text-app-text-muted"
           />
         </div>
       </div>
@@ -1163,7 +1163,7 @@ export function PermissoesView() {
                         className={`px-3 py-2 rounded-lg text-xs font-normal border transition-all ${
                           active
                             ? 'border-[var(--app-primary)] text-[var(--app-primary)] app-status-info'
-                            : 'border-app-border text-app-text-secondary hover:border-[var(--app-primary)]/40 hover:text-[var(--app-primary)] dark:border-app-border-dark dark:text-white/70'
+                            : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-[var(--app-primary)] dark:border-app-border-dark dark:text-white/70'
                         }`}
                       >
                         {prof.nome}
@@ -1207,7 +1207,7 @@ export function PermissoesView() {
               </DialogDescription>
             </DialogHeader>
             {selectedPermission && (
-              <div className="mt-6 rounded-[18px] border border-[var(--app-danger-bg)] bg-[var(--app-danger-bg)]/45 p-5 dark:bg-[var(--app-danger-bg)]/15">
+              <div className="mt-6 rounded-[18px] border border-[var(--app-danger-bg)] bg-app-danger-bg/45 p-5 dark:bg-app-danger-bg/15">
                 <p className="text-sm font-medium text-[var(--app-danger-text)]">
                   {selectedPermission.perfil} · {selectedPermission.unidadeNome ?? 'Global'}
                 </p>

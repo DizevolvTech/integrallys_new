@@ -402,7 +402,7 @@ export function DreView() {
           <Button
             onClick={handleGenerate}
             disabled={isGenerating}
-            className="flex h-12 min-w-[180px] items-center gap-2 whitespace-nowrap rounded-xl bg-app-primary px-10 font-normal text-white shadow-lg shadow-[var(--app-primary)]/10 hover:bg-app-primary-hover"
+            className="flex h-12 min-w-[180px] items-center gap-2 whitespace-nowrap rounded-xl bg-app-primary px-10 font-normal text-white shadow-lg shadow-app-primary/10 hover:bg-app-primary-hover"
           >
             {isGenerating ? (
               <div className="h-5 w-5 rounded-full border-2 border-white/20 border-t-white animate-spin" />
@@ -526,7 +526,7 @@ export function DreView() {
                 onClick={() => item.expandable && toggleDreItem(item.id)}
                 className={`
                   relative cursor-pointer rounded-2xl border p-6 transition-all
-                  ${item.type === 'result' ? 'border-[var(--app-primary)] bg-app-primary text-white shadow-lg shadow-[var(--app-primary)]/20' : ''}
+                  ${item.type === 'result' ? 'border-[var(--app-primary)] bg-app-primary text-white shadow-lg shadow-app-primary/20' : ''}
                   ${item.type === 'summary' ? 'border-[#94A3B8]/20 bg-[#F1F5F9] dark:border-app-border-dark dark:bg-app-surface-muted' : ''}
                   ${['positive', 'negative', 'neutral'].includes(item.type) ? 'border-app-border bg-app-card hover:bg-app-bg-secondary dark:border-app-border-dark dark:bg-app-card-dark dark:hover:bg-app-hover' : ''}
                   ${item.type === 'total' ? 'border-[#94A3B8]/20 bg-[#F1F5F9] ring-1 ring-[#94A3B8]/10 dark:border-app-border-dark dark:bg-app-hover dark:ring-app-border-dark/60' : ''}

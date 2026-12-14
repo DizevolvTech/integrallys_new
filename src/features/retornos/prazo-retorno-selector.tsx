@@ -57,7 +57,7 @@ export function PrazoRetornoSelector({ value, onChange, idPrefix = 'prazo-retorn
             className={`px-3 py-1.5 rounded-full text-xs font-normal border transition-all ${
               value.tipo === item.id
                 ? 'bg-app-primary border-[var(--app-primary)] text-white'
-                : 'border-app-border text-app-text-secondary hover:border-[var(--app-primary)]/40 hover:text-[var(--app-primary)]'
+                : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-[var(--app-primary)]'
             }`}
           >
             {item.label}

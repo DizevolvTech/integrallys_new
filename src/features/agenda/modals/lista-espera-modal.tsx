@@ -291,7 +291,7 @@ export function ListaEsperaModal({ isOpen, onClose, patients = [], onSave, onAge
 
             <TabsContent value="queue">
               {error && (
-                <p className="rounded-lg border border-[var(--app-danger-text)]/30 bg-red-50 px-3 py-2 text-xs text-[var(--app-danger-text)] dark:bg-red-900/20">
+                <p className="rounded-lg border border-app-danger-text/30 bg-red-50 px-3 py-2 text-xs text-[var(--app-danger-text)] dark:bg-red-900/20">
                   {error}
                 </p>
               )}

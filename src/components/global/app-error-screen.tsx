@@ -60,7 +60,7 @@ export function AppErrorScreen({
             {onRetry ? (
               <Button
                 onClick={onRetry}
-                className="rounded-2xl px-6 py-3 text-sm font-medium shadow-lg shadow-[var(--app-primary)]/20 transition-transform duration-200 hover:-translate-y-0.5"
+                className="rounded-2xl px-6 py-3 text-sm font-medium shadow-lg shadow-app-primary/20 transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <RefreshCcw className="mr-2 h-4 w-4" />
                 Tentar novamente

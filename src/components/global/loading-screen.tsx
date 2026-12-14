@@ -20,7 +20,7 @@ export function LoadingScreen() {
         </div>
 
         <div className="animate-in zoom-in duration-500 mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-app-primary/10 ring-1 ring-app-primary/15">
-          <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-[var(--app-primary)]/20 border-t-[var(--app-primary)]" />
+          <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-app-primary/20 border-t-[var(--app-primary)]" />
         </div>
 
         <p className="animate-in fade-in slide-in-from-top-2 duration-500 mt-6 text-xs font-semibold uppercase tracking-[0.35em] text-[var(--app-primary)]">

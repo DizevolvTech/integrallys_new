@@ -66,7 +66,7 @@ const normalizeStatus = (value?: string): 'Ativo' | 'Inativo' =>
 const capitalize = (value: string) =>
     value.length ? value.charAt(0).toUpperCase() + value.slice(1) : value
 
-const modalSelectTriggerClassName = 'h-11 rounded-xl border-app-border bg-app-card text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-[var(--app-primary)]/20 dark:bg-app-card-dark dark:border-app-border-dark dark:text-white'
+const modalSelectTriggerClassName = 'h-11 rounded-xl border-app-border bg-app-card text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-app-primary/20 dark:bg-app-card-dark dark:border-app-border-dark dark:text-white'
 const ROLE_LABELS: Record<UserRole, string> = {
     master: 'Master',
     admin: 'Administrador',
@@ -360,7 +360,7 @@ export function UsuarioModal({ isOpen, onClose, user, mode, scope, onSave }: Usu
                                         className={`px-3 py-2 rounded-lg text-xs font-normal border transition-all ${
                                             active
                                                 ? 'border-[var(--app-primary)] text-[var(--app-primary)] app-status-info'
-                                                : 'border-app-border text-app-text-secondary hover:border-[var(--app-primary)]/40 hover:text-[var(--app-primary)]'
+                                                : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-[var(--app-primary)]'
                                         }`}
                                     >
                                         {prof.nome}
@@ -397,7 +397,7 @@ export function UsuarioModal({ isOpen, onClose, user, mode, scope, onSave }: Usu
                                             className={`px-3 py-2 rounded-lg text-xs font-normal border transition-all ${
                                                 active
                                                     ? 'border-[var(--app-primary)] text-[var(--app-primary)] app-status-info'
-                                                    : 'border-app-border text-app-text-secondary hover:border-[var(--app-primary)]/40 hover:text-[var(--app-primary)]'
+                                                    : 'border-app-border text-app-text-secondary hover:border-app-primary/40 hover:text-[var(--app-primary)]'
                                             }`}
                                         >
                                             {prof.nome}
@@ -475,14 +475,14 @@ export function UsuarioModal({ isOpen, onClose, user, mode, scope, onSave }: Usu
                 {selectedProfile === 'especialista' && (
                     <div className="px-6 py-4 space-y-4">
                         <div className="pt-4 border-t border-app-border dark:border-app-border-dark animate-in fade-in slide-in-from-top-2">
-                            <div className="bg-app-primary/5 dark:app-status-info border border-[var(--app-primary)]/10 dark:border-[var(--app-primary)]/20 rounded-[12px] p-4 space-y-4">
+                            <div className="bg-app-primary/5 dark:app-status-info border border-app-primary/10 dark:border-app-primary/20 rounded-[12px] p-4 space-y-4">
                                 <div className="flex items-start gap-3">
                                     <div className="app-status-info dark:bg-app-primary/30 p-2 rounded-full shrink-0">
                                         <ShieldCheck className="h-5 w-5 text-[var(--app-primary)] dark:text-[#4da885]" />
                                     </div>
                                     <div className="space-y-1">
                                         <h4 className="text-sm font-normal text-[var(--app-primary)] dark:text-[#white]">Validação jurídica ICP-Brasil</h4>
-                                        <p className="text-xs text-[var(--app-primary)]/80 dark:text-[#4da885]/80 leading-relaxed">
+                                        <p className="text-xs text-app-primary/80 dark:text-[#4da885]/80 leading-relaxed">
                                             Para especialistas, é obrigatório o envio do certificado digital para assinatura de documentos com validade jurídica.
                                         </p>
                                     </div>
@@ -491,7 +491,7 @@ export function UsuarioModal({ isOpen, onClose, user, mode, scope, onSave }: Usu
                                 <div className="space-y-2">
                                     <Label className="text-sm font-normal text-app-text-primary dark:text-white">Upload do certificado (.pfx, .cer ou .pdf)</Label>
                                     <div
-                                        className={`border-2 border-dashed transition-colors rounded-[12px] p-6 text-center cursor-pointer bg-app-card dark:bg-app-bg-dark relative ${selectedFile ? 'border-[var(--app-primary)] dark:border-[#4da885]' : 'border-app-border dark:border-app-border-dark hover:border-[var(--app-primary)]/50 dark:hover:border-[var(--app-primary)]'}`}
+                                        className={`border-2 border-dashed transition-colors rounded-[12px] p-6 text-center cursor-pointer bg-app-card dark:bg-app-bg-dark relative ${selectedFile ? 'border-[var(--app-primary)] dark:border-[#4da885]' : 'border-app-border dark:border-app-border-dark hover:border-app-primary/50 dark:hover:border-[var(--app-primary)]'}`}
                                     >
                                         <input
                                             type="file"

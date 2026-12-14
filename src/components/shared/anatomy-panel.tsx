@@ -105,7 +105,7 @@ export function AnatomyPanel({ sexo }: AnatomyPanelProps = {}) {
             <p className="truncate text-sm font-semibold text-app-text-primary dark:text-white">
               {pickedObject.objectId.replace(/-/g, " ").replace(/_/g, " ")}
             </p>
-            <Badge className="mt-1 bg-app-info-bg text-xs text-app-info-text dark:bg-[var(--app-primary)]/20 dark:text-blue-300">
+            <Badge className="mt-1 bg-app-info-bg text-xs text-app-info-text dark:bg-app-primary/20 dark:text-blue-300">
               {pickedObject.objectId}
             </Badge>
           </div>

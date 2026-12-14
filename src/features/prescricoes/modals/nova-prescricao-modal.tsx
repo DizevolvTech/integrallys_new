@@ -380,7 +380,7 @@ export function NovaPrescricaoModal({ isOpen, onClose, onSave }: NovaPrescricaoM
                 </div>
               </div>
             ) : (
-              <div className="rounded-integrallys-lg border border-[var(--app-primary)]/20 bg-app-primary/5 dark:bg-app-primary/10 p-4 flex items-center justify-between gap-4">
+              <div className="rounded-integrallys-lg border border-app-primary/20 bg-app-primary/5 dark:bg-app-primary/10 p-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="h-10 w-10 rounded-full app-status-info dark:app-status-info flex items-center justify-center shrink-0">
                     <Check className="h-5 w-5 text-[var(--app-primary)]" />

@@ -448,7 +448,7 @@ function GestorDashboard({
             <span className="text-xs font-normal uppercase tracking-widest text-app-text-muted">Período:</span>
             <span className="text-sm font-normal text-app-text-primary dark:text-white">Este mês</span>
           </div>
-          <Button asChild className="h-11 rounded-xl px-6 text-white shadow-lg shadow-[var(--app-text-primary)]/10">
+          <Button asChild className="h-11 rounded-xl px-6 text-white shadow-lg shadow-app-text-primary/10">
             <Link href="/financeiro">
               <Plus size={18} />
               Novo lançamento

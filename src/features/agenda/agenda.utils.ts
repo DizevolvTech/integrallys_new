@@ -241,7 +241,7 @@ export function getStatusButtonTone(status: string) {
     case 'Check-out':
       return 'bg-emerald-600'
     case 'Em Atraso':
-      return 'bg-amber-500 text-app-text-primary'
+      return 'bg-amber-500 text-slate-900'
     case 'Cancelado':
       return 'bg-[var(--app-danger-text)]'
     case 'Concluído':
@@ -288,7 +288,7 @@ export function getStatusCardTone(status: string) {
 export function getStatusBadgeTone(status: string): string {
   const s = normalizeAgendaStatus(status)
   const isAmber = s === 'Em Atraso'
-  return `bg-transparent ${isAmber ? 'text-app-text-primary' : 'text-white'} border-none font-normal`
+  return `bg-transparent ${isAmber ? 'text-slate-900' : 'text-white'} border-none font-normal`
 }
 
 export function filterAgendaItemsByStatus(items: AgendaSlot[], filter: string) {

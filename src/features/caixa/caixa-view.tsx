@@ -890,7 +890,7 @@ export function CaixaView() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <div className="rounded-[12px] border border-[var(--app-primary)]/30 bg-app-primary/5 p-4">
+                  <div className="rounded-[12px] border border-app-primary/30 bg-app-primary/5 p-4">
                     <p className="text-xs text-app-text-secondary dark:text-white/60">Transferido ao cofre</p>
                     <p className="text-lg font-normal text-app-text-primary dark:text-white">
                       R$ {resumoFechamento.valorTransferido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}

@@ -483,7 +483,7 @@ export function PrescricoesView() {
             </Button>
             <Button
               onClick={() => setIsNovaVendaModalOpen(true)}
-              className="h-11 px-6 bg-app-primary hover:bg-app-primary-hover text-white font-bold rounded-xl flex items-center gap-2 shadow-lg shadow-[var(--app-primary)]/20 transition-all active:scale-95"
+              className="h-11 px-6 bg-app-primary hover:bg-app-primary-hover text-white font-bold rounded-xl flex items-center gap-2 shadow-lg shadow-app-primary/20 transition-all active:scale-95"
             >
               <Plus className="h-4 w-4" />
               Nova Prescrição/Vendas
@@ -589,7 +589,7 @@ export function PrescricoesView() {
           <Card
             className={`shadow-sm border-app-border dark:border-app-border-dark cursor-pointer hover:shadow-md transition-shadow ${
               statusFilter === 'Ativa'
-                ? 'ring-2 ring-[var(--app-success-text)]/40 border-[var(--app-success-text)]/60'
+                ? 'ring-2 ring-app-success-text/40 border-app-success-text/60'
                 : ''
             }`}
           >
@@ -615,7 +615,7 @@ export function PrescricoesView() {
           <Card
             className={`shadow-sm border-app-border dark:border-app-border-dark cursor-pointer hover:shadow-md transition-shadow ${
               statusFilter === 'Vencida'
-                ? 'ring-2 ring-[var(--app-warning-text)]/40 border-[var(--app-warning-text)]/60'
+                ? 'ring-2 ring-app-warning-text/40 border-app-warning-text/60'
                 : ''
             }`}
           >
@@ -641,7 +641,7 @@ export function PrescricoesView() {
           <Card
             className={`shadow-sm border-app-border dark:border-app-border-dark cursor-pointer hover:shadow-md transition-shadow ${
               statusFilter === 'Convertida'
-                ? 'ring-2 ring-[var(--app-info-text)]/40 border-[var(--app-info-text)]/60'
+                ? 'ring-2 ring-app-info-text/40 border-app-info-text/60'
                 : ''
             }`}
           >

@@ -223,7 +223,7 @@ export function Sidebar({ isOpen, onClose, items }: SidebarProps) {
                       text-left transition-all duration-200 group
                       ${
                         isActive
-                          ? 'bg-app-primary text-white shadow-md shadow-[var(--app-primary)]/20'
+                          ? 'bg-app-primary text-white shadow-md shadow-app-primary/20'
                           : 'text-app-text-secondary hover:bg-app-bg-secondary hover:text-app-text-primary dark:text-white/60 dark:hover:bg-app-hover dark:hover:text-white'
                       }
                     `}

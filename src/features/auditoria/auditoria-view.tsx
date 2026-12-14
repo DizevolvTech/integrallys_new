@@ -139,7 +139,7 @@ export function AuditoriaView() {
               type="date"
               value={filters.dataInicial}
               onChange={(event) => setFilters((prev) => ({ ...prev, dataInicial: event.target.value }))}
-              className="h-11 rounded-xl border-app-border bg-app-card text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-[var(--app-primary)]/20 dark:border-app-border-dark dark:bg-app-card-dark dark:text-white"
+              className="h-11 rounded-xl border-app-border bg-app-card text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-app-primary/20 dark:border-app-border-dark dark:bg-app-card-dark dark:text-white"
             />
           </div>
 
@@ -149,14 +149,14 @@ export function AuditoriaView() {
               type="date"
               value={filters.dataFinal}
               onChange={(event) => setFilters((prev) => ({ ...prev, dataFinal: event.target.value }))}
-              className="h-11 rounded-xl border-app-border bg-app-card text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-[var(--app-primary)]/20 dark:border-app-border-dark dark:bg-app-card-dark dark:text-white"
+              className="h-11 rounded-xl border-app-border bg-app-card text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-app-primary/20 dark:border-app-border-dark dark:bg-app-card-dark dark:text-white"
             />
           </div>
 
           <div className="space-y-2">
             <Label className="text-sm font-normal text-app-text-primary dark:text-white">Ação</Label>
             <Select value={filters.acao} onValueChange={(value) => setFilters((prev) => ({ ...prev, acao: value }))}>
-              <SelectTrigger className="h-11 rounded-xl border-app-border bg-app-card text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-[var(--app-primary)]/20 dark:border-app-border-dark dark:bg-app-card-dark dark:text-white">
+              <SelectTrigger className="h-11 rounded-xl border-app-border bg-app-card text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-app-primary/20 dark:border-app-border-dark dark:bg-app-card-dark dark:text-white">
                 <SelectValue preferPlaceholder placeholder="Todos" />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-app-border shadow-lg dark:border-app-border-dark dark:bg-app-card-dark">
@@ -171,7 +171,7 @@ export function AuditoriaView() {
           <div className="space-y-2">
             <Label className="text-sm font-normal text-app-text-primary dark:text-white">Módulo</Label>
             <Select value={filters.modulo} onValueChange={(value) => setFilters((prev) => ({ ...prev, modulo: value }))}>
-              <SelectTrigger className="h-11 rounded-xl border-app-border bg-app-card text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-[var(--app-primary)]/20 dark:border-app-border-dark dark:bg-app-card-dark dark:text-white">
+              <SelectTrigger className="h-11 rounded-xl border-app-border bg-app-card text-sm font-normal shadow-sm transition-all focus:border-[var(--app-primary)] focus:ring-app-primary/20 dark:border-app-border-dark dark:bg-app-card-dark dark:text-white">
                 <SelectValue preferPlaceholder placeholder="Todos os módulos" />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-app-border shadow-lg dark:border-app-border-dark dark:bg-app-card-dark">

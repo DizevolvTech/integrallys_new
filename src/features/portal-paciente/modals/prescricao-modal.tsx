@@ -88,7 +88,7 @@ export function PrescricaoModal({ isOpen, onClose, selectedDoc }: PrescricaoModa
               <p className="text-lg md:text-xl text-app-text-primary dark:text-white font-medium">{selectedDoc.tipo}</p>
               <p className="text-sm md:text-base text-app-text-muted">Validade: {selectedDoc.validade}</p>
             </div>
-            <div className="bg-app-bg-secondary dark:bg-[var(--app-card-dark)] border border-app-border dark:border-[var(--app-primary)]/20 rounded-xl p-4 md:p-8 mb-8">
+            <div className="bg-app-bg-secondary dark:bg-[var(--app-card-dark)] border border-app-border dark:border-app-primary/20 rounded-xl p-4 md:p-8 mb-8">
               <p className="text-app-text-muted mb-4 text-xs md:text-sm uppercase tracking-wide font-semibold">Conteúdo do documento</p>
               <p className="leading-relaxed text-base md:text-lg text-app-text-primary dark:text-white/80">
                 Documento clínico emitido por {selectedDoc.profissional}. Esta visualização segue o mesmo fluxo do portal do paciente no sistema original.

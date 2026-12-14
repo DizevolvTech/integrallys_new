@@ -278,7 +278,7 @@ export function NovaVendaModal({
                       Paciente
                     </Label>
                     <Select value={selectedPatientId} onValueChange={setSelectedPatientId}>
-                      <SelectTrigger className="h-12 rounded-xl bg-app-bg-secondary dark:bg-app-surface-muted border-app-border dark:border-app-border-dark focus:ring-[var(--app-primary)]/20 text-app-text-primary dark:text-white font-medium">
+                      <SelectTrigger className="h-12 rounded-xl bg-app-bg-secondary dark:bg-app-surface-muted border-app-border dark:border-app-border-dark focus:ring-app-primary/20 text-app-text-primary dark:text-white font-medium">
                         <SelectValue preferPlaceholder placeholder="Selecione o paciente..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -304,7 +304,7 @@ export function NovaVendaModal({
                       Vendedor
                     </Label>
                     <Select value={selectedSellerId} onValueChange={setSelectedSellerId}>
-                      <SelectTrigger className="h-12 rounded-xl bg-app-bg-secondary dark:bg-app-surface-muted border-app-border dark:border-app-border-dark focus:ring-[var(--app-primary)]/20 text-app-text-primary dark:text-white font-medium">
+                      <SelectTrigger className="h-12 rounded-xl bg-app-bg-secondary dark:bg-app-surface-muted border-app-border dark:border-app-border-dark focus:ring-app-primary/20 text-app-text-primary dark:text-white font-medium">
                         <SelectValue preferPlaceholder placeholder="Profissional responsável" />
                       </SelectTrigger>
                       <SelectContent>

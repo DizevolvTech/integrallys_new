@@ -461,7 +461,7 @@ export function NovoPacienteModal({ isOpen, onClose, unitOptions, lockUnitSelect
                                 <div className="grid grid-cols-1 md:grid-cols-6 gap-x-5 gap-y-5">
                                     <div className="md:col-span-4 space-y-2">
                                         <Label htmlFor="nome" className="text-xs font-bold text-[var(--app-text-primary)] dark:text-white/70 uppercase tracking-tight">Nome completo <span className="text-[var(--app-danger-text)]" aria-hidden="true">*</span></Label>
-                                        <Input id="nome" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} className="h-11 rounded-xl focus:ring-2 focus:ring-[var(--app-primary)]/20 transition-all border-app-border dark:border-app-border-dark" required aria-required="true" />
+                                        <Input id="nome" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} className="h-11 rounded-xl focus:ring-2 focus:ring-app-primary/20 transition-all border-app-border dark:border-app-border-dark" required aria-required="true" />
                                     </div>
                                     <div className="md:col-span-2 space-y-2">
                                         <Label htmlFor="cpf" className="text-xs font-bold text-[var(--app-text-primary)] dark:text-white/70 uppercase tracking-tight">CPF <span className="text-[var(--app-danger-text)]" aria-hidden="true">*</span></Label>

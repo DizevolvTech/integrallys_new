@@ -792,7 +792,7 @@ export function ProfissionalModal({
                           className={cn(
                             'rounded-xl border p-3 transition-colors',
                             cfg.ativo
-                              ? 'border-[var(--app-primary)]/40 bg-app-bg-secondary dark:bg-app-hover'
+                              ? 'border-app-primary/40 bg-app-bg-secondary dark:bg-app-hover'
                               : 'border-app-border dark:border-app-border-dark',
                           )}
                         >
