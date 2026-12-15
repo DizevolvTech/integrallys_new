@@ -57,6 +57,8 @@ import { SignaturePad } from '@/components/shared/signature-pad'
 import { PacienteCadastroCard } from '@/components/shared/paciente-cadastro-card'
 import { AnatomyPanel } from '@/components/shared/anatomy-panel'
 import { HistoricoConsultasAnteriores } from './components/historico-consultas-anteriores'
+import { UltimoTratamentoCard } from './components/ultimo-tratamento-card'
+import { bloqueioDoPulo } from './ultimo-tratamento'
 import { LabelEditorModal } from './components/label-editor-modal'
 import { useRolarAoTopo } from './use-rolar-ao-topo'
 import type { LabelData } from './components/label-editor-modal'
@@ -161,7 +163,8 @@ const DOCUMENT_TYPES: DocumentTemplate[] = [
 
 // ─── Progress Bar ─────────────────────────────────────────────────────────────
 
-function ProgressBar({ currentStep }: { currentStep: number }) {
+// #3156: cada número leva direto à etapa (ex.: da Prescrição ao 1 para ver o Histórico de Consultas Anteriores).
+function ProgressBar({ currentStep, onStepClick }: { currentStep: number; onStepClick: (step: number) => void }) {
   const pct = ((currentStep - 1) / (STEPS.length - 1)) * 100
   return (
     <div className="bg-app-card dark:bg-app-card-dark p-4 sm:p-6 rounded-integrallys-lg shadow-sm border border-app-border dark:border-app-border-dark overflow-hidden">
@@ -178,23 +181,29 @@ function ProgressBar({ currentStep }: { currentStep: number }) {
           const isCompleted = currentStep > step.id
           const isActive = currentStep === step.id
           return (
-            <div
+            <button
+              type="button"
               key={step.id}
-              className="relative z-10 flex flex-col items-center gap-2 bg-app-card dark:bg-app-card-dark px-1 sm:px-4 min-w-0"
+              onClick={() => onStepClick(step.id)}
+              aria-label={`Etapa ${step.id}: ${step.label}`}
+              aria-current={isActive ? 'step' : undefined}
+              title={isActive ? step.label : `Ir para ${step.label}`}
+              data-testid={`etapa-${step.id}`}
+              className="group relative z-10 flex flex-col items-center gap-2 bg-app-card dark:bg-app-card-dark px-1 sm:px-4 min-w-0 cursor-pointer rounded-integrallys focus:outline-none focus-visible:ring-2 focus-visible:ring-app-primary/40"
             >
-              <div
-                className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-normal border-2 transition-all ${
+              <span
+                className={`w-11 h-11 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-normal border-2 transition-all group-hover:scale-105 ${
                   isCompleted || isActive
                     ? 'bg-app-primary border-[var(--app-primary)] text-white'
-                    : 'bg-app-bg-secondary border-app-border dark:border-app-border-dark text-app-text-muted dark:bg-app-hover'
+                    : 'bg-app-bg-secondary border-app-border dark:border-app-border-dark text-app-text-muted dark:bg-app-hover group-hover:border-[var(--app-primary)]'
                 }`}
               >
                 {isCompleted ? <Check className="h-5 w-5 stroke-[3]" /> : step.id}
-              </div>
-              <span className={`text-[10px] sm:text-xs font-normal ${isActive ? 'text-app-primary' : 'hidden sm:inline text-app-text-muted'}`}>
+              </span>
+              <span className={`text-[10px] sm:text-xs font-normal ${isActive ? 'text-app-primary' : 'hidden sm:inline text-app-text-muted group-hover:text-app-primary'}`}>
                 {step.label}
               </span>
-            </div>
+            </button>
           )
         })}
       </div>
@@ -347,7 +356,9 @@ function AnamneseSection({ onCancel, onNext }: { onCancel: () => void; onNext: (
       {pacienteId && <BioimpedanciaPacienteCard pacienteId={pacienteId} titulo="Medições anteriores da balança" />}
 
       {/* #2242: o especialista olha as consultas anteriores dele antes de avaliar */}
-      <HistoricoConsultasAnteriores />
+      <div id="historico-consultas-anteriores" className="scroll-mt-4">
+        <HistoricoConsultasAnteriores />
+      </div>
 
       {/* Conditional content */}
       {anamneseType === 'consulta' ? (
@@ -754,6 +765,9 @@ function PrescricaoSection({ onBack, onNext }: { onBack: () => void; onNext: () 
         <h2 className="text-xl font-normal text-app-text-primary dark:text-white">Prescrição de Medicamentos/Suplementos</h2>
         <p className="text-app-text-muted">Selecione medicamentos do estoque e defina a posologia</p>
       </div>
+
+      {/* #3156: o que o paciente usou desde a última consulta, antes de escolher os produtos de hoje */}
+      <UltimoTratamentoCard />
 
       {/* Busca no estoque (em cima) */}
       <div className="space-y-3">
@@ -1457,6 +1471,29 @@ function AtendimentoInner({ onBack, onFinalize }: { onBack: () => void; onFinali
   const finalizandoRef = useRef(false)
   const raizRef = useRef<HTMLDivElement>(null)
   useRolarAoTopo(raizRef, currentStep)
+  // Pelo número 1 do indicador, a Anamnese abre já no Histórico de Consultas Anteriores (#3156).
+  const [rolarParaHistorico, setRolarParaHistorico] = useState(0)
+  useEffect(() => {
+    if (!rolarParaHistorico) return
+    // Depois da rolagem ao topo da troca de etapa (useRolarAoTopo repete aos 250 ms).
+    const t = setTimeout(() => {
+      document.getElementById('historico-consultas-anteriores')?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }, 320)
+    return () => clearTimeout(t)
+  }, [rolarParaHistorico])
+
+  const irParaEtapa = (alvo: number) => {
+    if (alvo === currentStep) return
+    const bloqueio = bloqueioDoPulo(currentStep, alvo, prescritos)
+    if (bloqueio) {
+      toast.error(bloqueio)
+      const semPosologia = prescritos.find((item) => !item.posologia.trim())
+      if (currentStep === 3 && semPosologia) document.getElementById(`posologia-${semPosologia.id}`)?.focus()
+      return
+    }
+    setCurrentStep(alvo)
+    if (alvo === 1) setRolarParaHistorico((n) => n + 1)
+  }
 
   const handleNext = () => {
     if (currentStep < 5) setCurrentStep(currentStep + 1)
@@ -1565,7 +1602,7 @@ function AtendimentoInner({ onBack, onFinalize }: { onBack: () => void; onFinali
       </div>
 
       {/* Progress bar */}
-      <ProgressBar currentStep={currentStep} />
+      <ProgressBar currentStep={currentStep} onStepClick={irParaEtapa} />
 
       {/* Section content */}
       <div className="bg-app-card dark:bg-app-card-dark p-8 rounded-integrallys-lg shadow-sm border border-app-border dark:border-app-border-dark">
