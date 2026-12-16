@@ -43,12 +43,24 @@ export function validarNovoLancamento(
       ? body.numeroDocumento.trim().slice(0, 60)
       : null
 
+  const parcelas = gerarParcelas({ valorTotal: valor, parcelas: solicitadas, primeiroVencimento: vencimento })
+  // #3170: "Gerar parcelas" deixa ajustar o vencimento de cada parcela antes de salvar.
+  if (body.vencimentosParcelas != null) {
+    const lista = body.vencimentosParcelas
+    if (!Array.isArray(lista) || lista.length !== parcelas.length || !lista.every(isIsoDate)) {
+      return { ok: false, error: 'Vencimento de parcela inválido', code: 'INVALID_VENCIMENTO_PARCELA' }
+    }
+    lista.forEach((data, index) => {
+      parcelas[index].vencimento = data
+    })
+  }
+
   return {
     ok: true,
     data: {
       emissao,
-      vencimento,
-      parcelas: gerarParcelas({ valorTotal: valor, parcelas: solicitadas, primeiroVencimento: vencimento }),
+      vencimento: parcelas[0].vencimento,
+      parcelas,
       numeroDocumento,
       categoriaDreId: uuidOuNulo(body.categoriaDreId),
       vinculos: {
@@ -58,4 +70,23 @@ export function validarNovoLancamento(
       },
     },
   }
+}
+
+/**
+ * Data do lançamento vinda da tela (#3170): ISO, aaaa-mm-dd ou dd/mm/aaaa [hh:mm] (formato que a lista
+ * mostra). Data que não dá para ler devolve undefined, e a gravação mantém a data que já está no banco;
+ * antes, new Date('15/11/2026 10:00').toISOString() lançava erro e o Marcar como pago dava Erro 500.
+ */
+export function dataLancamentoDoCorpo(valor: unknown): string | undefined {
+  if (typeof valor !== 'string' || !valor.trim()) return undefined
+  const texto = valor.trim()
+  const br = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:[ ,T]+(\d{2}):(\d{2}))?/)
+  if (br) {
+    const [, dia, mes, ano, hora = '12', minuto = '00'] = br
+    if (!isIsoDate(`${ano}-${mes}-${dia}`)) return undefined
+    return new Date(`${ano}-${mes}-${dia}T${hora}:${minuto}:00-03:00`).toISOString()
+  }
+  if (isIsoDate(texto)) return new Date(`${texto}T12:00:00-03:00`).toISOString()
+  const data = new Date(texto)
+  return Number.isNaN(data.getTime()) ? undefined : data.toISOString()
 }

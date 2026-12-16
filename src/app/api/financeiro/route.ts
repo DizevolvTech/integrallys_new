@@ -6,6 +6,7 @@ import { authErrorResponse, getRequestAuth, getScopedUnitId, isScopedRole } from
 import { hojeClinica } from '@/lib/recebimento-agendamento'
 import { isIsoDate } from '@/lib/financeiro-parcelas'
 import { situacaoLancamento } from '@/lib/financeiro-situacao'
+import { dataLancamentoDoCorpo } from '@/lib/financeiro-lancamento-input'
 import { criarContas } from './criar-contas'
 
 // Item 9b — campos novos do lançamento (catálogo/conta/beneficiário/parcelas).
@@ -85,10 +86,7 @@ export async function POST(request: NextRequest) {
   }
 
   const tipo = body.tipo === 'despesa' ? 'despesa' : 'receita'
-  const dataLancamento =
-    typeof body.data === 'string' && body.data.trim() !== ''
-      ? new Date(body.data).toISOString()
-      : new Date().toISOString()
+  const dataLancamento = dataLancamentoDoCorpo(body.data) ?? new Date().toISOString()
   const scopedUnit = await getScopedUnitId(session)
   if (scopedUnit.error) {
     return supabaseErrorResponse(scopedUnit.error, 'Falha ao salvar lançamento financeiro')
@@ -152,10 +150,8 @@ export async function PUT(request: NextRequest) {
   }
 
   const tipo = body.tipo === 'despesa' ? 'despesa' : 'receita'
-  const dataLancamento =
-    typeof body.data === 'string' && body.data.trim() !== ''
-      ? new Date(body.data).toISOString()
-      : new Date().toISOString()
+  // Data ilegível (ex.: dd/mm/aaaa hh:mm da lista) mantém a do banco, em vez de Erro 500 (#3170).
+  const dataLancamento = dataLancamentoDoCorpo(body.data)
   const scopedUnit = await getScopedUnitId(session)
   if (scopedUnit.error) {
     return supabaseErrorResponse(scopedUnit.error, 'Falha ao atualizar lançamento financeiro')
@@ -193,7 +189,7 @@ export async function PUT(request: NextRequest) {
       valor: body.valor,
       tipo,
       data_lancamento: dataLancamento,
-      competencia: dataLancamento.slice(0, 10),
+      competencia: dataLancamento?.slice(0, 10),
       metodo: body.metodo ?? null,
       status: body.status ?? 'Pendente',
       observacoes: body.observacoes ?? null,

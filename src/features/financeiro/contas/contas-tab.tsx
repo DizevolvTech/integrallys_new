@@ -10,6 +10,7 @@ import { ContasCards } from './contas-cards'
 import { ContasFiltros } from './contas-filtros'
 import { ContasTabela } from './contas-tabela'
 import { NovaContaModal } from './nova-conta-modal'
+import { PagarDespesaModal } from './pagar-despesa-modal'
 import { useContas, type ContaItem } from './use-contas'
 
 export type AcaoConta = 'ver' | 'editar' | 'liquidar' | 'excluir'
@@ -29,6 +30,7 @@ interface Props {
 export function ContasTab({ tipo, lancamentos, refreshSignal, novaContaOpen, onNovaContaClose, onChanged, onAcao }: Props) {
   const contas = useContas(tipo)
   const [anexosDe, setAnexosDe] = useState<ContaItem | null>(null)
+  const [pagando, setPagando] = useState<ContaItem | null>(null)
   const primeira = useRef(true)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: só reage ao sinal de atualização
@@ -86,7 +88,7 @@ export function ContasTab({ tipo, lancamentos, refreshSignal, novaContaOpen, onN
             itens={contas.contas}
             onVisualizar={agir('ver')}
             onEditar={agir('editar')}
-            onLiquidar={agir('liquidar')}
+            onLiquidar={tipo === 'despesa' ? setPagando : agir('liquidar')}
             onExcluir={agir('excluir')}
             onAnexos={setAnexosDe}
           />
@@ -98,6 +100,15 @@ export function ContasTab({ tipo, lancamentos, refreshSignal, novaContaOpen, onN
         opcoes={contas.opcoes}
         onClose={onNovaContaClose}
         onSaved={() => {
+          void contas.reload()
+          onChanged()
+        }}
+      />
+      <PagarDespesaModal
+        conta={pagando}
+        opcoes={contas.opcoes}
+        onClose={() => setPagando(null)}
+        onPaid={() => {
           void contas.reload()
           onChanged()
         }}

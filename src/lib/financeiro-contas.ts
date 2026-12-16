@@ -95,7 +95,11 @@ export function mapLancamentoConta(
     pessoa: row.beneficiario ? String(row.beneficiario) : null,
     numeroDocumento: row.numero_documento ? String(row.numero_documento) : null,
     parcela: total > 1 ? `${Number(row.parcela_atual ?? 1)}/${total}` : null,
-    forma: (formaId && ctx.formas.get(formaId)) || (row.metodo ? String(row.metodo) : 'Não informada'),
+    // Pago pelo Marcar como pago (#3170): "Forma · conta ou caixa" de onde saiu o dinheiro.
+    forma:
+      (situacao === 'liquidado' && typeof row.metodo === 'string' && row.metodo.includes(' · ') && row.metodo) ||
+      (formaId && ctx.formas.get(formaId)) ||
+      (row.metodo ? String(row.metodo) : 'Não informada'),
     emissao: dia(row.data_emissao) ?? dia(row.data_lancamento),
     vencimento: dia(row.vencimento),
     dataReferencia: referencia,
@@ -230,5 +234,21 @@ export function filtrarRecebimentosCaixa(
       if (!id || (id !== filtros.formaId && !formasEquivalentes.has(id))) return false
     }
     return !busca || item.descricao.toLowerCase().includes(busca)
+  })
+}
+
+const ORDEM_PAGAMENTO: Record<string, number> = { atrasado: 0, a_vencer: 1, liquidado: 2, cancelado: 3 }
+
+/**
+ * Ordem da lista de Pagamentos (#3170): primeiro o que está atrasado (o mais antigo no topo), depois o
+ * que vai vencer (o mais próximo primeiro), depois os pagos (o mais recente primeiro) e os cancelados.
+ */
+export function ordenarPagamentos(itens: ContaItem[]): ContaItem[] {
+  return [...itens].sort((a, b) => {
+    const grupo = (ORDEM_PAGAMENTO[a.situacao] ?? 9) - (ORDEM_PAGAMENTO[b.situacao] ?? 9)
+    if (grupo !== 0) return grupo
+    const crescente = a.situacao === 'atrasado' || a.situacao === 'a_vencer'
+    const cmp = a.dataReferencia.localeCompare(b.dataReferencia)
+    return crescente ? cmp : -cmp
   })
 }

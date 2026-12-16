@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import {
   filtrarRecebimentosCaixa,
   filtrarSaldos,
+  ordenarPagamentos,
   mapLancamentoConta,
   recebimentoCaixaConta,
   saldoAgendamentoConta,
@@ -204,6 +205,8 @@ export async function buscarContas(ctx: Contexto, filtros: FiltrosContas, recort
   const tipoFiltro = catalogo.tipos.get(filtros.formaId)
   const equivalentes = new Set([...catalogo.tipos].filter(([, t]) => tipoFiltro && t === tipoFiltro).map(([id]) => id))
   const caixaFiltrado = filtrarRecebimentosCaixa(caixa.itens, filtros, equivalentes)
-  const itens = [...lanc.itens, ...saldosFiltrados, ...caixaFiltrado].sort((a, b) => b.dataReferencia.localeCompare(a.dataReferencia))
+  const todos = [...lanc.itens, ...saldosFiltrados, ...caixaFiltrado]
+  // #3170: Recebimentos seguem do mais novo para o mais antigo; Pagamentos começam pelo que está atrasado.
+  const itens = receita ? todos.sort((a, b) => b.dataReferencia.localeCompare(a.dataReferencia)) : ordenarPagamentos(todos)
   return { error: null, itens, formas }
 }

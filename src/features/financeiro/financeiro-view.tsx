@@ -75,23 +75,14 @@ export function FinanceiroView() {
   const contasTab = tab === 'recebimentos' || tab === 'pagamentos'
   // biome-ignore lint/correctness/useExhaustiveDependencies: recarrega as contas sempre que a lista de lançamentos muda
   useEffect(() => setRefreshSignal((atual) => atual + 1), [financeiro.data])
-  const recarregarContas = () => setRefreshSignal((atual) => atual + 1)
 
   const handleAcaoConta = (acao: AcaoConta, item: FinanceiroItem) => {
     lancamentoForm.setSelectedLancamento(item)
     if (acao === 'ver') lancamentoForm.handleOpenLancamentoView(item)
     else if (acao === 'editar') lancamentoForm.handleOpenLancamentoEdit(item)
     else if (acao === 'excluir') lancamentoForm.setIsLancamentoDeleteOpen(true)
+    // Despesa: o pop-up Marcar como pago fica na própria aba Pagamentos (#3170).
     else if (item.tipo === 'receita') setRecebimentoOpen(true)
-    else {
-      void financeiro
-        .updateLancamento({ ...item, data: item.data, status: 'Pago' })
-        .then(() => {
-          toast.success('Despesa marcada como paga.')
-          recarregarContas()
-        })
-        .catch((err) => toast.error(err instanceof Error ? err.message : 'Não foi possível marcar como pago.'))
-    }
   }
 
   const categories = useMemo(

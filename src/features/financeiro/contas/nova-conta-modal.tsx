@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { DateInput } from '@/components/shared/date-input'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { useApi } from '@/hooks/use-api'
 import { ANEXO_TIPOS } from '@/lib/financeiro-anexos'
-import { gerarParcelas } from '@/lib/financeiro-parcelas'
+import { gerarParcelas, type ParcelaGerada } from '@/lib/financeiro-parcelas'
 import { formatCurrency, parseCurrencyInput } from '../financeiro.utils'
 import { enviarAnexo } from './anexos-modal'
 import type { OpcoesContas } from './use-contas'
@@ -42,8 +42,6 @@ const FORM_INICIAL = (): Record<string, string> => ({
   tipoAnexo: 'Nota fiscal',
 })
 
-const formatarData = (iso: string) => iso.split('-').reverse().join('/')
-
 /** "Novo recebimento" (devedor) e "Nova despesa" (credor): mesmos campos, textos de cada lado. */
 export function NovaContaModal({ open, tipo, opcoes, onClose, onSaved }: Props) {
   const api = useApi()
@@ -57,6 +55,7 @@ export function NovaContaModal({ open, tipo, opcoes, onClose, onSaved }: Props) 
     if (open) {
       setForm(FORM_INICIAL())
       setArquivo(null)
+      setParcelasGeradas(null)
     }
   }, [open])
 
@@ -66,14 +65,34 @@ export function NovaContaModal({ open, tipo, opcoes, onClose, onSaved }: Props) 
   const quantidade = Math.max(1, Math.min(60, Number(form.parcelas) || 1))
   const primeiroVencimento = form.vencimento || form.emissao
 
-  const previa = useMemo(
-    () => (valor > 0 && quantidade > 1 && primeiroVencimento ? gerarParcelas({ valorTotal: valor, parcelas: quantidade, primeiroVencimento }) : []),
-    [valor, quantidade, primeiroVencimento],
-  )
+  // #3170: "Gerar parcelas" monta as parcelas mensais; cada vencimento pode ser trocado antes de salvar.
+  const [parcelasGeradas, setParcelasGeradas] = useState<ParcelaGerada[] | null>(null)
+  const chaveParcelas = `${valor}|${quantidade}|${primeiroVencimento}`
+  const chaveGerada = useRef('')
+  // Mudou valor, nº de parcelas ou 1º vencimento: a lista gerada deixa de valer e é preciso gerar de novo.
+  useEffect(() => {
+    if (parcelasGeradas && chaveGerada.current !== chaveParcelas) setParcelasGeradas(null)
+  }, [chaveParcelas, parcelasGeradas])
+
+  const gerar = () => {
+    if (valor <= 0) {
+      toast.error('Informe o valor antes de gerar as parcelas.')
+      return
+    }
+    chaveGerada.current = chaveParcelas
+    setParcelasGeradas(gerarParcelas({ valorTotal: valor, parcelas: quantidade, primeiroVencimento }))
+  }
+  const mudarVencimento = (numero: number, vencimento: string) =>
+    setParcelasGeradas((atual) => atual?.map((p) => (p.numero === numero ? { ...p, vencimento } : p)) ?? null)
 
   const salvar = async () => {
     if (!form.descricao.trim() || valor <= 0 || !form.categoriaId) {
       toast.error('Preencha descrição, valor e categoria de DRE.')
+      return
+    }
+    const vencimentos = quantidade > 1 && parcelasGeradas ? parcelasGeradas.map((p) => p.vencimento) : undefined
+    if (vencimentos?.some((v) => !v)) {
+      toast.error('Preencha o vencimento de todas as parcelas.')
       return
     }
     setSalvando(true)
@@ -88,6 +107,7 @@ export function NovaContaModal({ open, tipo, opcoes, onClose, onSaved }: Props) 
         vencimento: form.vencimento || undefined,
         formaPagamentoId: form.formaId || undefined,
         numeroParcelas: quantidade,
+        vencimentosParcelas: vencimentos,
         categoriaDreId: form.categoriaId,
         numeroDocumento: form.numeroDocumento || undefined,
         observacoes: form.observacoes || undefined,
@@ -195,17 +215,33 @@ export function NovaContaModal({ open, tipo, opcoes, onClose, onSaved }: Props) 
               </div>
             </div>
           )}
-          {previa.length > 0 && (
-            <div className="rounded-2xl border border-app-border p-3 text-sm sm:col-span-2 dark:border-app-border-dark">
-              <p className="mb-2 text-xs uppercase tracking-wider text-app-text-muted">Parcelas que serão criadas</p>
-              <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">
-                {previa.map((parcela) => (
-                  <li key={parcela.numero} className="flex justify-between gap-2">
-                    <span className="text-app-text-secondary">{parcela.numero}/{parcela.total} · {formatarData(parcela.vencimento)}</span>
-                    <span className="tabular-nums">{formatCurrency(parcela.valor)}</span>
-                  </li>
-                ))}
-              </ul>
+          {quantidade > 1 && (
+            <div className="space-y-3 rounded-2xl border border-app-border p-3 text-sm sm:col-span-2 dark:border-app-border-dark" data-testid="parcelas-geradas">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs uppercase tracking-wider text-app-text-muted">Parcelas</p>
+                <Button type="button" variant="outline" onClick={gerar} className="h-10 rounded-xl">
+                  {parcelasGeradas ? 'Gerar de novo' : 'Gerar parcelas'}
+                </Button>
+              </div>
+              {!parcelasGeradas ? (
+                <p className="text-app-text-muted">
+                  Clique em Gerar parcelas para ver as {quantidade} parcelas com vencimento mensal e ajustar a data de cada uma.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {parcelasGeradas.map((parcela) => (
+                    <li key={parcela.numero} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+                      <span className="whitespace-nowrap text-app-text-secondary">{parcela.numero}/{parcela.total}</span>
+                      <DateInput
+                        value={parcela.vencimento}
+                        onChange={(vencimento) => mudarVencimento(parcela.numero, vencimento)}
+                        aria-label={`Vencimento da parcela ${parcela.numero}`}
+                      />
+                      <span className="whitespace-nowrap tabular-nums">{formatCurrency(parcela.valor)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </div>

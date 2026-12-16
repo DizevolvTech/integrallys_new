@@ -37,6 +37,7 @@ export interface OpcoesContas {
   profissionais: Array<{ id: string; nome: string }>
   procedimentos: Array<{ id: string; nome: string }>
   fornecedores: Array<{ id: string; nome: string }>
+  contasBancarias: Array<{ id: string; nome: string; banco: string | null }>
 }
 
 export interface PeriodoContas {
@@ -52,7 +53,7 @@ interface ContasResponse {
 }
 
 const RESUMO_VAZIO: ResumoFinanceiro = { liquidado: 0, aVencer: 0, atrasado: 0 }
-const OPCOES_VAZIAS: OpcoesContas = { formas: [], categorias: [], profissionais: [], procedimentos: [], fornecedores: [] }
+const OPCOES_VAZIAS: OpcoesContas = { formas: [], categorias: [], profissionais: [], procedimentos: [], fornecedores: [], contasBancarias: [] }
 
 function montarQuery(tipo: string, filtros: FiltrosContasUi) {
   const params = new URLSearchParams({ tipo })
