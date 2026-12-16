@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   const supabase = getAppSupabase()
   let query = supabase
     .from('financeiro_lancamentos')
-    .select('id,descricao,categoria,valor,tipo,data_lancamento,metodo,status,beneficiario')
+    .select('id,descricao,categoria,valor,tipo,data_lancamento,data_liquidacao,metodo,status,beneficiario')
     .eq('conta_bancaria_id', contaId)
     .order('data_lancamento', { ascending: false })
 
@@ -42,5 +42,10 @@ export async function GET(request: NextRequest) {
 
   if (error) return supabaseErrorResponse(error, 'Falha ao carregar lançamentos da conta')
 
-  return NextResponse.json({ data: data ?? [], meta: session })
+  // #3170 — no extrato da conta, o lançamento pago aparece na data em que saiu/entrou o dinheiro.
+  const linhas = (data ?? []).map(({ data_liquidacao, ...row }) => ({
+    ...row,
+    data_lancamento: data_liquidacao ?? row.data_lancamento,
+  }))
+  return NextResponse.json({ data: linhas, meta: session })
 }

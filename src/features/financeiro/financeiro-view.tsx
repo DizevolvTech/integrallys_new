@@ -222,7 +222,11 @@ export function FinanceiroView() {
           refreshSignal={refreshSignal}
           novaContaOpen={novaContaOpen}
           onNovaContaClose={() => setNovaContaOpen(false)}
-          onChanged={() => void financeiro.load()}
+          onChanged={() => {
+            // Pagar pelo caixa grava a saída no caixa do dia: a aba Caixa precisa reler junto (#3170).
+            void financeiro.load()
+            void caixa.recarregar()
+          }}
           onAcao={handleAcaoConta}
         />
       )}
@@ -325,6 +329,7 @@ export function FinanceiroView() {
         onClose={() => setRecebimentoOpen(false)}
         pacienteNome={lancamentoForm.selectedLancamento?.descricao}
         transacaoId={lancamentoForm.selectedLancamento?.id}
+        valorSugerido={lancamentoForm.selectedLancamento?.valor}
         onSave={async (payload) => {
           if (!lancamentoForm.selectedLancamento) return
           await financeiro.updateLancamento({

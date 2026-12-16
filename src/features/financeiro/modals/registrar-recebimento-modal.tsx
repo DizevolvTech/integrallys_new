@@ -23,6 +23,8 @@ interface RegistrarRecebimentoModalProps {
   onClose: () => void
   pacienteNome?: string
   transacaoId?: string
+  /** Valor do lançamento: o campo já abre preenchido com ele (#3170), e a pessoa só troca se recebeu outro valor. */
+  valorSugerido?: number
   onSave: (payload: {
     transacaoId?: string
     metodo: string
@@ -31,11 +33,18 @@ interface RegistrarRecebimentoModalProps {
   }) => Promise<void>
 }
 
+/** 150 -> "150,00"; 1500.5 -> "1.500,50" (o salvar lê com ponto de milhar e vírgula decimal). */
+export function valorInicial(valor?: number): string {
+  if (valor === undefined || !Number.isFinite(valor) || valor <= 0) return ''
+  return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
 export function RegistrarRecebimentoModal({
   isOpen,
   onClose,
   pacienteNome,
   transacaoId,
+  valorSugerido,
   onSave,
 }: RegistrarRecebimentoModalProps) {
   const [metodo, setMetodo] = useState('Pix')
@@ -45,10 +54,10 @@ export function RegistrarRecebimentoModal({
 
   useEffect(() => {
     setMetodo('Pix')
-    setValor('')
+    setValor(valorInicial(valorSugerido))
     setObservacao('')
     setIsSaving(false)
-  }, [isOpen, transacaoId])
+  }, [isOpen, transacaoId, valorSugerido])
 
   const handleSave = async () => {
     if (!metodo || !valor.trim()) {

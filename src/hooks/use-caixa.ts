@@ -248,6 +248,16 @@ export function useCaixa(periodo?: CaixaPeriodo) {
     updateFromResponse(response)
   }
 
+  /** #3170 — relê o caixa depois de algo gravado fora dele (ex.: despesa paga pelo caixa em Pagamentos). */
+  const recarregar = async () => {
+    try {
+      const response = await api.get<CaixaResponse>(urlDoPeriodo({ de, ate }))
+      updateFromResponse(response)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao carregar caixa')
+    }
+  }
+
   const carregarPreviaEstorno = async (id: string) => {
     const response = await api.get<{ data: EstornoPrevia }>(`/api/caixa/estorno?id=${encodeURIComponent(id)}`)
     return response.data
@@ -261,5 +271,5 @@ export function useCaixa(periodo?: CaixaPeriodo) {
     return resultado.data
   }
 
-  return { data, isLoading, error, session, openCaixa, addMovimentacao, closeCaixa, updateMovimentacao, deleteMovimentacao, carregarPreviaEstorno, estornarMovimentacao }
+  return { data, isLoading, error, session, recarregar, openCaixa, addMovimentacao, closeCaixa, updateMovimentacao, deleteMovimentacao, carregarPreviaEstorno, estornarMovimentacao }
 }

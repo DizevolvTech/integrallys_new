@@ -68,3 +68,13 @@ describe('ordenarPagamentos (#3170)', () => {
     ])
   })
 })
+
+describe('Registrar recebimento abre com o valor do lançamento (#3170)', () => {
+  it('formata em reais para o campo', async () => {
+    const { valorInicial } = await import('@/features/financeiro/modals/registrar-recebimento-modal')
+    expect(valorInicial(150)).toBe('150,00')
+    expect(valorInicial(1500.5)).toBe('1.500,50')
+    expect(valorInicial(undefined)).toBe('')
+    expect(valorInicial(0)).toBe('')
+  })
+})
