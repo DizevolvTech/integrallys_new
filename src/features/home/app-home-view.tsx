@@ -9,7 +9,6 @@ import {
   AlertTriangle,
   ArrowRight,
   Bell,
-  Cake,
   Calendar,
   CheckCircle2,
   Clock,
@@ -25,7 +24,6 @@ import {
   UserX,
   Users,
   Wallet,
-  Plus,
 } from 'lucide-react'
 import { PageHeader } from '@/components/shared/page-header'
 import { StatCard } from '@/components/shared/stat-card'
@@ -57,7 +55,8 @@ import { AtalhoCard } from '@/features/home/components/atalho-card'
 import { PerformancePanel } from '@/features/home/components/performance-panel'
 import { ResumoModal } from '@/features/home/components/resumo-modal'
 import type { ResumoCard } from '@/app/api/dashboard/resumo'
-import { RetornosCards } from '@/features/home/components/retornos-cards'
+import { AtencaoCards } from '@/features/home/components/atencao-cards'
+import { AniversariantesDiaCard, AniversariantesSemanaCard } from '@/features/home/components/aniversariantes-cards'
 import { useDashboard, type DashboardCardItem, type DashboardEspecialistaCharts, type DashboardPerformance, type TipoFaturamento } from '@/features/home/hooks/use-dashboard'
 
 const CHART_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#14B8A6']
@@ -128,10 +127,12 @@ function RecepcaoDashboard({
   cards,
   appointments,
   retornos,
+  admin,
 }: {
   cards: DashboardCardItem[]
   appointments: Array<{ id: string; patient: string; professional: string; procedure: string; status: string; time: string }>
   retornos: { noPrazo?: number; limitePrazo: number; vencidos: number }
+  admin: Pick<AdminAdmin, 'prescricoesPendentes' | 'listaEsperaCount' | 'aniversariantesSemana' | 'birthdays'>
 }) {
   const todayLabel = new Intl.DateTimeFormat('pt-BR', {
     weekday: 'long',
@@ -168,7 +169,13 @@ function RecepcaoDashboard({
 
       <DashboardCardsGrid cards={cards} />
 
-      <RetornosCards retornos={retornos} />
+      {/* #3175 — mesmos blocos de atenção e aniversariantes do dashboard do administrador. */}
+      <AtencaoCards retornos={retornos} prescricoes={admin.prescricoesPendentes} listaEsperaCount={admin.listaEsperaCount} />
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <AniversariantesSemanaCard aniversariantes={admin.aniversariantesSemana} />
+        <AniversariantesDiaCard aniversariantes={admin.birthdays} />
+      </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-4">
         {[
@@ -422,196 +429,6 @@ function EspecialistaDashboard({
   )
 }
 
-function GestorDashboard({
-  accounts,
-  paymentsDue,
-  receivables,
-  appointments,
-  retornos,
-}: {
-  retornos: { noPrazo?: number; limitePrazo: number; vencidos: number }
-  accounts: Array<{ id: string; type: string; name: string; balance: string; color: string; href?: string }>
-  paymentsDue: Array<{ title: string; cat: string; date: string; value: string }>
-  receivables: Array<{ title: string; cat: string; date: string; value: string }>
-  appointments: Array<{ id: string; patient: string; professional: string; procedure: string; status: string; time: string }>
-}) {
-  return (
-    <>
-      <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-        <div className="flex items-center gap-2 text-sm text-app-text-muted">
-          <span className="font-normal text-app-text-muted">Gestão</span>
-          <span>/</span>
-          <span className="font-normal text-app-text-primary dark:text-white">Dashboard</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-3 rounded-xl border border-app-border bg-app-card px-4 py-3 shadow-sm dark:border-app-border-dark dark:bg-app-card-dark">
-            <span className="text-xs font-normal uppercase tracking-widest text-app-text-muted">Período:</span>
-            <span className="text-sm font-normal text-app-text-primary dark:text-white">Este mês</span>
-          </div>
-          <Button asChild className="h-11 rounded-xl px-6 text-white shadow-lg shadow-app-text-primary/10">
-            <Link href="/financeiro">
-              <Plus size={18} />
-              Novo lançamento
-            </Link>
-          </Button>
-        </div>
-      </div>
-
-      <div className="app-grid-stats md:grid-cols-3">
-        {[
-          {
-            id: 'entradas',
-            title: 'Entrada total no período',
-            value: accounts.find((item) => item.id === 'receber')?.balance ?? 'R$ 0,00',
-            tone: 'text-[var(--app-success-text)] bg-emerald-50 dark:bg-emerald-500/10',
-            iconWrap: 'bg-emerald-500',
-            icon: TrendingUp,
-            helper: 'Receitas registradas no mês',
-          },
-          {
-            id: 'saidas',
-            title: 'Saída total no período',
-            value: accounts.find((item) => item.id === 'pagar')?.balance ?? 'R$ 0,00',
-            tone: 'text-rose-600 bg-rose-50 dark:bg-rose-500/10',
-            iconWrap: 'bg-rose-500',
-            icon: TrendingDown,
-            helper: 'Despesas registradas no mês',
-          },
-          {
-            id: 'saldo',
-            title: 'Saldo do período',
-            value: accounts.find((item) => item.id === 'saldo')?.balance ?? 'R$ 0,00',
-            tone: 'text-[var(--app-success-text)] app-status-success dark:bg-emerald-500/10',
-            iconWrap: 'bg-app-primary',
-            icon: DollarSign,
-            helper: 'Resultado consolidado do mês',
-          },
-        ].map((metric) => {
-          const Icon = metric.icon
-          return (
-            <AtalhoCard key={metric.id} href="/financeiro">
-            <Card className="h-full rounded-integrallys-lg border border-app-border bg-app-card shadow-sm dark:border-app-border-dark dark:bg-app-card-dark">
-              <CardContent className="p-8">
-                <div className="flex items-start justify-between">
-                  <div className="space-y-4">
-                    <p className="text-sm font-normal text-app-text-muted">{metric.title}</p>
-                    <h3 className="text-3xl font-normal tracking-tight text-app-text-primary dark:text-white">{metric.value}</h3>
-                    <div className={`flex w-fit items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-normal ${metric.tone}`}>
-                      <Icon size={14} />
-                      {metric.helper}
-                    </div>
-                  </div>
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-[12px] text-white shadow-sm ${metric.iconWrap}`}>
-                    <Icon size={24} />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            </AtalhoCard>
-          )
-        })}
-      </div>
-
-      <RetornosCards retornos={retornos} />
-
-      <div className="space-y-4">
-        <h3 className="flex items-center gap-2 text-xl font-normal text-app-text-primary dark:text-white">
-          <Wallet size={20} className="text-[#6a7282]" />
-          Saldo de contas
-        </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {accounts.map((account) => (
-            <AtalhoCard key={account.id} href={account.href}>
-              <div className="h-full rounded-integrallys-lg border border-app-border bg-app-card p-6 shadow-sm transition-all hover:border-app-primary/20 dark:border-app-border-dark dark:bg-app-card-dark">
-                <div className="mb-4 flex items-center gap-3">
-                  <div className={`rounded-lg p-2 text-white ${account.color}`}>
-                    <Wallet size={18} />
-                  </div>
-                  <span className="text-xs font-normal uppercase tracking-wider text-app-text-muted">{account.type}</span>
-                </div>
-                <h4 className="mb-1 text-sm font-normal text-app-text-muted">{account.name}</h4>
-                <p className="text-xl font-normal text-app-text-primary dark:text-white">{account.balance}</p>
-              </div>
-            </AtalhoCard>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-[24px] border border-app-border bg-app-card shadow-sm dark:border-app-border-dark dark:bg-app-card-dark">
-          <div className="flex items-center justify-between border-b border-app-border p-6 dark:border-app-border-dark">
-            <h3 className="text-lg font-normal text-app-text-primary dark:text-white">Pagamentos a vencer</h3>
-          </div>
-          <div className="divide-y divide-gray-50 dark:divide-gray-800">
-            {paymentsDue.length === 0 && <div className="p-6 text-sm text-app-text-muted">Sem saídas pendentes.</div>}
-            {paymentsDue.map((item) => (
-              <div key={`${item.title}-${item.date}`} className="flex items-center justify-between p-6 transition-colors hover:bg-app-bg-secondary dark:hover:bg-app-hover">
-                <div className="space-y-1">
-                  <h4 className="text-sm font-normal text-app-text-primary dark:text-white">{item.title}</h4>
-                  <p className="flex items-center gap-1.5 text-xs text-app-text-muted">
-                    <span>{item.cat}</span>
-                    <span className="h-1 w-1 rounded-full bg-gray-300" />
-                    <span>Vence em {item.date}</span>
-                  </p>
-                </div>
-                <span className="text-sm font-normal text-app-text-primary dark:text-white">{item.value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="overflow-hidden rounded-[24px] border border-app-border bg-app-card shadow-sm dark:border-app-border-dark dark:bg-app-card-dark">
-          <div className="flex items-center justify-between border-b border-app-border p-6 dark:border-app-border-dark">
-            <h3 className="text-lg font-normal text-app-text-primary dark:text-white">Entradas a receber</h3>
-          </div>
-          <div className="divide-y divide-gray-50 dark:divide-gray-800">
-            {receivables.length === 0 && <div className="p-6 text-sm text-app-text-muted">Sem entradas previstas.</div>}
-            {receivables.map((item) => (
-              <div key={`${item.title}-${item.date}`} className="flex items-center justify-between p-6 transition-colors hover:bg-app-bg-secondary dark:hover:bg-app-hover">
-                <div className="space-y-1">
-                  <h4 className="text-sm font-normal text-app-text-primary dark:text-white">{item.title}</h4>
-                  <p className="flex items-center gap-1.5 text-xs text-app-text-muted">
-                    <span>{item.cat}</span>
-                    <span className="h-1 w-1 rounded-full bg-gray-300" />
-                    <span>Expectativa em {item.date}</span>
-                  </p>
-                </div>
-                <span className="text-sm font-normal text-app-text-primary dark:text-white">{item.value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <Card className="overflow-hidden rounded-[24px] border border-app-border shadow-sm dark:border-app-border-dark dark:bg-app-card-dark">
-        <CardContent className="p-0">
-          <div className="border-b border-app-border p-8 dark:border-app-border-dark">
-            <h3 className="text-xl font-normal text-app-text-primary dark:text-white">Agenda consolidada - hoje</h3>
-            <p className="mt-1 text-sm font-normal text-[#6a7282]">Agendamentos da unidade no dia atual</p>
-          </div>
-          <div className="space-y-3 p-6">
-            {appointments.length === 0 && <p className="text-sm text-app-text-muted">Nenhum agendamento para hoje.</p>}
-            {appointments.map((appointment) => (
-              <div key={appointment.id} className="flex flex-col gap-3 rounded-integrallys-lg border border-app-border bg-app-bg-secondary/40 p-4 md:flex-row md:items-center md:justify-between dark:border-app-border-dark dark:bg-app-hover/30">
-                <div>
-                  <p className="font-normal text-app-text-primary dark:text-white">{appointment.patient}</p>
-                  <p className="text-sm text-app-text-muted">{appointment.professional} • {appointment.procedure}</p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className={`${statusTone(appointment.status)} inline-flex rounded-full px-3 py-1 text-xs font-medium`}>
-                    {appointment.status}
-                  </span>
-                  <span className="text-sm font-normal text-app-text-primary dark:text-white">{appointment.time}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    </>
-  )
-}
-
 type AdminAdmin = {
   activities: Array<{ label: string; time: string; color: string }>
   unitStatus: { ativas: number; manutencao: number; agendamentosHoje: number }
@@ -651,6 +468,7 @@ interface AdminFiltersControls {
   onChange: (next: Partial<AdminFiltersState>) => void
 }
 
+
 const PERIODO_OPTIONS: { value: string; label: string }[] = [
   { value: 'hoje', label: 'Hoje' },
   { value: '7d', label: '7 dias' },
@@ -667,7 +485,9 @@ function AdminDashboard({
   charts,
   performance,
   filters,
+  rotulo = 'Administrativo',
 }: {
+  rotulo?: string
   cards: DashboardCardItem[]
   admin: AdminAdmin
   charts?: DashboardEspecialistaCharts
@@ -701,7 +521,7 @@ function AdminDashboard({
   return (
     <>
       <div className="flex items-center gap-2 text-sm text-app-text-muted">
-        <span className="font-normal text-app-text-muted">Administrativo</span>
+        <span className="font-normal text-app-text-muted">{rotulo}</span>
         <span>/</span>
         <span className="font-normal text-app-text-primary dark:text-white">Dashboard</span>
       </div>
@@ -777,55 +597,7 @@ function AdminDashboard({
         })}
       </div>
 
-      {/* Atenção: retornos e prescrições no limite do prazo ou vencidos + lista de espera (cada card é atalho) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {[
-          { href: '/retornos?situacao=no_prazo', titulo: 'Retornos no prazo', valor: retornosPendentes.noPrazo ?? 0, sub: 'Ainda dentro do prazo', tom: 'green', icon: Clock },
-          { href: '/retornos?situacao=vencido', titulo: 'Retornos vencidos', valor: retornosPendentes.vencidos, sub: 'Prazo expirado, sem agendamento', tom: 'red', icon: AlertTriangle },
-          { href: '/retornos?situacao=limite', titulo: 'Retornos no limite', valor: retornosPendentes.limitePrazo, sub: 'Vencem nos próximos 10 dias', tom: 'amber', icon: Clock },
-          { href: '/relatorios?aba=prescricoes&situacao=vencido', titulo: 'Prescrições vencidas', valor: prescricoesPendentes.vencidos, sub: 'Validade expirada', tom: 'red', icon: FileText },
-          { href: '/relatorios?aba=prescricoes&situacao=limite', titulo: 'Prescrições no limite', valor: prescricoesPendentes.limitePrazo, sub: 'Vencem nos próximos 10 dias', tom: 'amber', icon: FileText },
-        ].map((item) => {
-          const Icon = item.icon
-          const cor = item.tom === 'red'
-            ? 'border-red-200 bg-red-50/60 dark:border-red-900/40 dark:bg-red-950/20'
-            : item.tom === 'green'
-              ? 'border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/40 dark:bg-emerald-950/20'
-              : 'border-amber-200 bg-amber-50/60 dark:border-amber-900/40 dark:bg-amber-950/20'
-          const texto =
-            item.tom === 'red'
-              ? 'text-red-700 dark:text-red-300'
-              : item.tom === 'green'
-                ? 'text-emerald-700 dark:text-emerald-300'
-                : 'text-amber-700 dark:text-amber-300'
-          return (
-            <Link key={item.titulo} href={item.href} className={`rounded-integrallys-lg border p-4 transition-all hover:-translate-y-0.5 hover:shadow-md ${cor}`}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <p className={`text-xs font-semibold uppercase tracking-[0.14em] ${texto}`}>{item.titulo}</p>
-                  <h3 className={`text-2xl font-medium ${texto}`}>{item.valor}</h3>
-                  <p className="text-sm text-app-text-muted">{item.sub}</p>
-                </div>
-                <Icon className={`h-5 w-5 ${texto}`} />
-              </div>
-            </Link>
-          )
-        })}
-
-        <Link
-          href="/lista-espera"
-          className="rounded-integrallys-lg border border-app-border bg-app-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-app-border-dark dark:bg-app-card-dark"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-app-text-muted">Lista de espera</p>
-              <h3 className="text-2xl font-medium text-app-text-primary dark:text-white">{listaEsperaCount}</h3>
-              <p className="text-sm text-app-text-muted">Pacientes aguardando agendamento</p>
-            </div>
-            <Users className="h-5 w-5 text-app-primary" />
-          </div>
-        </Link>
-      </div>
+      <AtencaoCards retornos={retornosPendentes} prescricoes={prescricoesPendentes} listaEsperaCount={listaEsperaCount} />
 
       {performance && (
         <PerformancePanel
@@ -873,23 +645,7 @@ function AdminDashboard({
           </div>
         </Link>
 
-        <Link
-          href="/pacientes"
-          className="rounded-integrallys-lg border border-app-border bg-app-card p-4 transition-all hover:-translate-y-0.5 hover:shadow-md dark:border-app-border-dark dark:bg-app-card-dark"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="space-y-1">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-app-text-muted">Aniversariantes da semana</p>
-              <h3 className="text-2xl font-medium text-app-text-primary dark:text-white">{aniversariantesSemana.length}</h3>
-              <p className="text-sm text-app-text-muted">
-                {aniversariantesSemana.length === 0
-                  ? 'Sem aniversariantes nos próximos 7 dias'
-                  : aniversariantesSemana.slice(0, 3).map((p) => `${p.nome.split(' ')[0]} (${p.diaAniversario})`).join(', ')}
-              </p>
-            </div>
-            <Cake className="h-5 w-5 text-app-primary" />
-          </div>
-        </Link>
+        <AniversariantesSemanaCard aniversariantes={aniversariantesSemana} />
       </div>
 
       {/* Saldo de caixas e bancos */}
@@ -1238,22 +994,7 @@ function AdminDashboard({
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle>Aniversariantes do Dia</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {birthdays.length === 0 && <p className="text-sm text-app-text-secondary dark:text-app-text-muted">Sem aniversariantes hoje.</p>}
-              {birthdays.map((person) => (
-                <div key={person.id} className="flex items-center justify-between rounded-sm p-1 transition-colors hover:bg-app-bg-secondary dark:hover:bg-app-hover">
-                  <span className="text-sm text-app-text-primary dark:text-white/80">{person.name}</span>
-                  <Badge variant="outline">{person.date}</Badge>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <AniversariantesDiaCard aniversariantes={birthdays} className="lg:col-span-1" />
       </div>
     </>
   )
@@ -1518,26 +1259,25 @@ export function AppHomeView() {
             description: 'aguarde',
           }))}
         />
-      ) : data.variant === 'admin' ? (
-        <AdminDashboard cards={data.cards} admin={data.admin} charts={data.adminCharts} performance={data.performance} filters={adminFiltersControls} />
+      ) : data.variant === 'admin' || data.variant === 'gestor' ? (
+        <AdminDashboard
+          rotulo={data.variant === 'gestor' ? 'Gestão' : 'Administrativo'}
+          cards={data.cards}
+          admin={data.admin}
+          charts={data.adminCharts}
+          performance={data.performance}
+          filters={adminFiltersControls}
+        />
       ) : data.variant === 'master' ? (
         <MasterDashboard
           cards={data.cards}
           activities={data.admin.activities}
           unitStatus={data.admin.unitStatus}
         />
-      ) : data.variant === 'gestor' ? (
-        <GestorDashboard
-          accounts={data.gestor.accounts}
-          paymentsDue={data.gestor.paymentsDue}
-          receivables={data.gestor.receivables}
-          appointments={data.appointments}
-          retornos={data.retornos}
-        />
       ) : data.variant === 'especialista' ? (
         <EspecialistaDashboard cards={data.cards} recentPatients={data.recentPatients} charts={data.especialistaCharts} performance={data.performance} />
       ) : (
-        <RecepcaoDashboard cards={data.cards} appointments={data.appointments} retornos={data.retornos} />
+        <RecepcaoDashboard cards={data.cards} appointments={data.appointments} retornos={data.retornos} admin={data.admin} />
       )}
     </div>
   )

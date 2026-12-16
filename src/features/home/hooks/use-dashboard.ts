@@ -118,11 +118,6 @@ export interface DashboardData {
     noShowSemanal: DashboardNoShowSemanal
     aniversariantesSemana: DashboardAniversarianteSemana[]
   }
-  gestor: {
-    accounts: Array<{ id: string; type: string; name: string; balance: string; color: string; href?: string }>
-    paymentsDue: Array<{ title: string; cat: string; date: string; value: string }>
-    receivables: Array<{ title: string; cat: string; date: string; value: string }>
-  }
   especialistaCharts?: DashboardEspecialistaCharts
   adminCharts?: DashboardEspecialistaCharts
   meta?: DashboardMeta
@@ -165,11 +160,6 @@ const initialData: DashboardData = {
     inadimplencia: { totalValor: 0, totalLancamentos: 0, link: '/financeiro?status=pendente&vencido=true' },
     noShowSemanal: { cancelados: 0, noShow: 0, total: 0, taxaCancelamento: '0%', taxaNoShow: '0%' },
     aniversariantesSemana: [],
-  },
-  gestor: {
-    accounts: [],
-    paymentsDue: [],
-    receivables: [],
   },
 }
 

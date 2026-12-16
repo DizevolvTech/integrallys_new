@@ -7,6 +7,7 @@ import type { AgendamentoStatus } from '@/types/agenda'
 import { carregarCaixasPorUnidade, type CaixaUnidade } from './caixas'
 import { calcularPerformance, classificarFaturamento, type TipoFaturamento } from './performance'
 import { agendamentoConta, contarSituacoes } from './retornos'
+import { aniversariantesDaSemana, contarPrescricoesPendentes } from './atencao'
 import { periodoDoMes, type ResumoCard } from './resumo'
 import { descreverPedidosNf, resumirPedidosNf } from '@/lib/pedidos-nf'
 import { formatarDataHoraClinica } from '@/lib/fuso-clinica'
@@ -105,8 +106,10 @@ export async function GET(request: NextRequest) {
     }
     return { from: monthStart, to: todayIso, label: 'mes' }
   }
-  const adminPeriod = variant === 'admin' ? computePeriod() : { from: monthStart, to: todayIso, label: 'mes' }
-  const adminUnidadeId = variant === 'admin' && unidadeIdParam && unidadeIdParam !== 'all' ? unidadeIdParam : null
+  // #3174 — o gestor vê o mesmo dashboard do administrador: filtros de período e de unidade e os mesmos blocos.
+  const painelGestao = variant === 'admin' || variant === 'gestor'
+  const adminPeriod = painelGestao ? computePeriod() : { from: monthStart, to: todayIso, label: 'mes' }
+  const adminUnidadeId = painelGestao && unidadeIdParam && unidadeIdParam !== 'all' ? unidadeIdParam : null
 
   const scopedUnit = await getScopedUnitId(session)
   if (scopedUnit.error) {
@@ -132,7 +135,7 @@ export async function GET(request: NextRequest) {
   const tarefasCountQuery = supabase.from('tarefas').select('*', { count: 'exact', head: true }).eq('status', 'Pendente')
   const usuariosCountQuery = supabase.from('usuarios').select('*', { count: 'exact', head: true }).eq('status', 'Ativo')
   const notificacoesCountQuery = supabase.from('notificacoes').select('*', { count: 'exact', head: true }).eq('lida', false)
-  const isAdmin = variant === 'admin'
+  const isAdmin = painelGestao
 
   // Admin precisa de TODOS os lançamentos do período (sem limit) para agrupar por unidade.
   // Demais perfis seguem com limit(50) para ficar leve.
@@ -149,7 +152,7 @@ export async function GET(request: NextRequest) {
   if (variant === 'especialista') {
     agendaCountQuery = agendaCountQuery.eq('profissional_id', session.userId)
     agendaRowsQuery = agendaRowsQuery.eq('profissional_id', session.userId)
-  } else if (unidadeId && (variant === 'recepcao' || variant === 'gestor')) {
+  } else if (unidadeId && variant === 'recepcao') {
     agendaCountQuery = agendaCountQuery.eq('unidade_id', unidadeId)
     agendaRowsQuery = agendaRowsQuery.eq('unidade_id', unidadeId)
     pacientesCountQuery = pacientesCountQuery.eq('unidade_id', unidadeId)
@@ -199,7 +202,7 @@ export async function GET(request: NextRequest) {
   // Caixinha de troco / saldos de caixa (gestor e admin).
   const caixasUnidades = isAdmin ? (adminUnidadeId ? [adminUnidadeId] : null) : unidadeId ? [unidadeId] : null
   const caixasPromise =
-    variant === 'gestor' || isAdmin
+    isAdmin
       ? carregarCaixasPorUnidade(supabase, caixasUnidades)
       : Promise.resolve({ caixas: [] as CaixaUnidade[], error: null })
   const emptyPerf = Promise.resolve({ data: [] as never[], error: null })
@@ -493,8 +496,6 @@ export async function GET(request: NextRequest) {
 
     const [
       contasBancariasResult,
-      prescricoesResult,
-      listaEsperaResult,
       estoqueResult,
       agendamentosUltimos28DiasResult,
       agendamentosPorUnidadeResult,
@@ -503,10 +504,6 @@ export async function GET(request: NextRequest) {
         .from('contas_bancarias')
         .select('id,unidade_id,nome,banco,tipo,saldo_inicial')
         .eq('ativo', true),
-      supabase.from('prescricoes').select('id,paciente_id,validade').limit(2000),
-      adminUnidadeId
-        ? supabase.from('lista_espera').select('*', { count: 'exact', head: true }).eq('status', 'aguardando').eq('unidade_id', adminUnidadeId)
-        : supabase.from('lista_espera').select('*', { count: 'exact', head: true }).eq('status', 'aguardando'),
       supabase.from('produtos_estoque').select('id,nome,quantidade,estoque_minimo').eq('controla_estoque', true).limit(1000),
       supabase
         .from('agendamentos')
@@ -524,8 +521,6 @@ export async function GET(request: NextRequest) {
 
     const adminErrors = [
       contasBancariasResult.error,
-      prescricoesResult.error,
-      listaEsperaResult.error,
       estoqueResult.error,
       agendamentosUltimos28DiasResult.error,
       agendamentosPorUnidadeResult.error,
@@ -635,21 +630,6 @@ export async function GET(request: NextRequest) {
       }))
       .sort((a, b) => b.receita - a.receita)
 
-    // Prescrições limite/vencidas (mesma lógica de /api/relatorios/prescricoes)
-    const limiteDate = new Date(today)
-    limiteDate.setDate(limiteDate.getDate() + 10)
-    const todayDateOnly = todayIso
-    const limiteIso = limiteDate.toISOString().slice(0, 10)
-    for (const row of prescricoesResult.data ?? []) {
-      if (adminUnidadeId && row.paciente_id && !pacienteIdsVisiveis.has(String(row.paciente_id))) continue
-      const validade = row.validade ? String(row.validade) : null
-      if (!validade) continue
-      if (validade < todayDateOnly) prescricoesPendentes.vencidos += 1
-      else if (validade <= limiteIso) prescricoesPendentes.limitePrazo += 1
-    }
-
-    listaEsperaCount = Number(listaEsperaResult.count ?? 0)
-
     const itensCriticos = (estoqueResult.data ?? [])
       .filter((row) => Number(row.quantidade ?? 0) <= Number(row.estoque_minimo ?? 0))
       .map((row) => ({
@@ -716,31 +696,27 @@ export async function GET(request: NextRequest) {
       noShowSemanal = { cancelados, noShow, total, taxaCancelamento, taxaNoShow }
     }
 
-    // Aniversariantes dos próximos 7 dias
-    const proxima7 = new Date(today)
-    proxima7.setDate(proxima7.getDate() + 6)
-    aniversariantesSemana = pacientesRows
-      .map((row) => {
-        if (!row.data_nascimento) return null
-        const raw = String(row.data_nascimento).slice(0, 10)
-        const date = new Date(`${raw}T12:00:00`)
-        if (Number.isNaN(date.getTime())) return null
-        const monthDay = date.getMonth() * 100 + date.getDate()
-        const todayMd = today.getMonth() * 100 + today.getDate()
-        const proxMd = proxima7.getMonth() * 100 + proxima7.getDate()
-        const inRange = todayMd <= proxMd
-          ? monthDay >= todayMd && monthDay <= proxMd
-          : monthDay >= todayMd || monthDay <= proxMd
-        if (!inRange) return null
-        return {
-          id: String(row.id),
-          nome: String(row.nome ?? 'Paciente'),
-          dataNascimento: String(row.data_nascimento),
-          diaAniversario: date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
-        }
-      })
-      .filter((item): item is { id: string; nome: string; dataNascimento: string; diaAniversario: string } => item !== null)
-      .slice(0, 10)
+  }
+
+  // #3175 — prescrições vencidas e no limite, lista de espera e aniversariantes: blocos do administrador
+  // que também vão para o gestor e a recepção, no escopo de unidade de cada um.
+  if (painelGestao || variant === 'recepcao') {
+    const escopoUnidade = painelGestao ? adminUnidadeId : unidadeId
+    let listaEsperaQuery = supabase.from('lista_espera').select('*', { count: 'exact', head: true }).eq('status', 'aguardando')
+    if (escopoUnidade) listaEsperaQuery = listaEsperaQuery.eq('unidade_id', escopoUnidade)
+    const [prescricoesResult, listaEsperaResult] = await Promise.all([
+      supabase.from('prescricoes').select('id,paciente_id,validade').limit(2000),
+      listaEsperaQuery,
+    ])
+    const atencaoError = prescricoesResult.error ?? listaEsperaResult.error
+    if (atencaoError) return supabaseErrorResponse(atencaoError, 'Falha ao carregar o dashboard')
+
+    // Prescrições limite/vencidas (mesma lógica de /api/relatorios/prescricoes)
+    prescricoesPendentes = contarPrescricoesPendentes(prescricoesResult.data ?? [], todayIso, {
+      pacienteVisivel: escopoUnidade ? (id) => pacienteIdsVisiveis.has(id) : undefined,
+    })
+    listaEsperaCount = Number(listaEsperaResult.count ?? 0)
+    aniversariantesSemana = aniversariantesDaSemana(pacientesRows, today)
   }
 
   const prescricoesPerf = ((perfPrescricoesResult.data ?? []) as Array<{ paciente_id: string | null; status: string | null; tipo: string | null; valor_total: number | null }>).filter(
@@ -760,13 +736,11 @@ export async function GET(request: NextRequest) {
   }
 
   const pedidosNf = resumirPedidosNf((pedidosNfResult.data ?? []) as unknown as Array<{ status: string; valor: number | null }>)
-  const caixaGestor = variant === 'gestor' ? caixasResult.caixas[0] : undefined
-  const formatBrl = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
   const response = {
     variant,
     cards:
-      variant === 'admin'
+      painelGestao
         ? [
             { id: 'entradas', label: 'Faturamento total', value: receitaMensal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), description: 'procedimentos, consultas e vendas' },
             { id: 'saidas', label: 'Total de saídas', value: despesaMensal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), description: 'despesas do período' },
@@ -785,12 +759,6 @@ export async function GET(request: NextRequest) {
               { id: 'usuarios', label: 'Usuários ativos', value: String(usuariosResult.count ?? 0), description: 'contas habilitadas no ambiente' },
               { id: 'pendentes', label: 'Notificações abertas', value: String(notificacoesResult.count ?? 0), description: 'itens ainda não lidos' },
               { id: 'receita', label: 'Receita global', value: receitaMensal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), description: 'lançamentos globais do mês' },
-            ]
-        : variant === 'gestor'
-          ? [
-              { id: 'entradas', label: 'Entradas do período', value: receitaMensal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), description: 'receitas registradas no mês' },
-              { id: 'saidas', label: 'Saídas do período', value: despesaMensal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), description: 'despesas registradas no mês' },
-              { id: 'saldo', label: 'Saldo do período', value: saldoPrevisto.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }), description: 'resultado consolidado do mês' },
             ]
           : variant === 'especialista'
             ? [
@@ -814,7 +782,7 @@ export async function GET(request: NextRequest) {
       ? { atendimentosPorSemana, tiposConsulta }
       : undefined,
     adminCharts: isAdmin ? { atendimentosPorSemana, tiposConsulta } : undefined,
-    appointments: appointments.slice(0, variant === 'gestor' ? 8 : 6),
+    appointments: appointments.slice(0, 6),
     recentPatients,
     finance: {
       recebimentosPendentes: recebimentosPendentes.toFixed(2),
@@ -848,70 +816,6 @@ export async function GET(request: NextRequest) {
       noShowSemanal,
       aniversariantesSemana,
     },
-      gestor: {
-        accounts: [
-          {
-            id: 'receber',
-            type: 'Período',
-            name: 'Entradas registradas',
-            balance: receitaMensal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-            color: 'bg-emerald-500',
-            href: '/financeiro',
-          },
-          {
-            id: 'pagar',
-            type: 'Período',
-            name: 'Saídas registradas',
-            balance: despesaMensal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-            color: 'bg-rose-500',
-            href: '/financeiro',
-          },
-          {
-            id: 'saldo',
-            type: 'Consolidado',
-            name: 'Saldo do período',
-            balance: saldoPrevisto.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-            color: 'bg-app-primary',
-            href: '/financeiro',
-          },
-          {
-            id: 'caixinha-troco',
-            type: caixaGestor
-              ? `${unidadeNome(caixaGestor.unidadeId)} · ${caixaGestor.aberto ? 'caixa aberto' : 'caixa fechado'}`
-              : 'Sem caixa aberto ainda',
-            name: 'Caixinha de troco',
-            balance: formatBrl(caixaGestor?.troco ?? 0),
-            color: 'bg-amber-500',
-            href: '/caixa',
-          },
-          {
-            id: 'cofre',
-            type: 'Operacional',
-            name: 'Cofre',
-            balance: formatBrl(caixaGestor?.cofre ?? 0),
-            color: 'bg-slate-500',
-            href: '/caixa',
-          },
-      ],
-      paymentsDue: financeiroRows
-        .filter((row) => String(row.tipo ?? '').toLowerCase() === 'despesa' && !String(row.status ?? '').toLowerCase().includes('pago'))
-        .slice(0, 5)
-        .map((row) => ({
-          title: String(row.descricao ?? 'Despesa'),
-          cat: String(row.categoria ?? 'Financeiro'),
-          date: row.data_lancamento ? new Date(row.data_lancamento).toLocaleDateString('pt-BR') : '-',
-          value: Number(row.valor ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-        })),
-      receivables: financeiroRows
-        .filter((row) => String(row.tipo ?? '').toLowerCase() === 'receita' && !String(row.status ?? '').toLowerCase().includes('pago'))
-        .slice(0, 5)
-        .map((row) => ({
-          title: String(row.descricao ?? 'Receita'),
-          cat: String(row.categoria ?? 'Financeiro'),
-          date: row.data_lancamento ? new Date(row.data_lancamento).toLocaleDateString('pt-BR') : '-',
-          value: Number(row.valor ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-        })),
-    },
     meta: {
       unidades: (unidadesResult.data ?? []).map((row) => ({
         id: String(row.id),
@@ -928,13 +832,12 @@ export async function GET(request: NextRequest) {
     if (resumoDoCard(card)) return undefined
     return CARD_HREF[card.id]
   }
-  // Recepção e especialista não recebem dados financeiros do gestor (permissão decidida no servidor).
-  const verFinanceiro = variant === 'gestor' || isAdmin || variant === 'master'
+  // Recepção e especialista não recebem dados financeiros (permissão decidida no servidor).
+  const verFinanceiro = isAdmin || variant === 'master'
   const body = verFinanceiro
     ? response
     : {
         ...response,
-        gestor: { accounts: [], paymentsDue: [], receivables: [] },
         finance: { recebimentosPendentes: '0', pagamentosPendentes: '0', saldoPrevisto: '0' },
       }
   return NextResponse.json({ ...body, cards: body.cards.map((card) => ({ ...card, href: cardHref(card), resumo: resumoDoCard(card) })) })
