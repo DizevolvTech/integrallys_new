@@ -151,9 +151,9 @@ export function ContaExtrato({ conta, onClose }: Props) {
                   return (
                     <li
                       key={m.id}
-                      className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-app-bg-secondary/40 dark:hover:bg-white/[0.03]"
+                      className="flex items-start justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-app-bg-secondary/40 dark:hover:bg-white/[0.03]"
                     >
-                      <div className="flex min-w-0 items-center gap-3">
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
                         <span
                           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
                           style={{
@@ -165,11 +165,11 @@ export function ContaExtrato({ conta, onClose }: Props) {
                         >
                           <Icon className="h-4 w-4" />
                         </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm text-app-text-primary dark:text-white">
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words text-sm text-app-text-primary dark:text-white">
                             {m.descricao || 'Movimento'}
                           </p>
-                          <p className="flex items-center gap-2 text-xs text-app-text-muted">
+                          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-app-text-muted">
                             <span className="tabular-nums">{formatDate(m.dataTransacao)}</span>
                             <span
                               className="rounded-full px-2 py-0.5 text-[10px] font-medium"
@@ -222,15 +222,15 @@ export function ContaExtrato({ conta, onClose }: Props) {
                   return (
                     <li
                       key={l.id}
-                      className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-app-bg-secondary/40 dark:hover:bg-white/[0.03]"
+                      className="flex items-start justify-between gap-3 px-4 py-3 transition-colors hover:bg-app-bg-secondary/40 dark:hover:bg-white/[0.03]"
                     >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm text-app-text-primary dark:text-white">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-sm text-app-text-primary dark:text-white">
                           {l.descricao || 'Lançamento'}
                         </p>
                         <p className="flex flex-wrap items-center gap-x-2 text-xs text-app-text-muted">
                           <span className="tabular-nums">{formatDate(l.dataLancamento)}</span>
-                          {l.beneficiario ? <span className="truncate">· {l.beneficiario}</span> : null}
+                          {l.beneficiario ? <span className="break-words">· {l.beneficiario}</span> : null}
                           {l.status ? <span>· {l.status}</span> : null}
                         </p>
                       </div>
