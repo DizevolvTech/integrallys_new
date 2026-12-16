@@ -4,9 +4,22 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { DateInput } from '@/components/shared/date-input'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useApi } from '@/hooks/use-api'
 import { hojeIsoClinica } from '@/lib/fuso-clinica'
@@ -37,7 +50,11 @@ export function PagarDespesaModal({ conta, opcoes, onClose, onPaid }: Props) {
     if (!conta) return
     setDataPagamento(hojeIsoClinica())
     // A forma escolhida na despesa já vem marcada; pode trocar.
-    setFormaId(conta.formaPagamentoId && opcoes.formas.some((f) => f.id === conta.formaPagamentoId) ? conta.formaPagamentoId : '')
+    setFormaId(
+      conta.formaPagamentoId && opcoes.formas.some((f) => f.id === conta.formaPagamentoId)
+        ? conta.formaPagamentoId
+        : '',
+    )
     setPagoCom('')
     setObservacao('')
     setErro(null)
@@ -80,59 +97,110 @@ export function PagarDespesaModal({ conta, opcoes, onClose, onPaid }: Props) {
             <div className="rounded-2xl border border-app-border bg-app-bg-secondary/50 p-3 text-sm dark:border-app-border-dark dark:bg-app-hover">
               <p className="break-words text-app-text-primary dark:text-white">{conta.descricao}</p>
               <p className="text-app-text-muted">
-                {[conta.pessoa, conta.parcela ? `Parcela ${conta.parcela}` : null].filter(Boolean).join(' · ')}
+                {[conta.pessoa, conta.parcela ? `Parcela ${conta.parcela}` : null]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
-              <p className="mt-1 tabular-nums text-app-text-primary dark:text-white">{formatCurrency(conta.valor)}</p>
+              <p className="mt-1 tabular-nums text-app-text-primary dark:text-white">
+                {formatCurrency(conta.valor)}
+              </p>
             </div>
             <div className="space-y-2">
               <Label>Data do pagamento</Label>
-              <DateInput value={dataPagamento} onChange={setDataPagamento} />
+              <DateInput
+                value={dataPagamento}
+                onChange={(v) => {
+                  setDataPagamento(v)
+                  setErro(null)
+                }}
+              />
             </div>
             <div className="space-y-2">
               <Label>Forma de pagamento</Label>
-              <Select value={formaId} onValueChange={setFormaId}>
-                <SelectTrigger className="h-11 w-full min-w-0 rounded-xl" aria-label="Forma de pagamento">
+              <Select
+                value={formaId}
+                onValueChange={(v) => {
+                  setFormaId(v)
+                  setErro(null)
+                }}
+              >
+                <SelectTrigger
+                  className="h-11 w-full min-w-0 rounded-xl"
+                  aria-label="Forma de pagamento"
+                >
                   <SelectValue placeholder="Selecione" />
                 </SelectTrigger>
                 <SelectContent>
-                  {opcoes.formas.map((forma) => <SelectItem key={forma.id} value={forma.id}>{forma.nome}</SelectItem>)}
+                  {opcoes.formas.map((forma) => (
+                    <SelectItem key={forma.id} value={forma.id}>
+                      {forma.nome}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
               <Label>Pago com (de onde saiu)</Label>
-              <Select value={pagoCom} onValueChange={setPagoCom}>
+              <Select
+                value={pagoCom}
+                onValueChange={(v) => {
+                  setPagoCom(v)
+                  setErro(null)
+                }}
+              >
                 <SelectTrigger className="h-11 w-full min-w-0 rounded-xl" aria-label="Pago com">
                   <SelectValue placeholder="Selecione a conta ou o caixa" />
                 </SelectTrigger>
                 <SelectContent>
                   {opcoes.contasBancarias.map((item) => (
                     <SelectItem key={item.id} value={item.id}>
-                      {item.banco && !item.nome.includes(item.banco) ? `${item.nome} (${item.banco})` : item.nome}
+                      {item.banco && !item.nome.includes(item.banco)
+                        ? `${item.nome} (${item.banco})`
+                        : item.nome}
                     </SelectItem>
                   ))}
                   <SelectItem value="caixa">Caixa da clínica (sai do caixa de hoje)</SelectItem>
                 </SelectContent>
               </Select>
               {pagoCom === 'caixa' && (
-                <p className="text-xs text-app-text-muted">A saída entra no caixa de hoje, que precisa estar aberto.</p>
+                <p className="text-xs text-app-text-muted">
+                  A saída entra no caixa de hoje, que precisa estar aberto.
+                </p>
               )}
               <p className="text-xs text-app-text-muted">Contas cadastradas em Gestão Bancária.</p>
             </div>
             <div className="space-y-2">
               <Label>Observação (opcional)</Label>
-              <Textarea value={observacao} onChange={(e) => setObservacao(e.target.value)} className="min-h-[64px] rounded-xl" />
+              <Textarea
+                value={observacao}
+                onChange={(e) => setObservacao(e.target.value)}
+                className="min-h-[64px] rounded-xl"
+              />
             </div>
             {erro && (
-              <p role="alert" className="rounded-xl border border-[var(--app-danger-border)] bg-[var(--app-danger-bg)] p-3 text-sm text-[var(--app-danger-text)]">
+              <p
+                role="alert"
+                className="rounded-xl border border-[var(--app-danger-border)] bg-[var(--app-danger-bg)] p-3 text-sm text-[var(--app-danger-text)]"
+              >
                 {erro}
               </p>
             )}
           </div>
         )}
         <DialogFooter className="flex-wrap gap-2">
-          <Button variant="outline" onClick={onClose} disabled={salvando} className="h-11 rounded-xl">Cancelar</Button>
-          <Button onClick={() => void confirmar()} disabled={salvando} className="h-11 rounded-xl bg-app-primary px-6 text-white">
+          <Button
+            variant="outline"
+            onClick={onClose}
+            disabled={salvando}
+            className="h-11 rounded-xl"
+          >
+            Cancelar
+          </Button>
+          <Button
+            onClick={() => void confirmar()}
+            disabled={salvando}
+            className="h-11 rounded-xl bg-app-primary px-6 text-white"
+          >
             {salvando ? 'Salvando...' : 'Confirmar pagamento'}
           </Button>
         </DialogFooter>
