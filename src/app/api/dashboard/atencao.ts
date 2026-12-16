@@ -1,27 +1,28 @@
 // Blocos de atenção do dashboard (administrador, gestor e recepção — #3174/#3175):
 // prescrições vencidas e no limite e aniversariantes da semana.
 
-/** Prescrições limite/vencidas: mesma regra de /api/relatorios/prescricoes (limite = vence nos próximos 10 dias). */
+import { classificarPrescricao } from '@/lib/prescricao-status'
+
+/**
+ * Prescrições vencidas e no limite: mesma regra dos cards do relatório de Prescrições (/api/relatorios/prescricoes):
+ * vencida = classe 'vencida' (status Vencida ou Ativa/Pendente com validade passada; Convertida e Cancelada não contam);
+ * no limite = ainda ativa e vence nos próximos 10 dias.
+ */
 export function contarPrescricoesPendentes(
-  rows: Array<{ paciente_id?: unknown; validade?: unknown }>,
+  rows: Array<{ profissional_id?: unknown; validade?: unknown; status?: unknown }>,
   hojeIso: string,
-  opcoes: { pacienteVisivel?: (pacienteId: string) => boolean } = {},
+  opcoes: { profissionalVisivel?: (profissionalId: string) => boolean } = {},
 ) {
   const limite = new Date(`${hojeIso}T12:00:00`)
   limite.setDate(limite.getDate() + 10)
   const limiteIso = limite.toISOString().slice(0, 10)
   const contagem = { limitePrazo: 0, vencidos: 0 }
   for (const row of rows) {
-    if (
-      opcoes.pacienteVisivel &&
-      row.paciente_id &&
-      !opcoes.pacienteVisivel(String(row.paciente_id))
-    )
-      continue
+    if (opcoes.profissionalVisivel && !opcoes.profissionalVisivel(String(row.profissional_id ?? ''))) continue
     const validade = row.validade ? String(row.validade).slice(0, 10) : null
-    if (!validade) continue
-    if (validade < hojeIso) contagem.vencidos += 1
-    else if (validade <= limiteIso) contagem.limitePrazo += 1
+    const classe = classificarPrescricao(row.status == null ? null : String(row.status), validade, hojeIso)
+    if (classe === 'vencida') contagem.vencidos += 1
+    else if (classe === 'ativa' && validade && validade <= limiteIso) contagem.limitePrazo += 1
   }
   return contagem
 }

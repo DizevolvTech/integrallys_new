@@ -48,7 +48,7 @@ export function AtencaoCards({ retornos, prescricoes, listaEsperaCount }: Atenca
           icon: FileText,
         },
         {
-          href: '/relatorios?aba=prescricoes&situacao=limite',
+          href: '/relatorios?aba=prescricoes&situacao=limite_prazo',
           titulo: 'Prescrições no limite',
           valor: prescricoes.limitePrazo,
           sub: 'Vencem nos próximos 10 dias',

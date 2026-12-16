@@ -2,19 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { aniversariantesDaSemana, contarPrescricoesPendentes } from './atencao'
 
 describe('blocos de atenção do dashboard (#3174/#3175)', () => {
-  it('conta prescrições vencidas e no limite de 10 dias, no escopo de pacientes visíveis', () => {
+  it('conta prescrições vencidas e no limite como os cards do relatório, no escopo dos profissionais da unidade', () => {
     const rows = [
-      { paciente_id: 'a', validade: '2026-12-10' }, // vencida
-      { paciente_id: 'a', validade: '2026-12-15' }, // vence hoje: no limite
-      { paciente_id: 'b', validade: '2026-12-25' }, // no limite
-      { paciente_id: 'b', validade: '2026-12-26' }, // fora (11 dias)
-      { paciente_id: 'c', validade: '2026-12-01' }, // vencida de outra unidade
-      { paciente_id: 'a', validade: null },
+      { profissional_id: 'a', status: 'Ativa', validade: '2026-12-10' }, // vencida pela validade
+      { profissional_id: 'a', status: 'Vencida', validade: '2026-12-20' }, // vencida pelo status
+      { profissional_id: 'a', status: 'Convertida', validade: '2026-12-01' }, // convertida não conta
+      { profissional_id: 'a', status: 'Ativa', validade: '2026-12-15' }, // vence hoje: no limite
+      { profissional_id: 'b', status: 'Pendente', validade: '2026-12-25' }, // no limite
+      { profissional_id: 'b', status: 'Ativa', validade: '2026-12-26' }, // fora (11 dias)
+      { profissional_id: 'c', status: 'Ativa', validade: '2026-12-01' }, // vencida de outra unidade
+      { profissional_id: 'a', status: 'Cancelada', validade: '2026-12-01' },
     ]
-    expect(contarPrescricoesPendentes(rows, '2026-12-15')).toEqual({ vencidos: 2, limitePrazo: 2 })
-    expect(
-      contarPrescricoesPendentes(rows, '2026-12-15', { pacienteVisivel: (id) => id !== 'c' }),
-    ).toEqual({ vencidos: 1, limitePrazo: 2 })
+    expect(contarPrescricoesPendentes(rows, '2026-12-15')).toEqual({ vencidos: 3, limitePrazo: 2 })
+    expect(contarPrescricoesPendentes(rows, '2026-12-15', { profissionalVisivel: (id) => id !== 'c' })).toEqual({ vencidos: 2, limitePrazo: 2 })
   })
 
   it('aniversariantes de hoje até 6 dias à frente, inclusive na virada do ano', () => {

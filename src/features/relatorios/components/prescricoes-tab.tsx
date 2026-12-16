@@ -68,8 +68,8 @@ function resumoValidade(meta: { resumoValidade: Array<{ faixa: string; qtd: numb
   ]
 }
 
-export function PrescricoesTab() {
-  const prescricoesRelatorio = usePrescricoesRelatorio()
+export function PrescricoesTab({ situacaoInicial = 'todos' }: { situacaoInicial?: PrescricaoSituacaoFilter } = {}) {
+  const prescricoesRelatorio = usePrescricoesRelatorio(situacaoInicial)
   const { data: usuarios } = useUsuarios()
   const { data: unidades } = useUnidades()
 

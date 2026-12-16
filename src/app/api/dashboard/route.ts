@@ -704,16 +704,20 @@ export async function GET(request: NextRequest) {
     const escopoUnidade = painelGestao ? adminUnidadeId : unidadeId
     let listaEsperaQuery = supabase.from('lista_espera').select('*', { count: 'exact', head: true }).eq('status', 'aguardando')
     if (escopoUnidade) listaEsperaQuery = listaEsperaQuery.eq('unidade_id', escopoUnidade)
-    const [prescricoesResult, listaEsperaResult] = await Promise.all([
-      supabase.from('prescricoes').select('id,paciente_id,validade').limit(2000),
+    // Escopo da unidade igual ao do relatório de Prescrições: pelos profissionais da unidade.
+    const [prescricoesResult, listaEsperaResult, equipeUnidadeResult] = await Promise.all([
+      supabase.from('prescricoes').select('id,profissional_id,status,validade').limit(2000),
       listaEsperaQuery,
+      escopoUnidade
+        ? supabase.from('usuarios').select('id').eq('unidade_id', escopoUnidade)
+        : Promise.resolve({ data: null, error: null }),
     ])
-    const atencaoError = prescricoesResult.error ?? listaEsperaResult.error
+    const atencaoError = prescricoesResult.error ?? listaEsperaResult.error ?? equipeUnidadeResult.error
     if (atencaoError) return supabaseErrorResponse(atencaoError, 'Falha ao carregar o dashboard')
 
-    // Prescrições limite/vencidas (mesma lógica de /api/relatorios/prescricoes)
+    const equipeUnidade = equipeUnidadeResult.data ? new Set(equipeUnidadeResult.data.map((row) => String(row.id))) : null
     prescricoesPendentes = contarPrescricoesPendentes(prescricoesResult.data ?? [], todayIso, {
-      pacienteVisivel: escopoUnidade ? (id) => pacienteIdsVisiveis.has(id) : undefined,
+      profissionalVisivel: equipeUnidade ? (id) => equipeUnidade.has(id) : undefined,
     })
     listaEsperaCount = Number(listaEsperaResult.count ?? 0)
     aniversariantesSemana = aniversariantesDaSemana(pacientesRows, today)

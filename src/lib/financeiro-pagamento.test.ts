@@ -78,3 +78,12 @@ describe('Registrar recebimento abre com o valor do lançamento (#3170)', () => 
     expect(valorInicial(0)).toBe('')
   })
 })
+
+describe('extrato da conta mostra a data do pagamento sem perder um dia (#3170)', () => {
+  it('data sem hora fica como está; com hora segue o fuso da clínica', async () => {
+    const { formatDate } = await import('@/features/gestao-bancaria/components/conta-extrato')
+    expect(formatDate('2026-12-15')).toBe('15/12/2026')
+    expect(formatDate('2026-12-16T01:30:00Z')).toBe('15/12/2026')
+    expect(formatDate(null)).toBe('—')
+  })
+})

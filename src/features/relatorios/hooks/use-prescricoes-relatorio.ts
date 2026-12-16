@@ -52,9 +52,17 @@ const DEFAULT_FILTROS: PrescricoesRelatorioFiltros = {
   ate: '',
 }
 
-export function usePrescricoesRelatorio() {
+/** #3175 — atalho do Início abre já filtrado (?situacao=vencido ou limite). */
+export function situacaoInicialPrescricoes(valor: string | null | undefined): PrescricaoSituacaoFilter {
+  if (valor === 'vencido') return 'vencido'
+  if (valor === 'limite' || valor === 'limite_prazo') return 'limite_prazo'
+  if (valor === 'no_prazo' || valor === 'ativa' || valor === 'sem_validade') return valor
+  return 'todos'
+}
+
+export function usePrescricoesRelatorio(situacaoInicial: PrescricaoSituacaoFilter = 'todos') {
   const api = useApi()
-  const [filtros, setFiltros] = useState<PrescricoesRelatorioFiltros>(DEFAULT_FILTROS)
+  const [filtros, setFiltros] = useState<PrescricoesRelatorioFiltros>(() => ({ ...DEFAULT_FILTROS, situacao: situacaoInicial }))
   const [debouncedClienteNome, setDebouncedClienteNome] = useState('')
   const [data, setData] = useState<PrescricaoRelatorioItem[]>([])
   const [meta, setMeta] = useState<PrescricoesMeta>(DEFAULT_META)

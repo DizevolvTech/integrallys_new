@@ -12,14 +12,21 @@ import {
 import type { ContaBancaria } from '../hooks/use-contas-bancarias'
 import { useContaLancamentos } from '../hooks/use-conta-lancamentos'
 import { type ContaMovimento, useContaMovimentos } from '../hooks/use-conta-movimentos'
+import { FUSO_CLINICA } from '@/lib/fuso-clinica'
 
 const formatCurrency = (value: number) =>
   value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
-const formatDate = (iso: string | null) => {
+/**
+ * Data do extrato. Data sem hora ("2026-12-15") é mostrada como está: lida como Date ela vira meia-noite UTC e,
+ * no fuso da clínica, caía no dia anterior (#3170). Data com hora segue o fuso da clínica.
+ */
+export const formatDate = (iso: string | null) => {
   if (!iso) return '—'
+  const soData = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim())
+  if (soData) return `${soData[3]}/${soData[2]}/${soData[1]}`
   const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('pt-BR')
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('pt-BR', { timeZone: FUSO_CLINICA })
 }
 
 // CREDIT (+) ou DEBIT (−); robusto a valor já sinalizado ou não.

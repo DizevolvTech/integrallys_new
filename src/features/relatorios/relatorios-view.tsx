@@ -12,6 +12,7 @@ import { RelatorioTabela } from '@/features/relatorios/components/relatorio-tabe
 import { useRelatorios } from '@/features/relatorios/hooks/use-relatorios'
 import { CONFIG_RELATORIOS } from '@/features/relatorios/relatorio-config'
 import { RetornosRelatorio } from '@/features/retornos'
+import { situacaoInicialPrescricoes } from '@/features/relatorios/hooks/use-prescricoes-relatorio'
 
 /** Lê ?aba= e ?situacao= da URL (atalhos do Início abrem a aba certa). */
 function parametroDaUrl(nome: string) {
@@ -31,7 +32,7 @@ function ConteudoDaAba({ id, titulo, proprio }: { id: string; titulo: string; pr
     case 'estoque':
       return <EstoqueRelatorio />
     case 'prescricoes':
-      return <PrescricoesTab />
+      return <PrescricoesTab situacaoInicial={situacaoInicialPrescricoes(parametroDaUrl('situacao'))} />
     case 'ranking':
       return <RankingTab />
     case 'caixa-gestor':
