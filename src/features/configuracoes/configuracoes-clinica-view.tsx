@@ -1,5 +1,6 @@
 'use client'
 
+import { RolagemHorizontalComBarraNoTopo } from '@/components/shared/barra-rolagem-topo'
 import { mensagemErroSalvar, salvarComAviso } from './salvar-com-aviso'
 import { UnidadeIdentidadeSelect } from './unidade-identidade-select'
 import {
@@ -1775,89 +1776,91 @@ export function ConfiguracoesClinicaView() {
               </Button>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-app-border dark:border-app-border-dark">
-              <table className="w-full min-w-[760px]">
-                <thead className="bg-app-bg-secondary dark:bg-app-hover/60">
-                  <tr className="text-left">
-                    {['Nome', 'Tipo', 'Ambiente', 'Status', 'Último teste', 'Ações'].map(
-                      (header) => (
-                        <th
-                          key={header}
-                          className="px-4 py-3 text-sm font-normal text-app-text-secondary dark:text-white/70"
-                        >
-                          {header}
-                        </th>
-                      ),
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {integracoes.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="px-4 py-10 text-center text-sm text-app-text-secondary dark:text-white/60"
-                      >
-                        Nenhuma integração cadastrada.
-                      </td>
+            <RolagemHorizontalComBarraNoTopo>
+              <div className="overflow-x-auto rounded-2xl border border-app-border dark:border-app-border-dark">
+                <table className="w-full min-w-[760px]">
+                  <thead className="bg-app-bg-secondary dark:bg-app-hover/60">
+                    <tr className="text-left">
+                      {['Nome', 'Tipo', 'Ambiente', 'Status', 'Último teste', 'Ações'].map(
+                        (header) => (
+                          <th
+                            key={header}
+                            className="px-4 py-3 text-sm font-normal text-app-text-secondary dark:text-white/70"
+                          >
+                            {header}
+                          </th>
+                        ),
+                      )}
                     </tr>
-                  ) : (
-                    integracoes.map((item) => (
-                      <tr
-                        key={item.chave}
-                        className="border-t border-app-border dark:border-app-border-dark"
-                      >
-                        <td className="px-4 py-3 text-sm text-app-text-primary dark:text-white">
-                          {item.nome}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
-                          {item.tipo}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
-                          {item.ambiente}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
-                          {item.status}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
-                          {item.ultimoTeste ?? 'Nunca'}
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 rounded-lg"
-                              onClick={() => openIntegracaoDialog('view', item)}
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 rounded-lg"
-                              onClick={() => openIntegracaoDialog('edit', item)}
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 rounded-lg text-[var(--app-danger-text)]"
-                              onClick={() =>
-                                setDeleteDialog({ open: true, chave: item.chave, label: item.nome })
-                              }
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
+                  </thead>
+                  <tbody>
+                    {integracoes.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={6}
+                          className="px-4 py-10 text-center text-sm text-app-text-secondary dark:text-white/60"
+                        >
+                          Nenhuma integração cadastrada.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    ) : (
+                      integracoes.map((item) => (
+                        <tr
+                          key={item.chave}
+                          className="border-t border-app-border dark:border-app-border-dark"
+                        >
+                          <td className="px-4 py-3 text-sm text-app-text-primary dark:text-white">
+                            {item.nome}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
+                            {item.tipo}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
+                            {item.ambiente}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
+                            {item.status}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
+                            {item.ultimoTeste ?? 'Nunca'}
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-2">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 rounded-lg"
+                                onClick={() => openIntegracaoDialog('view', item)}
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 rounded-lg"
+                                onClick={() => openIntegracaoDialog('edit', item)}
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 rounded-lg text-[var(--app-danger-text)]"
+                                onClick={() =>
+                                  setDeleteDialog({ open: true, chave: item.chave, label: item.nome })
+                                }
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </RolagemHorizontalComBarraNoTopo>
           </div>
         )}
 
@@ -1923,88 +1926,90 @@ export function ConfiguracoesClinicaView() {
                 </div>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-app-border dark:border-app-border-dark">
-                <table className="w-full min-w-[680px]">
-                  <thead className="bg-app-bg-secondary dark:bg-app-hover/60">
-                    <tr className="text-left">
-                      {['Nome', 'Código', 'Descrição', 'Status', 'Ações'].map((header) => (
-                        <th
-                          key={header}
-                          className="px-4 py-3 text-sm font-normal text-app-text-secondary dark:text-white/70"
-                        >
-                          {header}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {cadastroItems.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan={5}
-                          className="px-4 py-10 text-center text-sm text-app-text-secondary dark:text-white/60"
-                        >
-                          Nenhum item cadastrado para esta seção.
-                        </td>
+              <RolagemHorizontalComBarraNoTopo>
+                <div className="overflow-x-auto rounded-2xl border border-app-border dark:border-app-border-dark">
+                  <table className="w-full min-w-[680px]">
+                    <thead className="bg-app-bg-secondary dark:bg-app-hover/60">
+                      <tr className="text-left">
+                        {['Nome', 'Código', 'Descrição', 'Status', 'Ações'].map((header) => (
+                          <th
+                            key={header}
+                            className="px-4 py-3 text-sm font-normal text-app-text-secondary dark:text-white/70"
+                          >
+                            {header}
+                          </th>
+                        ))}
                       </tr>
-                    ) : (
-                      cadastroItems.map((item) => (
-                        <tr
-                          key={item.chave}
-                          className="border-t border-app-border dark:border-app-border-dark"
-                        >
-                          <td className="px-4 py-3 text-sm text-app-text-primary dark:text-white">
-                            {item.nome}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
-                            {item.codigo ?? '—'}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
-                            {item.descricao ?? '—'}
-                          </td>
-                          <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
-                            {item.ativo ? 'Ativo' : 'Inativo'}
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 rounded-lg"
-                                onClick={() => openCadastroDialog('view', item)}
-                              >
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 rounded-lg"
-                                onClick={() => openCadastroDialog('edit', item)}
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 rounded-lg text-[var(--app-danger-text)]"
-                                onClick={() =>
-                                  setDeleteDialog({
-                                    open: true,
-                                    chave: item.chave,
-                                    label: item.nome,
-                                  })
-                                }
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
+                    </thead>
+                    <tbody>
+                      {cadastroItems.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={5}
+                            className="px-4 py-10 text-center text-sm text-app-text-secondary dark:text-white/60"
+                          >
+                            Nenhum item cadastrado para esta seção.
                           </td>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                      ) : (
+                        cadastroItems.map((item) => (
+                          <tr
+                            key={item.chave}
+                            className="border-t border-app-border dark:border-app-border-dark"
+                          >
+                            <td className="px-4 py-3 text-sm text-app-text-primary dark:text-white">
+                              {item.nome}
+                            </td>
+                            <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
+                              {item.codigo ?? '—'}
+                            </td>
+                            <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
+                              {item.descricao ?? '—'}
+                            </td>
+                            <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
+                              {item.ativo ? 'Ativo' : 'Inativo'}
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8 rounded-lg"
+                                  onClick={() => openCadastroDialog('view', item)}
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8 rounded-lg"
+                                  onClick={() => openCadastroDialog('edit', item)}
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8 rounded-lg text-[var(--app-danger-text)]"
+                                  onClick={() =>
+                                    setDeleteDialog({
+                                      open: true,
+                                      chave: item.chave,
+                                      label: item.nome,
+                                    })
+                                  }
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </RolagemHorizontalComBarraNoTopo>
             )}
           </div>
         )}

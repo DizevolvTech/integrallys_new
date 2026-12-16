@@ -11,6 +11,8 @@ export interface TarefaItem {
   descricao: string
   responsavel: string
   responsavelId: string
+  /** #3172 — perfil do responsável (recepcao, especialista, gestor, admin…). */
+  responsavelPerfil?: string
   status: string
   recorrencia: TarefaRecorrencia | string
   diasSemana: number[]

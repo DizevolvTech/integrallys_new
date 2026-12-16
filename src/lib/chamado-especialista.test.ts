@@ -3,6 +3,9 @@ import {
   descricaoChamado,
   descricaoTarefaChamado,
   lerDadosChamado,
+  mensagemPadraoChamado,
+  ordenarDestinatariosChamado,
+  rotuloPerfilChamado,
   normalizarMensagemChamado,
   tituloChamado,
   type ChamadoDados,
@@ -21,7 +24,7 @@ const base: ChamadoDados = {
 
 describe('chamado da recepção (#2194)', () => {
   it('título traz o paciente e a descrição traz a mensagem escrita e o horário', () => {
-    expect(tituloChamado(base)).toBe('Chamado da recepção: Carlos Almeida')
+    expect(tituloChamado(base)).toBe('Chamado de Recepção Demo: Carlos Almeida')
     expect(descricaoChamado(base)).toBe(
       'aguardando na sala de espera\n14:00 • 02/12/2026 • Retorno de Bioressonância Quântica',
     )
@@ -29,7 +32,7 @@ describe('chamado da recepção (#2194)', () => {
 
   it('sem mensagem usa um texto padrão', () => {
     expect(descricaoChamado({ ...base, mensagem: '', procedimento: null })).toBe(
-      'A recepção está chamando você.\n14:00 • 02/12/2026',
+      'Recepção Demo está chamando você.\n14:00 • 02/12/2026',
     )
   })
 
@@ -37,6 +40,14 @@ describe('chamado da recepção (#2194)', () => {
     expect(descricaoTarefaChamado(base)).toBe(
       'aguardando na sala de espera\n\nPaciente: Carlos Almeida\nHorário: 14:00 • 02/12/2026 • Retorno de Bioressonância Quântica\nChamado por: Recepção Demo',
     )
+  })
+
+  it('#3173: chamado de qualquer usuário traz o nome de quem chamou', () => {
+    const doGestor = { ...base, chamadoPor: 'Gestor Demo', mensagem: '' }
+    expect(tituloChamado(doGestor)).toBe('Chamado de Gestor Demo: Carlos Almeida')
+    expect(descricaoTarefaChamado(doGestor).startsWith('Gestor Demo está chamando você.')).toBe(true)
+    expect(tituloChamado({ ...base, chamadoPor: '' })).toBe('Chamado: Carlos Almeida')
+    expect(mensagemPadraoChamado('')).toBe('Você recebeu um chamado da equipe.')
   })
 
   it('mensagem é aparada e limitada a 500 caracteres', () => {
@@ -49,5 +60,19 @@ describe('chamado da recepção (#2194)', () => {
     expect(lerDadosChamado(base)).toEqual(base)
     expect(lerDadosChamado({ mensagem: 'x' })).toBeNull()
     expect(lerDadosChamado(null)).toBeNull()
+  })
+
+  it('#3173: lista de quem chamar traz toda a equipe, especialistas primeiro, sem paciente', () => {
+    const lista = ordenarDestinatariosChamado([
+      { id: '1', nome: 'Recepção Demo', perfil: 'recepcao' },
+      { id: '2', nome: 'Dra. Maria', perfil: 'especialista' },
+      { id: '3', nome: 'Admin', perfil: 'admin' },
+      { id: '4', nome: 'Paciente X', perfil: 'paciente' },
+      { id: '5', nome: 'Dr. João', perfil: 'especialista' },
+      { id: '6', nome: 'Gestor Demo', perfil: 'gestor' },
+    ])
+    expect(lista.map((i) => i.id)).toEqual(['5', '2', '1', '6', '3'])
+    expect(rotuloPerfilChamado('admin')).toBe('Administrador')
+    expect(rotuloPerfilChamado('recepcao')).toBe('Recepção')
   })
 })

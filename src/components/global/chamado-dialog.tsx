@@ -3,7 +3,7 @@
 import { BellRing } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { formatarDataBr, formatarHora, lerDadosChamado } from '@/lib/chamado-especialista'
+import { formatarDataBr, formatarHora, lerDadosChamado, mensagemPadraoChamado } from '@/lib/chamado-especialista'
 import type { NotificationItem } from './hooks/use-notificacoes'
 
 interface ChamadoDialogProps {
@@ -22,7 +22,7 @@ function Linha({ rotulo, valor }: { rotulo: string; valor: string }) {
   )
 }
 
-/** #2194 — conteúdo do chamado da recepção ao abrir a notificação no sininho. */
+/** #2194/#3173 — conteúdo do chamado da Agenda ao abrir a notificação no sininho. */
 export function ChamadoDialog({ notificacao, onOpenChange, onVerAgenda }: ChamadoDialogProps) {
   const dados = lerDadosChamado(notificacao?.dados)
   const hrefAgenda = dados?.data ? `/agenda?data=${dados.data}` : '/agenda'
@@ -33,7 +33,7 @@ export function ChamadoDialog({ notificacao, onOpenChange, onVerAgenda }: Chamad
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-normal">
             <BellRing className="h-5 w-5 text-rose-600" />
-            Chamado da recepção
+            {dados?.chamadoPor ? `Chamado de ${dados.chamadoPor}` : 'Chamado'}
           </DialogTitle>
           <DialogDescription>{notificacao?.date}</DialogDescription>
         </DialogHeader>
@@ -42,7 +42,7 @@ export function ChamadoDialog({ notificacao, onOpenChange, onVerAgenda }: Chamad
           <div className="rounded-integrallys border border-rose-200 bg-rose-50 p-4 dark:border-rose-500/30 dark:bg-rose-500/10">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose-700 dark:text-rose-200">Mensagem</p>
             <p className="mt-2 whitespace-pre-line text-base text-app-text-primary dark:text-white">
-              {dados?.mensagem || 'A recepção está chamando você.'}
+              {dados?.mensagem || mensagemPadraoChamado(dados?.chamadoPor)}
             </p>
           </div>
           {dados ? (

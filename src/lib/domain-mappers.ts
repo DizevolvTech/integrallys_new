@@ -381,6 +381,7 @@ export function mapTarefaItem(row: Record<string, unknown>) {
     descricao: row.descricao ? String(row.descricao) : '',
     responsavel: String(row.responsavel_nome ?? ''),
     responsavelId: row.responsavel_id ? String(row.responsavel_id) : '',
+    responsavelPerfil: row.responsavel_perfil ? String(row.responsavel_perfil) : '',
     status: String(row.status ?? ''),
     recorrencia: String(row.recorrencia ?? 'nenhuma'),
     diasSemana,

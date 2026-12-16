@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Bell, Loader2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,8 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { AgendaItem } from '@/hooks/use-agenda'
+import { useApi } from '@/hooks/use-api'
+import { type DestinatarioChamado, rotuloPerfilChamado } from '@/lib/chamado-especialista'
 
 interface ChamarEspecialistaModalProps {
   open: boolean
@@ -21,6 +23,29 @@ export function ChamarEspecialistaModal({ open, onOpenChange, item, professional
   const [profissionalId, setProfissionalId] = useState('')
   const [mensagem, setMensagem] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // #3173 — a lista vem da equipe toda (recepção, administrador, gestor e especialistas);
+  // se a busca falhar, continua com os especialistas da Agenda, como antes.
+  const api = useApi()
+  const [equipe, setEquipe] = useState<DestinatarioChamado[] | null>(null)
+  useEffect(() => {
+    if (!open) return
+    let ativo = true
+    api
+      .get<{ data?: DestinatarioChamado[] }>('/api/agenda/chamar-especialista')
+      .then((res) => {
+        if (ativo) setEquipe(res?.data ?? [])
+      })
+      .catch(() => {
+        if (ativo) setEquipe(null)
+      })
+    return () => {
+      ativo = false
+    }
+  }, [open, api])
+  const opcoes: DestinatarioChamado[] =
+    equipe && equipe.length > 0
+      ? equipe
+      : professionals.map((p) => ({ id: p.id, nome: p.nome, perfil: 'especialista' }))
 
   const handleClose = () => {
     setProfissionalId('')
@@ -49,10 +74,10 @@ export function ChamarEspecialistaModal({ open, onOpenChange, item, professional
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-normal">
             <Bell className="h-5 w-5 text-app-primary" />
-            Chamar especialista
+            Chamar especialista ou equipe
           </DialogTitle>
           <DialogDescription>
-            Envie uma notificação de alta prioridade ao especialista
+            Envie uma notificação de alta prioridade a quem você escolher
           </DialogDescription>
         </DialogHeader>
 
@@ -67,14 +92,16 @@ export function ChamarEspecialistaModal({ open, onOpenChange, item, professional
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm">Especialista *</Label>
+            <Label className="text-sm">Quem chamar *</Label>
             <Select value={profissionalId} onValueChange={setProfissionalId}>
               <SelectTrigger className="h-11 border-app-border dark:border-app-border-dark">
-                <SelectValue placeholder="Selecione o especialista" />
+                <SelectValue placeholder="Selecione a pessoa" />
               </SelectTrigger>
               <SelectContent>
-                {professionals.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>
+                {opcoes.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.nome} · {rotuloPerfilChamado(p.perfil)}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -111,7 +138,7 @@ export function ChamarEspecialistaModal({ open, onOpenChange, item, professional
                 Enviando...
               </>
             ) : (
-              'Chamar Especialista'
+              'Chamar'
             )}
           </Button>
         </DialogFooter>

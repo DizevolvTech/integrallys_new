@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { getAppSupabase, getEntityNameMap, serverErrorResponse, supabaseErrorResponse } from '@/lib/app-api'
+import { getAppSupabase, serverErrorResponse, supabaseErrorResponse } from '@/lib/app-api'
 import { requirePermission } from '@/lib/authz'
 import { mapTarefaItem } from '@/lib/domain-mappers'
 import { validarCancelamento } from '@/lib/tarefa-status'
@@ -10,6 +10,22 @@ import { criarSerie, encerrarSerie, materializarSeries } from '@/lib/tarefa-seri
 
 const TAREFA_SELECT =
   'id,titulo,descricao,responsavel_id,status,vencimento_em,recorrencia,dias_semana,alerta,prioridade,categoria,motivo_cancelamento,serie_id,created_at'
+
+/** Nome e perfil de cada responsável (#3172: o perfil alimenta o filtro por perfil do monitoramento). Em lotes de 150. */
+async function responsaveisDasTarefas(supabase: ReturnType<typeof getAppSupabase>, ids: string[]) {
+  const unicos = Array.from(new Set(ids.filter(Boolean)))
+  const map: Record<string, string> = {}
+  const perfis: Record<string, string> = {}
+  const lotes: string[][] = []
+  for (let i = 0; i < unicos.length; i += 150) lotes.push(unicos.slice(i, i + 150))
+  const resultados = await Promise.all(lotes.map((lote) => supabase.from('usuarios').select('id,nome,perfil').in('id', lote)))
+  const error = resultados.find((r) => r.error)?.error ?? null
+  for (const row of resultados.flatMap((r) => r.data ?? [])) {
+    map[String(row.id)] = String(row.nome ?? '')
+    perfis[String(row.id)] = String(row.perfil ?? '')
+  }
+  return { map, perfis, error }
+}
 
 async function listTarefas(session: Awaited<ReturnType<typeof getRequestAuth>>) {
   const supabase = getAppSupabase()
@@ -31,9 +47,8 @@ async function listTarefas(session: Awaited<ReturnType<typeof getRequestAuth>>) 
     return supabaseErrorResponse(error, 'Falha ao carregar tarefas')
   }
 
-  const { map, error: responsaveisError } = await getEntityNameMap(
+  const { map, perfis, error: responsaveisError } = await responsaveisDasTarefas(
     supabase,
-    'usuarios',
     (data ?? []).map((row) => String(row.responsavel_id ?? '')),
   )
 
@@ -60,6 +75,7 @@ async function listTarefas(session: Awaited<ReturnType<typeof getRequestAuth>>) 
       mapTarefaItem({
         ...row,
         responsavel_nome: map[String(row.responsavel_id ?? '')] ?? '',
+        responsavel_perfil: perfis[String(row.responsavel_id ?? '')] ?? '',
         subtarefas: subsByTarefa.get(String(row.id)) ?? [],
       }),
     ),

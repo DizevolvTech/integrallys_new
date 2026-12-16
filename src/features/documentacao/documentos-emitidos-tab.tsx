@@ -1,5 +1,6 @@
 'use client'
 
+import { RolagemHorizontalComBarraNoTopo } from '@/components/shared/barra-rolagem-topo'
 import { useMemo, useState } from 'react'
 import { Download, ExternalLink, FileText, MessageCircle, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -127,99 +128,101 @@ export function DocumentosEmitidosTab() {
         )}
 
         {filtered.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px]">
-              <thead className="bg-app-bg-secondary dark:bg-app-hover/60">
-                <tr className="text-left">
-                  {['Documento', 'Paciente', 'Profissional', 'Emitido em', 'Portal', 'Ações'].map((h) => (
-                    <th
-                      key={h}
-                      className="px-4 py-3 text-sm font-normal text-app-text-secondary dark:text-white/70"
-                    >
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((doc) => (
-                  <tr
-                    key={doc.id}
-                    className="border-t border-app-border dark:border-app-border-dark hover:bg-app-bg-secondary/40 dark:hover:bg-app-hover/20"
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-lg bg-app-bg-secondary dark:bg-app-hover flex items-center justify-center">
-                          <FileText className="h-4 w-4 text-app-text-secondary dark:text-white/70" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium dark:text-white">
-                            {doc.template_nome}
-                          </div>
-                          <div className="text-xs text-app-text-muted capitalize">
-                            {TIPO_LABEL[doc.template_tipo] ?? doc.template_tipo}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-sm dark:text-white/80">{doc.paciente_nome}</td>
-                    <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
-                      {doc.profissional_nome}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
-                      {formatarDataHora(doc.gerado_em)}
-                    </td>
-                    <td className="px-4 py-3 text-xs">
-                      {doc.disponivel_no_portal ? (
-                        <span className="text-app-primary">Sim</span>
-                      ) : (
-                        <span className="text-app-text-muted">—</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
-                        {doc.pdf_url && (
-                          <>
-                            <Button
-                              asChild
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              title="Baixar PDF"
-                            >
-                              <a href={doc.pdf_url} target="_blank" rel="noopener noreferrer">
-                                <Download className="h-3.5 w-3.5" />
-                              </a>
-                            </Button>
-                            <Button
-                              asChild
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              title="Abrir"
-                            >
-                              <a href={doc.pdf_url} target="_blank" rel="noopener noreferrer">
-                                <ExternalLink className="h-3.5 w-3.5" />
-                              </a>
-                            </Button>
-                          </>
-                        )}
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8"
-                          title="Enviar WhatsApp"
-                          onClick={() => handleWhatsapp(doc)}
-                        >
-                          <MessageCircle className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </td>
+          <RolagemHorizontalComBarraNoTopo>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[860px]">
+                <thead className="bg-app-bg-secondary dark:bg-app-hover/60">
+                  <tr className="text-left">
+                    {['Documento', 'Paciente', 'Profissional', 'Emitido em', 'Portal', 'Ações'].map((h) => (
+                      <th
+                        key={h}
+                        className="px-4 py-3 text-sm font-normal text-app-text-secondary dark:text-white/70"
+                      >
+                        {h}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {filtered.map((doc) => (
+                    <tr
+                      key={doc.id}
+                      className="border-t border-app-border dark:border-app-border-dark hover:bg-app-bg-secondary/40 dark:hover:bg-app-hover/20"
+                    >
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <div className="h-9 w-9 rounded-lg bg-app-bg-secondary dark:bg-app-hover flex items-center justify-center">
+                            <FileText className="h-4 w-4 text-app-text-secondary dark:text-white/70" />
+                          </div>
+                          <div>
+                            <div className="text-sm font-medium dark:text-white">
+                              {doc.template_nome}
+                            </div>
+                            <div className="text-xs text-app-text-muted capitalize">
+                              {TIPO_LABEL[doc.template_tipo] ?? doc.template_tipo}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-sm dark:text-white/80">{doc.paciente_nome}</td>
+                      <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
+                        {doc.profissional_nome}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
+                        {formatarDataHora(doc.gerado_em)}
+                      </td>
+                      <td className="px-4 py-3 text-xs">
+                        {doc.disponivel_no_portal ? (
+                          <span className="text-app-primary">Sim</span>
+                        ) : (
+                          <span className="text-app-text-muted">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1">
+                          {doc.pdf_url && (
+                            <>
+                              <Button
+                                asChild
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                title="Baixar PDF"
+                              >
+                                <a href={doc.pdf_url} target="_blank" rel="noopener noreferrer">
+                                  <Download className="h-3.5 w-3.5" />
+                                </a>
+                              </Button>
+                              <Button
+                                asChild
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                title="Abrir"
+                              >
+                                <a href={doc.pdf_url} target="_blank" rel="noopener noreferrer">
+                                  <ExternalLink className="h-3.5 w-3.5" />
+                                </a>
+                              </Button>
+                            </>
+                          )}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            title="Enviar WhatsApp"
+                            onClick={() => handleWhatsapp(doc)}
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </RolagemHorizontalComBarraNoTopo>
         )}
       </div>
     </div>

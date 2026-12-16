@@ -7,7 +7,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ComissaoItensDialog } from '@/features/relatorios/components/comissao-itens-dialog'
 import { RelatorioDetalheDialog } from '@/features/relatorios/components/relatorio-detalhe-dialog'
 import { RelatorioExportar } from '@/features/relatorios/components/relatorio-exportar'
-import { RolagemHorizontalComBarraNoTopo } from '@/features/relatorios/components/rolagem-horizontal-com-barra-no-topo'
 import { RelatorioCartoesMobile } from '@/features/relatorios/components/relatorio-cartoes-mobile'
 import { RelatorioCartoes, RelatorioResumos } from '@/features/relatorios/components/relatorio-cartoes'
 import { RelatorioCabecalho } from '@/features/relatorios/components/relatorio-cabecalho'
@@ -120,7 +119,6 @@ export function RelatorioTabela({ tipo, proprio = false, titulo, resumosExtras =
       </div>
 
       <div className="hidden overflow-hidden rounded-xl border border-app-border dark:border-app-border-dark md:block">
-        <RolagemHorizontalComBarraNoTopo>
           <Table style={{ minWidth: Math.max(720, colSpan * 130) }}>
             <TableHeader className="bg-app-bg-secondary/50 dark:bg-app-hover">
               <TableRow className="border-b border-app-border hover:bg-transparent dark:border-app-border-dark">
@@ -188,7 +186,6 @@ export function RelatorioTabela({ tipo, proprio = false, titulo, resumosExtras =
               ))}
             </TableBody>
           </Table>
-        </RolagemHorizontalComBarraNoTopo>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

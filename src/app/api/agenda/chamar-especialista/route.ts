@@ -4,6 +4,7 @@ import { getAppSupabase, serverErrorResponse, supabaseErrorResponse } from '@/li
 import { requirePermission } from '@/lib/authz'
 import {
   type ChamadoDados,
+  ordenarDestinatariosChamado,
   descricaoChamado,
   descricaoTarefaChamado,
   normalizarMensagemChamado,
@@ -11,11 +12,39 @@ import {
 } from '@/lib/chamado-especialista'
 import { authErrorResponse, getRequestAuth, getScopedUnitId } from '@/lib/request-auth'
 
-// #2194 — "Chamar especialista" na Agenda da recepção: avisa o especialista ESCOLHIDO
-// no sininho (notificação com paciente, horário e a mensagem da recepção) e registra
-// a tarefa dele, como antes.
+// #2194 — "Chamar especialista" na Agenda: avisa a pessoa ESCOLHIDA no sininho
+// (notificação com paciente, horário e a mensagem) e registra a tarefa dela.
+// #3173 — a lista traz toda a equipe ativa (recepção, administrativo, gestor e
+// especialistas), não só especialistas; paciente nunca entra.
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Quem pode ser chamado: usuários ativos da equipe, da unidade de quem chama (admin/master sem unidade entram sempre). */
+export async function GET(request: NextRequest) {
+  const session = await getRequestAuth(request)
+  if (!session) return authErrorResponse()
+  const denied = await requirePermission(session.userId, 'agenda', 'update')
+  if (denied) return denied
+
+  const scoped = await getScopedUnitId(session)
+  if (scoped.error) return supabaseErrorResponse(scoped.error, 'Falha ao validar unidade')
+
+  let query = getAppSupabase()
+    .from('usuarios')
+    .select('id,nome,perfil,status,unidade_id')
+    .neq('perfil', 'paciente')
+    .neq('id', session.userId)
+  if (scoped.unidadeId) query = query.or(`unidade_id.eq.${scoped.unidadeId},unidade_id.is.null`)
+  const { data, error } = await query
+  if (error) return supabaseErrorResponse(error, 'Falha ao carregar a equipe')
+
+  const destinatarios = ordenarDestinatariosChamado(
+    (data ?? [])
+      .filter((row) => String(row.status ?? 'Ativo') !== 'Inativo')
+      .map((row) => ({ id: String(row.id), nome: String(row.nome ?? '').trim(), perfil: String(row.perfil ?? '') })),
+  )
+  return NextResponse.json({ data: destinatarios })
+}
 
 export async function POST(request: NextRequest) {
   const session = await getRequestAuth(request)
@@ -27,7 +56,7 @@ export async function POST(request: NextRequest) {
   const agendamentoId = typeof body?.agendamentoId === 'string' ? body.agendamentoId.trim() : ''
   const profissionalId = typeof body?.profissionalId === 'string' ? body.profissionalId.trim() : ''
   if (!UUID_RE.test(agendamentoId) || !UUID_RE.test(profissionalId)) {
-    return serverErrorResponse('Escolha o especialista e o agendamento.', 'INVALID_INPUT', 400)
+    return serverErrorResponse('Escolha quem chamar e o agendamento.', 'INVALID_INPUT', 400)
   }
   const mensagem = normalizarMensagemChamado(body?.mensagem)
 
@@ -43,7 +72,7 @@ export async function POST(request: NextRequest) {
     getScopedUnitId(session),
   ])
   if (agendamentoRes.error) return supabaseErrorResponse(agendamentoRes.error, 'Falha ao carregar o agendamento')
-  if (especialistaRes.error) return supabaseErrorResponse(especialistaRes.error, 'Falha ao carregar o especialista')
+  if (especialistaRes.error) return supabaseErrorResponse(especialistaRes.error, 'Falha ao carregar o usuário')
   if (scoped.error) return supabaseErrorResponse(scoped.error, 'Falha ao validar unidade')
 
   const agendamento = agendamentoRes.data
@@ -52,7 +81,7 @@ export async function POST(request: NextRequest) {
   }
   const especialista = especialistaRes.data
   if (!especialista || especialista.perfil === 'paciente') {
-    return serverErrorResponse('Especialista não encontrado.', 'NOT_FOUND', 404)
+    return serverErrorResponse('Usuário não encontrado.', 'NOT_FOUND', 404)
   }
 
   const [pacienteRes, procedimentoRes] = await Promise.all([
@@ -72,7 +101,7 @@ export async function POST(request: NextRequest) {
     horario: agendamento.horario_inicio ? String(agendamento.horario_inicio) : null,
     procedimento: String(procedimentoRes.data?.nome ?? agendamento.tipo ?? '').trim() || null,
     mensagem,
-    chamadoPor: String(remetenteRes.data?.nome ?? '').trim() || 'Recepção',
+    chamadoPor: String(remetenteRes.data?.nome ?? '').trim() || 'Equipe',
     especialista: String(especialista.nome ?? ''),
   }
 
@@ -93,11 +122,11 @@ export async function POST(request: NextRequest) {
     })
     .select('id')
     .single()
-  if (notifError) return supabaseErrorResponse(notifError, 'Não foi possível avisar o especialista')
+  if (notifError) return supabaseErrorResponse(notifError, 'Não foi possível enviar o chamado')
 
   // A tarefa é o histórico do chamado; se falhar, o aviso já chegou e não é desfeito.
   const { error: tarefaError } = await supabase.from('tarefas').insert({
-    titulo: `Contato com especialista - ${dados.paciente}`,
+    titulo: `Chamado - ${dados.paciente}`,
     descricao: descricaoTarefaChamado(dados),
     responsavel_id: profissionalId,
     status: 'Pendente',

@@ -1,5 +1,6 @@
 'use client'
 
+import { RolagemHorizontalComBarraNoTopo } from '@/components/shared/barra-rolagem-topo'
 import { Edit, Eye, FileText, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -167,109 +168,111 @@ export function ConfiguracoesDocumentosView() {
           </div>
         )}
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px]">
-            <thead className="bg-app-bg-secondary dark:bg-app-hover/60">
-              <tr className="text-left">
-                {['Nome', 'Tipo', 'Seções', 'Portal', 'Ativo', 'Ações'].map((h) => (
-                  <th
-                    key={h}
-                    className="px-4 py-3 text-sm font-normal text-app-text-secondary dark:text-white/70"
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {lista.map((template) => {
-                const qtdSecoes = Array.isArray(template.conteudo?.secoes)
-                  ? template.conteudo.secoes.length
-                  : 0
-                const isToggling = togglingId === template.id
-                return (
-                  <tr
-                    key={template.id}
-                    className="border-t border-app-border dark:border-app-border-dark hover:bg-app-bg-secondary/40 dark:hover:bg-app-hover/20"
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 rounded-lg bg-app-bg-secondary dark:bg-app-hover flex items-center justify-center">
-                          <FileText className="h-4 w-4 text-app-text-secondary dark:text-white/70" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-app-text-primary dark:text-white">
-                            {template.nome}
+        <RolagemHorizontalComBarraNoTopo>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[760px]">
+              <thead className="bg-app-bg-secondary dark:bg-app-hover/60">
+                <tr className="text-left">
+                  {['Nome', 'Tipo', 'Seções', 'Portal', 'Ativo', 'Ações'].map((h) => (
+                    <th
+                      key={h}
+                      className="px-4 py-3 text-sm font-normal text-app-text-secondary dark:text-white/70"
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {lista.map((template) => {
+                  const qtdSecoes = Array.isArray(template.conteudo?.secoes)
+                    ? template.conteudo.secoes.length
+                    : 0
+                  const isToggling = togglingId === template.id
+                  return (
+                    <tr
+                      key={template.id}
+                      className="border-t border-app-border dark:border-app-border-dark hover:bg-app-bg-secondary/40 dark:hover:bg-app-hover/20"
+                    >
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <div className="h-9 w-9 rounded-lg bg-app-bg-secondary dark:bg-app-hover flex items-center justify-center">
+                            <FileText className="h-4 w-4 text-app-text-secondary dark:text-white/70" />
                           </div>
-                          <code className="text-xs text-app-text-muted">{template.slug}</code>
-                          {multiUnidade && unidadeAtiva === 'todas' && (
-                            <span className="ml-2 text-xs text-app-text-muted">
-                              {unidadesPorId.get(template.unidade_id) ?? ''}
-                            </span>
-                          )}
+                          <div>
+                            <div className="text-sm font-medium text-app-text-primary dark:text-white">
+                              {template.nome}
+                            </div>
+                            <code className="text-xs text-app-text-muted">{template.slug}</code>
+                            {multiUnidade && unidadeAtiva === 'todas' && (
+                              <span className="ml-2 text-xs text-app-text-muted">
+                                {unidadesPorId.get(template.unidade_id) ?? ''}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
-                      {tiposPorId.get(template.tipo_documento_id ?? '') ?? TIPO_LABEL[template.tipo] ?? template.tipo}
-                    </td>
-                    <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
-                      {qtdSecoes}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Switch
-                        checked={template.disponivel_portal_paciente}
-                        disabled={isToggling}
-                        onCheckedChange={(checked) => void handleTogglePortal(template, checked)}
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      <Switch
-                        checked={template.ativo}
-                        disabled={isToggling}
-                        onCheckedChange={(checked) => void handleToggleAtivo(template, checked)}
-                      />
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="rounded-lg font-normal"
-                          onClick={() => setVisualizando(template)}
-                          title="Pré-visualizar"
-                          aria-label="Visualizar"
-                        >
-                          <Eye className="h-3.5 w-3.5 md:mr-2" />
-                          <span className="hidden md:inline">Visualizar</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="rounded-lg font-normal"
-                          onClick={() => setEditando(template)}
-                          aria-label="Editar"
-                        >
-                          <Edit className="h-3.5 w-3.5 md:mr-2" />
-                          <span className="hidden md:inline">Editar</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-[var(--app-danger-text)]"
-                          onClick={() => setExcluindo(template)}
-                          title="Excluir template"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+                      </td>
+                      <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
+                        {tiposPorId.get(template.tipo_documento_id ?? '') ?? TIPO_LABEL[template.tipo] ?? template.tipo}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-app-text-secondary dark:text-white/70">
+                        {qtdSecoes}
+                      </td>
+                      <td className="px-4 py-3">
+                        <Switch
+                          checked={template.disponivel_portal_paciente}
+                          disabled={isToggling}
+                          onCheckedChange={(checked) => void handleTogglePortal(template, checked)}
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <Switch
+                          checked={template.ativo}
+                          disabled={isToggling}
+                          onCheckedChange={(checked) => void handleToggleAtivo(template, checked)}
+                        />
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="rounded-lg font-normal"
+                            onClick={() => setVisualizando(template)}
+                            title="Pré-visualizar"
+                            aria-label="Visualizar"
+                          >
+                            <Eye className="h-3.5 w-3.5 md:mr-2" />
+                            <span className="hidden md:inline">Visualizar</span>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="rounded-lg font-normal"
+                            onClick={() => setEditando(template)}
+                            aria-label="Editar"
+                          >
+                            <Edit className="h-3.5 w-3.5 md:mr-2" />
+                            <span className="hidden md:inline">Editar</span>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-[var(--app-danger-text)]"
+                            onClick={() => setExcluindo(template)}
+                            title="Excluir template"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </RolagemHorizontalComBarraNoTopo>
       </div>
 
       <EditarTemplateModal

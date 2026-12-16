@@ -269,9 +269,9 @@ export function useAgendaActions({
     if (!slot) return
     try {
       const { especialista } = await chamarEspecialista({ agendamentoId: slot.id, profissionalId, mensagem })
-      toast.success(`Chamado enviado. ${especialista || 'O especialista'} recebe o aviso no sininho de notificações.`)
+      toast.success(`Chamado enviado. ${especialista || 'A pessoa chamada'} recebe o aviso no sininho de notificações.`)
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Não foi possível chamar o especialista.')
+      toast.error(err instanceof Error ? err.message : 'Não foi possível enviar o chamado.')
       throw err
     }
   }

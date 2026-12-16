@@ -1,6 +1,17 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import {
+  daEquipeFiltrada,
+  naSituacao,
+  perfisDasTarefas,
+  pessoasDasTarefas,
+  resumoPorPessoa,
+  rotuloPerfilTarefa,
+  SITUACOES_TAREFA,
+  type SituacaoTarefa,
+} from '@/features/tarefas/monitoramento'
+import { ResumoEquipe } from '@/features/tarefas/components/resumo-equipe'
 import { useAuth } from '@/hooks/use-auth'
 import { dentroDoPeriodo, filtrarPorCard, shiftPeriodo, type CardTarefa } from '@/features/tarefas/planner-utils'
 import Link from 'next/link'
@@ -114,8 +125,12 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
   // Abre sempre filtrado em hoje (data local do navegador).
   const user = useAuth((state) => state.user)
   const isGestao = ['master', 'admin', 'gestor'].includes(String(user?.role))
-  const [escopo, setEscopo] = useState<'minhas' | 'time'>('minhas')
+  // #3172 — administrador e gestor abrem no monitoramento da equipe (perfil, pessoa e situação).
+  const [escopoEscolhido, setEscopo] = useState<'minhas' | 'time' | null>(null)
+  const escopo = escopoEscolhido ?? (isGestao ? 'time' : 'minhas')
   const [filtroPessoa, setFiltroPessoa] = useState('todos')
+  const [filtroPerfil, setFiltroPerfil] = useState('todos')
+  const [situacao, setSituacao] = useState<SituacaoTarefa>('nao_feitas')
   const [filtroDe, setFiltroDe] = useState(hojeLocalIso)
   const [filtroAte, setFiltroAte] = useState(hojeLocalIso)
   const [cardAtivo, setCardAtivo] = useState<CardTarefa | null>(null)
@@ -132,8 +147,10 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
     setFiltroDe(hojeLocalIso())
     setFiltroAte(hojeLocalIso())
     setCardAtivo(null)
-    setEscopo('minhas')
+    setEscopo(null)
     setFiltroPessoa('todos')
+    setFiltroPerfil('todos')
+    setSituacao('nao_feitas')
     setMostrarFormulario(false)
     onClose()
   }
@@ -259,25 +276,36 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
     }
   }
 
-  const tarefasAbertas = useMemo(
+  const monitorando = isGestao && escopo === 'time'
+  // Período + quem (minhas, ou o perfil e a pessoa da equipe); a situação entra depois.
+  const tarefasDoFiltro = useMemo(
     () =>
       tarefas.filter(
         (item) =>
-          item.status !== 'Concluída' &&
-          item.status !== 'Cancelada' &&
           dentroDoPeriodo(item.data, filtroDe, filtroAte) &&
           (!isGestao ||
             (escopo === 'time'
-              ? filtroPessoa === 'todos' || item.responsavelId === filtroPessoa
+              ? daEquipeFiltrada(item, { perfil: filtroPerfil, pessoa: filtroPessoa })
               : item.responsavelId === user?.id)),
       ),
-    [tarefas, filtroDe, filtroAte, isGestao, escopo, filtroPessoa, user?.id],
+    [tarefas, filtroDe, filtroAte, isGestao, escopo, filtroPerfil, filtroPessoa, user?.id],
   )
+  const tarefasAbertas = useMemo(() => tarefasDoFiltro.filter((item) => naSituacao(item, 'nao_feitas')), [tarefasDoFiltro])
+  const tarefasDaSituacao = useMemo(
+    () => (monitorando ? tarefasDoFiltro.filter((item) => naSituacao(item, situacao)) : tarefasAbertas),
+    [monitorando, tarefasDoFiltro, situacao, tarefasAbertas],
+  )
+  const resumoEquipe = useMemo(
+    () => (monitorando ? resumoPorPessoa(tarefasDoFiltro, hojeLocalIso()) : []),
+    [monitorando, tarefasDoFiltro],
+  )
+  const perfisEquipe = useMemo(() => perfisDasTarefas(tarefas), [tarefas])
+  const pessoasEquipe = useMemo(() => pessoasDasTarefas(tarefas, filtroPerfil), [tarefas, filtroPerfil])
 
   const tarefasPendentes = filtrarPorCard(tarefasAbertas, 'pendentes').length
   const tarefasEmAndamento = filtrarPorCard(tarefasAbertas, 'fazendo').length
   const tarefasComAlerta = filtrarPorCard(tarefasAbertas, 'alerta').length
-  const tarefasVisiveis = useMemo(() => filtrarPorCard(tarefasAbertas, cardAtivo), [tarefasAbertas, cardAtivo])
+  const tarefasVisiveis = useMemo(() => filtrarPorCard(tarefasDaSituacao, cardAtivo), [tarefasDaSituacao, cardAtivo])
 
   const moverPeriodo = (direction: -1 | 1) => {
     const next = shiftPeriodo(filtroDe, filtroAte, direction, hojeLocalIso())
@@ -313,7 +341,9 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
                   Tarefas
                 </DialogTitle>
                 <DialogDescription className="mt-0.5 text-sm text-app-text-secondary dark:text-white/65">
-                  Concluídas somem daqui e ficam no relatório completo.
+                  {monitorando
+                    ? 'Acompanhe a equipe: feitas e não feitas de cada pessoa.'
+                    : 'Concluídas somem daqui e ficam no relatório completo.'}
                 </DialogDescription>
               </div>
             </div>
@@ -348,24 +378,54 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
                 aria-label="Escopo das tarefas"
                 className="h-10 rounded-[12px] border border-app-border bg-white px-3 text-sm dark:border-app-border-dark dark:bg-transparent"
               >
+                <option value="time">Equipe</option>
                 <option value="minhas">Minhas tarefas</option>
-                <option value="time">Tarefas do time</option>
               </select>
             )}
-            {isGestao && escopo === 'time' && (
-              <select
-                value={filtroPessoa}
-                onChange={(event) => setFiltroPessoa(event.target.value)}
-                aria-label="Filtrar por pessoa do time"
-                className="h-10 rounded-[12px] border border-app-border bg-white px-3 text-sm dark:border-app-border-dark dark:bg-transparent"
-              >
-                <option value="todos">Todo o time</option>
-                {usuarios.filter((item) => item.perfil !== 'paciente').map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.nome}
-                  </option>
-                ))}
-              </select>
+            {monitorando && (
+              <>
+                <select
+                  value={filtroPerfil}
+                  onChange={(event) => {
+                    setFiltroPerfil(event.target.value)
+                    setFiltroPessoa('todos')
+                  }}
+                  aria-label="Filtrar por perfil"
+                  className="h-10 rounded-[12px] border border-app-border bg-white px-3 text-sm dark:border-app-border-dark dark:bg-transparent"
+                >
+                  <option value="todos">Todos os perfis</option>
+                  {perfisEquipe.map((perfil) => (
+                    <option key={perfil} value={perfil}>
+                      {rotuloPerfilTarefa(perfil)}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={filtroPessoa}
+                  onChange={(event) => setFiltroPessoa(event.target.value)}
+                  aria-label="Filtrar por pessoa"
+                  className="h-10 rounded-[12px] border border-app-border bg-white px-3 text-sm dark:border-app-border-dark dark:bg-transparent"
+                >
+                  <option value="todos">Todas as pessoas</option>
+                  {pessoasEquipe.map((pessoa) => (
+                    <option key={pessoa.id || 'sem-responsavel'} value={pessoa.id}>
+                      {pessoa.nome}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={situacao}
+                  onChange={(event) => setSituacao(event.target.value as SituacaoTarefa)}
+                  aria-label="Filtrar por situação"
+                  className="h-10 rounded-[12px] border border-app-border bg-white px-3 text-sm dark:border-app-border-dark dark:bg-transparent"
+                >
+                  {SITUACOES_TAREFA.map((item) => (
+                    <option key={item.valor} value={item.valor}>
+                      {item.rotulo}
+                    </option>
+                  ))}
+                </select>
+              </>
             )}
             <PeriodoStepper
               de={filtroDe}
@@ -397,6 +457,11 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
         {/* #3037: no celular a lista mantém a altura e a janela rola; no computador ela rola por dentro. */}
         <div className="shrink-0 px-6 pb-6 sm:min-h-0 sm:shrink sm:overflow-auto">
           {error && <p className="mb-3 text-sm text-[var(--app-danger-text)]">{error}</p>}
+          {monitorando && !isLoading && (
+            <div className="mb-4">
+              <ResumoEquipe resumo={resumoEquipe} pessoaAtiva={filtroPessoa} onEscolherPessoa={setFiltroPessoa} />
+            </div>
+          )}
           <div className="overflow-hidden rounded-[18px] border border-app-border/70 bg-white shadow-sm dark:border-app-border-dark/70 dark:bg-app-bg-dark/20">
             {isLoading ? (
               <div className="flex items-center justify-center gap-2 px-6 py-14 text-sm text-app-text-secondary">
@@ -409,7 +474,7 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
                   <BarChart3 className="h-8 w-8 text-app-text-muted" />
                 </div>
                 <p className="mt-5 text-base text-app-text-primary dark:text-white">
-                  {cardAtivo ? 'Nenhuma tarefa neste filtro.' : 'Nenhuma tarefa aberta.'}
+                  {cardAtivo || (monitorando && situacao !== 'nao_feitas') ? 'Nenhuma tarefa neste filtro.' : 'Nenhuma tarefa aberta.'}
                 </p>
                 <p className="mt-1 text-sm text-app-text-secondary dark:text-white/60">
                   Concluídas ficam apenas no relatório.
@@ -424,9 +489,13 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
                         type="button"
                         onClick={() => void handleToggleConcluir(tarefa)}
                         className="mt-0.5 rounded-full"
-                        title="Marcar como concluída"
+                        title={tarefa.status === 'Concluída' ? 'Reabrir tarefa' : 'Marcar como concluída'}
                       >
-                        <Circle className="h-5 w-5 text-app-text-muted" />
+                        {tarefa.status === 'Concluída' ? (
+                          <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                        ) : (
+                          <Circle className="h-5 w-5 text-app-text-muted" />
+                        )}
                       </button>
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
@@ -457,7 +526,7 @@ export function TarefasModal({ isOpen, onClose }: TarefasModalProps) {
                         <div className="flex flex-wrap items-center gap-3 text-xs text-app-text-muted">
                           <span className="inline-flex items-center gap-1"><Calendar className="h-3.5 w-3.5" />{tarefa.data || '-'}</span>
                           <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{tarefa.horario || '-'}</span>
-                          <span className="inline-flex items-center gap-1"><User className="h-3.5 w-3.5" />{tarefa.responsavel || '-'}</span>
+                          <span className="inline-flex items-center gap-1"><User className="h-3.5 w-3.5" />{tarefa.responsavel || '-'}{monitorando && tarefa.responsavelPerfil ? ` · ${rotuloPerfilTarefa(tarefa.responsavelPerfil)}` : ''}</span>
                           <span className="inline-flex items-center gap-1"><FileText className="h-3.5 w-3.5" />{tarefa.categoria || '-'}</span>
                         </div>
                       </div>

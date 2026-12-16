@@ -1,19 +1,31 @@
+"use client"
+
 import * as React from "react"
 
+import { useBarraRolagemTopo } from "@/components/shared/barra-rolagem-topo"
 import { cn } from "@/lib/utils"
 
+// #3171 — toda tabela mais larga que a tela ganha a barra de rolagem horizontal também no topo,
+// sincronizada com a de baixo (some sozinha quando a tabela cabe).
 const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto custom-scrollbar">
-    <table
-      ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
-      {...props}
-    />
-  </div>
-))
+>(({ className, ...props }, ref) => {
+  const area = React.useRef<HTMLDivElement>(null)
+  const barraTopo = useBarraRolagemTopo(area)
+  return (
+    <>
+      {barraTopo}
+      <div ref={area} className="relative w-full overflow-auto custom-scrollbar">
+        <table
+          ref={ref}
+          className={cn("w-full caption-bottom text-sm", className)}
+          {...props}
+        />
+      </div>
+    </>
+  )
+})
 Table.displayName = "Table"
 
 const TableHeader = React.forwardRef<
